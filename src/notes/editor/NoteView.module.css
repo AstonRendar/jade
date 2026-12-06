@@ -405,3 +405,15 @@
   padding: 2px 6px;
   cursor: pointer;
 }
+
+.words {
+  color: var(--muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .words {
+    display: none;
+  }
+}

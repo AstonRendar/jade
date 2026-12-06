@@ -1,43 +1,59 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { PropertiesView } from "../notes/properties/PropertiesView";
 import { BacklinksPanel } from "../notes/ui/BacklinksPanel";
+import { OutgoingLinksPanel } from "../notes/ui/OutgoingLinksPanel";
+import { OutlinePanel } from "../notes/ui/OutlinePanel";
 import { HistoryPanel } from "../sync/ui/HistoryPanel";
 import styles from "./SidePanel.module.css";
 
-type Tab = "backlinks" | "properties" | "history";
+type Tab = "backlinks" | "outgoing" | "outline" | "properties" | "history";
+
+const TABS: Array<{ tab: Tab; icon: string }> = [
+  { tab: "backlinks", icon: "↩" },
+  { tab: "outgoing", icon: "↪" },
+  { tab: "outline", icon: "☰" },
+  { tab: "properties", icon: "≡" },
+  { tab: "history", icon: "◷" },
+];
 
 export function SidePanel({ path }: { path: string }) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>("backlinks");
   const labels: Record<Tab, string> = {
     backlinks: t("navigation.backlinks"),
+    outgoing: t("outgoing.title"),
+    outline: t("outline.title"),
     properties: t("properties.title"),
     history: t("history.title"),
+  };
+  const panels: Record<Tab, ReactNode> = {
+    backlinks: <BacklinksPanel path={path} />,
+    outgoing: <OutgoingLinksPanel />,
+    outline: <OutlinePanel />,
+    properties: <PropertiesView />,
+    history: <HistoryPanel path={path} />,
   };
   return (
     <aside className={styles.panel}>
       <div role="tablist" className={styles.tabs}>
-        {(["backlinks", "properties", "history"] as const).map((option) => (
+        {TABS.map(({ tab: option, icon }) => (
           <button
             key={option}
             type="button"
             role="tab"
+            aria-label={labels[option]}
+            title={labels[option]}
             aria-selected={tab === option}
             onClick={() => setTab(option)}
           >
-            {labels[option]}
+            {icon}
           </button>
         ))}
       </div>
+      <h2 className={styles.title}>{labels[tab]}</h2>
       <div role="tabpanel" aria-label={labels[tab]} className={styles.content}>
-        {tab === "backlinks" ? (
-          <BacklinksPanel path={path} />
-        ) : tab === "properties" ? (
-          <PropertiesView />
-        ) : (
-          <HistoryPanel path={path} />
-        )}
+        {panels[tab]}
       </div>
     </aside>
   );

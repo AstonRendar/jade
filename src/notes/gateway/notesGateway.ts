@@ -48,6 +48,8 @@ export const notesGateway = {
       name,
       kind: OBSIDIAN_TYPE_NAMES[kind],
     }),
+  resolveLinks: (targets: string[]) =>
+    call<ResolvedLinkView[]>("notes_resolve_links", { targets }),
   resolveFiles: (targets: string[]) =>
     call<ResolvedLinkView[]>("notes_resolve_files", { targets }),
   saveAttachment: (note: string, fileName: string, content: Uint8Array) =>

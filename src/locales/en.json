@@ -66,7 +66,8 @@
   },
   "editor": {
     "edit": "Edit",
-    "preview": "Preview"
+    "preview": "Preview",
+    "words": "{{words}} words · {{characters}} characters"
   },
   "navigation": {
     "quickSwitcher": "Open note",
@@ -186,5 +187,14 @@
   "images": {
     "attach": "Insert image",
     "viewer": "Image"
+  },
+  "outline": {
+    "title": "Outline",
+    "empty": "This note has no headings."
+  },
+  "outgoing": {
+    "title": "Outgoing links",
+    "empty": "This note links to nothing.",
+    "unresolved": "Not created yet"
   }
 }

@@ -14,6 +14,7 @@ import { useVault } from "../store/vaultStore";
 import { followLink } from "../ui/followLink";
 import { MarkdownEditor } from "./MarkdownEditor";
 import styles from "./NoteView.module.css";
+import { countWords } from "./outline";
 import { Preview } from "./Preview";
 
 type Mode = "edit" | "preview";
@@ -98,6 +99,9 @@ export function NoteView() {
     <section className={styles.note}>
       <header className={styles.header}>
         <h1>{title}</h1>
+        <span className={styles.words}>
+          {t("editor.words", countWords(body))}
+        </span>
         {mode === "edit" && (
           <button
             type="button"

@@ -31,3 +31,20 @@
 .empty {
   padding: 8px 12px;
 }
+
+.outlineItem {
+  padding-block: 3px;
+}
+
+.heading {
+  margin: 8px 12px 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.unresolved {
+  color: var(--muted);
+  font-style: italic;
+}

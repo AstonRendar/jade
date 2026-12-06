@@ -1,11 +1,15 @@
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { useEffect, useMemo, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { imageEmbedsIn } from "../images/imageFiles";
 import { ImageLightbox } from "../images/ImageLightbox";
 import { useImages } from "../store/imageStore";
+import { useReveal } from "../store/revealStore";
 import styles from "./NoteView.module.css";
 import { renderMarkdown } from "./renderMarkdown";
+
+const HEADINGS =
+  ":scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > h5, :scope > h6";
 
 type PreviewProps = {
   source: string;
@@ -18,6 +22,16 @@ export function Preview({ source, onFollow }: PreviewProps) {
     null,
   );
   const html = useMemo(() => renderMarkdown(source, urls), [source, urls]);
+  const article = useRef<HTMLElement>(null);
+  const reveal = useReveal((state) => state.request);
+
+  useEffect(() => {
+    if (reveal === null || !article.current) {
+      return;
+    }
+    const headings = article.current.querySelectorAll(HEADINGS);
+    headings[reveal.heading]?.scrollIntoView({ block: "start" });
+  }, [reveal]);
 
   useEffect(() => {
     const targets = source.split("\n").flatMap(imageEmbedsIn);
@@ -49,6 +63,7 @@ export function Preview({ source, onFollow }: PreviewProps) {
   return (
     <>
       <article
+        ref={article}
         className={styles.preview}
         onClick={handleClick}
         dangerouslySetInnerHTML={{ __html: html }}

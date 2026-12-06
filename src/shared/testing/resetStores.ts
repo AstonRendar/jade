@@ -1,6 +1,7 @@
 import { useEditor } from "../../notes/store/editorStore";
 import { useImages } from "../../notes/store/imageStore";
 import { usePropertyCatalog } from "../../notes/store/propertyStore";
+import { useReveal } from "../../notes/store/revealStore";
 import { useVault } from "../../notes/store/vaultStore";
 import { usePreferences } from "../../preferences/store/preferencesStore";
 import { useSync } from "../../sync/store/syncStore";
@@ -10,6 +11,7 @@ import { useNotifications } from "../ui/notificationStore";
 export function resetStores() {
   useEditor.getState().reset();
   useVault.setState(useVault.getInitialState(), true);
+  useReveal.setState(useReveal.getInitialState(), true);
   usePropertyCatalog.setState(usePropertyCatalog.getInitialState(), true);
   useImages.setState(useImages.getInitialState(), true);
   usePreferences.setState(usePreferences.getInitialState(), true);
