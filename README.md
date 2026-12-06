@@ -36,6 +36,7 @@ Download the installer for your system from the
 |---|---|---|
 | macOS (Apple silicon and Intel) | `Jade_<version>_universal.dmg` | Open the `.dmg` and drag Jade to Applications. The app is not signed yet: the first time, run `xattr -cr /Applications/Jade.app` in Terminal, then open it. |
 | Ubuntu / Debian | `Jade_<version>_amd64.deb` | `sudo apt install ./Jade_<version>_amd64.deb` |
+| Fedora / openSUSE | `Jade-<version>-1.x86_64.rpm` | `sudo dnf install ./Jade-*.rpm` (or `zypper install`) |
 | Other Linux | `Jade_<version>_amd64.AppImage` | `chmod +x Jade_*.AppImage` and run it. |
 | Windows | `Jade_<version>_x64_en-US.msi` or `Jade_<version>_x64-setup.exe` | Run the installer. SmartScreen may warn that the publisher is unknown: choose *More info → Run anyway*. |
 | Android (arm64) | `Jade_<version>_android_arm64.apk` | Open the `.apk` on the phone and allow installing from that source. |

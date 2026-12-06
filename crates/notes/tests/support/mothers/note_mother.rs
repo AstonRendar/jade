@@ -1,7 +1,7 @@
 use jade_notes::domain::model::Note;
 use jade_notes::domain::value_object::{NotePath, VaultPath, VaultRoot};
 
-pub const VAULT: &str = "/vaults/notes";
+pub const VAULT: &str = abs!("/vaults/notes");
 
 pub struct NoteMother;
 

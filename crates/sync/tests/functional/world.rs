@@ -71,7 +71,7 @@ impl SyncWorld {
     }
 
     pub fn remote_url(&self) -> String {
-        format!("file://{}", self.remote_dir().display())
+        file_url(self.remote_dir())
     }
 
     pub fn synchronize(&mut self, device: &str) -> SyncReport {
@@ -124,4 +124,12 @@ pub struct RemoteHead {
     pub id: git2::Oid,
     pub summary: String,
     pub parent_count: usize,
+}
+
+fn file_url(path: &std::path::Path) -> String {
+    let path = path.display().to_string().replace('\\', "/");
+    match path.strip_prefix('/') {
+        Some(absolute) => format!("file:///{absolute}"),
+        None => format!("file:///{path}"),
+    }
 }

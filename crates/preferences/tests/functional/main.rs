@@ -74,7 +74,9 @@ fn the_settings_change(world: &mut PreferencesWorld, locale: String, theme: Stri
 #[when(expr = "the vault {string} is opened")]
 fn a_vault_is_opened(world: &mut PreferencesWorld, path: String) {
     RememberVault::new(&world.repository)
-        .execute(RememberVaultRequest { path })
+        .execute(RememberVaultRequest {
+            path: absolute(&path),
+        })
         .expect("vault is remembered");
 }
 
@@ -103,12 +105,15 @@ fn auto_sync_every(world: &mut PreferencesWorld, minutes: u32) {
 
 #[then(expr = "the last vault is {string}")]
 fn the_last_vault_is(world: &mut PreferencesWorld, path: String) {
-    assert_eq!(world.preferences().last_vault(), Some(path.as_str()));
+    assert_eq!(
+        world.preferences().last_vault(),
+        Some(absolute(&path).as_str())
+    );
 }
 
 #[then(expr = "the recent vaults are {string}")]
 fn the_recent_vaults_are(world: &mut PreferencesWorld, paths: String) {
-    let expected: Vec<&str> = paths.split(", ").collect();
+    let expected: Vec<String> = paths.split(", ").map(absolute).collect();
     assert_eq!(world.preferences().recent_vaults().paths(), expected);
 }
 
@@ -126,4 +131,12 @@ async fn main() {
         .fail_on_skipped()
         .run_and_exit(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/features"))
         .await;
+}
+
+fn absolute(path: &str) -> String {
+    if cfg!(windows) {
+        format!("C:{path}")
+    } else {
+        path.to_string()
+    }
 }

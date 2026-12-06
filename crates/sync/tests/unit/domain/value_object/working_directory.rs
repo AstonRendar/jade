@@ -3,7 +3,7 @@ use jade_sync::domain::value_object::WorkingDirectory;
 #[test]
 fn accepts_absolute_paths() {
     // Arrange
-    let raw = "/vaults/notes";
+    let raw = abs!("/vaults/notes");
 
     // Act
     let dir = WorkingDirectory::parse(raw).expect("valid");
