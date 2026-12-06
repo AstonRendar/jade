@@ -8,6 +8,7 @@ import type { ErrorView } from "../../shared/bindings/ErrorView";
 import { notesGateway } from "../gateway/notesGateway";
 import styles from "./BaseView.module.css";
 import { BaseCards } from "./BaseCards";
+import { BaseKanban } from "./BaseKanban";
 import { BaseList } from "./BaseList";
 import { Cell, columnLabel, FILE_LINK_COLUMNS } from "./BaseCell";
 import { compareCells } from "./compareCells";
@@ -100,6 +101,8 @@ export function BaseView({ path }: { path: string }) {
         </p>
       ) : table?.views[table.view]?.kind === "cards" ? (
         <BaseCards table={table} />
+      ) : table?.views[table.view]?.kind === "kanban" ? (
+        <BaseKanban table={table} />
       ) : table?.views[table.view]?.kind === "list" ? (
         <BaseList table={table} />
       ) : (

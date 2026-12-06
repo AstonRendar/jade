@@ -7,7 +7,8 @@ use super::{blocking, expose_vault_files, percent_decode, AppJade};
 use crate::errors::ErrorView;
 use crate::view_models::{
     AttachmentView, BacklinkView, BaseTableView, EntryView, FollowedLinkView, NotePropertiesView,
-    PreferencesView, PropertySummaryView, PropertyView, ResolvedLinkView, SearchHitView, VaultView,
+    PreferencesView, PropertySummaryView, PropertyValueView, PropertyView, ResolvedLinkView,
+    SearchHitView, VaultView,
 };
 use crate::watcher::VaultWatcher;
 
@@ -130,6 +131,19 @@ pub async fn notes_list_properties(
     jade: State<'_, Arc<AppJade>>,
 ) -> Result<Vec<PropertySummaryView>, ErrorView> {
     blocking(&jade, |jade| jade.list_properties()).await
+}
+
+#[tauri::command]
+pub async fn notes_set_note_property(
+    jade: State<'_, Arc<AppJade>>,
+    path: String,
+    key: String,
+    value: PropertyValueView,
+) -> Result<(), ErrorView> {
+    blocking(&jade, move |jade| {
+        jade.set_note_property(&path, &key, value)
+    })
+    .await
 }
 
 #[tauri::command]

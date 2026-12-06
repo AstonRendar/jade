@@ -1,17 +1,15 @@
 import { useEffect } from "react";
-import { useTranslation } from "react-i18next";
 import type { BaseTableView } from "../../shared/bindings/BaseTableView";
 import type { CellView } from "../../shared/bindings/CellView";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { useImages } from "../store/imageStore";
-import { Cell, columnLabel, isEmptyCell, openFile } from "./BaseCell";
+import { CardBody } from "./CardBody";
 import styles from "./BaseLayouts.module.css";
 
 const DEFAULT_CARD_SIZE = 200;
 const DEFAULT_ASPECT_RATIO = 0.5;
 
 export function BaseCards({ table }: { table: BaseTableView }) {
-  const { t } = useTranslation();
   const urls = useImages((state) => state.urls);
   const targets = table.rows.flatMap((row) => imageTarget(row.image) ?? []);
   const key = targets.join("\n");
@@ -32,7 +30,6 @@ export function BaseCards({ table }: { table: BaseTableView }) {
         }}
       >
         {table.rows.map((row) => {
-          const [title, ...rest] = row.cells;
           const target = imageTarget(row.image);
           const url = target ? urls[target] : null;
           return (
@@ -55,31 +52,7 @@ export function BaseCards({ table }: { table: BaseTableView }) {
                   )}
                 </div>
               )}
-              <div className={styles.cardBody}>
-                <button
-                  type="button"
-                  className={styles.cardTitle}
-                  onClick={() => openFile(row.path)}
-                >
-                  {title ? <Cell cell={title} opensRow={false} /> : row.path}
-                </button>
-                <dl className={styles.cardProperties}>
-                  {rest.map((cell, index) => {
-                    const column = table.columns[index + 1];
-                    if (!column || isEmptyCell(cell)) {
-                      return null;
-                    }
-                    return (
-                      <div key={column.key}>
-                        <dt>{columnLabel(column, t)}</dt>
-                        <dd>
-                          <Cell cell={cell} opensRow={false} />
-                        </dd>
-                      </div>
-                    );
-                  })}
-                </dl>
-              </div>
+              <CardBody table={table} row={row} />
             </article>
           );
         })}

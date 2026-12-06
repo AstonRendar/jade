@@ -22,6 +22,8 @@ Feature: Notes and history through the app
     Given the folder "notes" has the file "Index.base" with "views:\n  - order: [file.name, status, file.tags, file.links]"
     And the folder "notes" has the file "Ideas.md" with "---\nstatus: open\ntags: [idea]\n---\nsee [[a]]"
     Then the base "Index.base" on "laptop" shows "Ideas.md" with "Ideas.md | open | idea | a"
+    When the app on "laptop" sets the status of "Ideas.md" to "done" from the base
+    Then "Ideas.md" on "laptop" reads "---\nstatus: done\ntags:\n  - idea\n---\nsee [[a]]"
 
   Scenario: A malformed base is reported with its code
     Given the folder "notes" has the file "Broken.base" with "views: ["

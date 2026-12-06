@@ -264,7 +264,8 @@ jade/
   `ReadProperties` (the frontmatter of a text and where its body starts; malformed YAML
   is reported and left in the body), `WriteProperties` (rejects blank or repeated
   names), `ListProperties` (every property in the vault with its type, count and the
-  values used, for suggestions), `ResolveFiles`, `SaveAttachment` (writes pasted or
+  values used, for suggestions), `SetNoteProperty` (one property of a note, from a base view; computed `file.*` and
+  `formula.*` keys are refused), `ResolveFiles`, `SaveAttachment` (writes pasted or
   dropped files into the attachment folder read from `.obsidian/app.json`, adding ` 1`,
   ` 2`… to taken names, and returns the shortest link). `.obsidian/types.json` is only read.
 
@@ -311,7 +312,7 @@ Tauri commands are named `<context>_<action>` in snake_case:
   vault kept in the app storage, closes it if open and forgets it), `notes_list_entries`, `notes_read_note`, `notes_save_note`,
   `notes_create_note`, `notes_create_folder`, `notes_rename_entry`,
   `notes_delete_entry`, `notes_search`, `notes_find_backlinks`, `notes_resolve_links`,
-  `notes_follow_link`, `notes_query_base` (`BaseTableView`), `notes_read_properties`
+  `notes_follow_link`, `notes_query_base` (`BaseTableView`), `notes_set_note_property`, `notes_read_properties`
   (`bodyStart` in UTF-16 units, as JavaScript slices strings), `notes_write_properties`,
   `notes_list_properties`, `notes_resolve_files`, `notes_save_attachment` (raw bytes in the
   body, note and file name percent-encoded in the `x-note` and `x-file-name` headers);

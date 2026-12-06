@@ -18,5 +18,6 @@ pub mod resolve_links;
 pub mod save_attachment;
 pub mod save_note;
 pub mod search_notes;
+pub mod set_note_property;
 pub mod set_property_type;
 pub mod write_properties;

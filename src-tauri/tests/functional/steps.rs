@@ -241,7 +241,10 @@ fn the_app_forgets(world: &mut AppWorld, device: String, folder: String) {
 
 #[then(expr = "{string} on {string} reads {string}")]
 fn a_note_reads(world: &mut AppWorld, path: String, device: String, content: String) {
-    assert_eq!(world.app(&device).read_note(&path), Ok(content));
+    assert_eq!(
+        world.app(&device).read_note(&path),
+        Ok(content.replace("\\n", "\n"))
+    );
 }
 
 #[then(expr = "searching {string} on {string} finds {string}")]
@@ -427,6 +430,14 @@ fn a_note_has_properties(
     let units: Vec<u16> = content.encode_utf16().collect();
     let start = usize::try_from(read.body_start).expect("fits");
     assert_eq!(String::from_utf16_lossy(&units[start..]), body);
+}
+
+#[when(expr = "the app on {string} sets the status of {string} to {string} from the base")]
+fn the_app_sets_a_status(world: &mut AppWorld, device: String, path: String, value: String) {
+    world
+        .app(&device)
+        .set_note_property(&path, "note.status", PropertyValueView::Text { value })
+        .expect("the property is set");
 }
 
 #[when(expr = "the app on {string} makes {string} a list")]
