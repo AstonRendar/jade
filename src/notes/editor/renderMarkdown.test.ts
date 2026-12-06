@@ -18,6 +18,22 @@ describe("renderMarkdown", () => {
     );
   });
 
+  it("leaves a placeholder for embedded bases and base code blocks", () => {
+    // Arrange
+    const source = "![[Books.base#Read]]\n\n```base\nviews: []\n```\n";
+
+    // Act
+    const html = renderMarkdown(source);
+
+    // Assert
+    expect(html).toContain(
+      '<span class="embedded-base" data-base-file="Books.base" data-base-view="Read"></span>',
+    );
+    expect(html).toContain(
+      '<div class="embedded-base" data-base-code="views: []\n"></div>',
+    );
+  });
+
   it("leaves wikilinks inside code untouched", () => {
     // Arrange
     const source = "`[[Plan]]`";

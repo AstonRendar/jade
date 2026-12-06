@@ -5,6 +5,7 @@ import {
   isImage,
   safeDecode,
 } from "../images/imageFiles";
+import { isBase } from "../bases/isBase";
 import { installRules } from "./markdownRules";
 
 const markdown = new MarkdownIt({ html: false, linkify: true });
@@ -24,7 +25,10 @@ markdown.inline.ruler.before("link", "wikilink", (state, silent) => {
   if (link === null) {
     return false;
   }
-  if (!silent && embed && isImage(link.target)) {
+  if (!silent && embed && isBase(link.target)) {
+    const token = state.push("base_embed", "", 0);
+    token.meta = link;
+  } else if (!silent && embed && isImage(link.target)) {
     const [, alias] = state.src.slice(start + 2, end).split("|");
     const token = state.push("image_embed", "img", 0);
     token.meta = { target: link.target, ...imageSize(alias) };
@@ -45,7 +49,14 @@ markdown.renderer.rules.wikilink = (tokens, index) => {
   return `<a class="${kind}" href="#" data-target="${escape(target)}">${escape(label)}</a>`;
 };
 
-type Wikilink = { target: string; label: string };
+markdown.renderer.rules.base_embed = (tokens, index) => {
+  const { target, heading } = tokens[index]?.meta as Wikilink;
+  const escape = markdown.utils.escapeHtml;
+  const view = heading ? ` data-base-view="${escape(heading)}"` : "";
+  return `<span class="embedded-base" data-base-file="${escape(target)}"${view}></span>`;
+};
+
+type Wikilink = { target: string; label: string; heading?: string };
 type Images = Record<string, string | null>;
 type ImageEnv = { images?: Images };
 
@@ -96,7 +107,11 @@ function parseWikilink(inner: string): Wikilink | null {
     return null;
   }
   const fallback = heading ? `${cleanTarget} › ${heading.trim()}` : cleanTarget;
-  return { target: cleanTarget, label: alias?.trim() || fallback };
+  return {
+    target: cleanTarget,
+    label: alias?.trim() || fallback,
+    heading: heading?.trim(),
+  };
 }
 
 export function renderMarkdown(source: string, images?: Images): string {

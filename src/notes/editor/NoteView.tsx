@@ -212,7 +212,7 @@ export function NoteView() {
               }}
             />
           ) : (
-            <Preview source={body} onFollow={followLink} />
+            <Preview path={path} source={body} onFollow={followLink} />
           )}
         </div>
       )}

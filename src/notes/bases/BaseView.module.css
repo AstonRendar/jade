@@ -5,6 +5,15 @@
   min-height: 0;
 }
 
+.embedded {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  max-height: 480px;
+  margin: 1em 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
 .header {
   display: flex;
   flex-wrap: wrap;
