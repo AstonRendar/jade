@@ -14,3 +14,14 @@ Feature: Search notes
   Scenario: Blank searches are rejected
     When the vault is searched for "   "
     Then the operation fails because the query is empty
+
+  Scenario: Listing the tags of the vault with the notes that use them
+    Given the note "A.md" contains "---\ntags: [saga, Lugar/Torre]\n---\nUna #saga y #idea\n"
+    And the note "B.md" contains "#lugar/torre en `#código`\n"
+    And the note "C.md" contains "sin etiquetas\n"
+    When the tags of the vault are listed
+    Then the tags are:
+      | name        | count |
+      | idea        | 1     |
+      | Lugar/Torre | 2     |
+      | saga        | 1     |

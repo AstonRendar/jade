@@ -2,6 +2,7 @@ import { useEditor } from "../../notes/store/editorStore";
 import { useImages } from "../../notes/store/imageStore";
 import { usePropertyCatalog } from "../../notes/store/propertyStore";
 import { useReveal } from "../../notes/store/revealStore";
+import { useSearch } from "../../notes/store/searchStore";
 import { useVault } from "../../notes/store/vaultStore";
 import { usePreferences } from "../../preferences/store/preferencesStore";
 import { useSync } from "../../sync/store/syncStore";
@@ -12,6 +13,7 @@ export function resetStores() {
   useEditor.getState().reset();
   useVault.setState(useVault.getInitialState(), true);
   useReveal.setState(useReveal.getInitialState(), true);
+  useSearch.setState(useSearch.getInitialState(), true);
   usePropertyCatalog.setState(usePropertyCatalog.getInitialState(), true);
   useImages.setState(useImages.getInitialState(), true);
   usePreferences.setState(usePreferences.getInitialState(), true);

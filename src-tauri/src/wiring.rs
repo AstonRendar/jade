@@ -10,6 +10,7 @@ use jade_notes::application::error::NotesError;
 use jade_notes::application::find_backlinks::{FindBacklinks, FindBacklinksRequest};
 use jade_notes::application::follow_link::{FollowLink, FollowLinkRequest};
 use jade_notes::application::list_properties::{ListProperties, ListPropertiesRequest};
+use jade_notes::application::list_tags::{ListTags, ListTagsRequest};
 use jade_notes::application::list_vault_entries::{ListVaultEntries, ListVaultEntriesRequest};
 use jade_notes::application::open_vault::{OpenVault, OpenVaultRequest};
 use jade_notes::application::query_base::{QueryBase, QueryBaseRequest};
@@ -55,7 +56,8 @@ use crate::errors::{ErrorCode, ErrorView};
 use crate::view_models::{
     AttachmentView, BacklinkView, BaseTableView, BranchListView, EntryView, FollowedLinkView,
     NotePropertiesView, PreferencesView, PropertySummaryView, PropertyValueView, PropertyView,
-    RepositoryStatusView, ResolvedLinkView, RevisionView, SearchHitView, SyncReportView, VaultView,
+    RepositoryStatusView, ResolvedLinkView, RevisionView, SearchHitView, SyncReportView, TagView,
+    VaultView,
 };
 
 const HISTORY_LIMIT: usize = 100;
@@ -216,6 +218,13 @@ where
                 .map(|property| (property.key, property.value.into()))
                 .collect(),
         })?)
+    }
+
+    pub fn list_tags(&self) -> Result<Vec<TagView>, ErrorView> {
+        let tags = ListTags::new(FsNoteRepository, YamlDataFormat).execute(ListTagsRequest {
+            vault_root: self.vault()?,
+        })?;
+        Ok(tags.into_iter().map(TagView::from).collect())
     }
 
     pub fn list_properties(&self) -> Result<Vec<PropertySummaryView>, ErrorView> {

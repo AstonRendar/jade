@@ -196,5 +196,9 @@
     "title": "Enllaços sortints",
     "empty": "Aquesta nota no enllaça res.",
     "unresolved": "Encara sense crear"
+  },
+  "tags": {
+    "title": "Etiquetes",
+    "empty": "Cap nota no té etiquetes encara."
   }
 }

@@ -5,6 +5,7 @@ import { reportingErrors } from "../../shared/ui/notificationStore";
 import { isBase } from "../bases/isBase";
 import { isImage } from "../images/imageFiles";
 import { notesGateway } from "../gateway/notesGateway";
+import { useSearch } from "../store/searchStore";
 import { useVault } from "../store/vaultStore";
 import { fuzzyMatch } from "./fuzzyMatch";
 import styles from "./SearchPanel.module.css";
@@ -22,10 +23,11 @@ type FileResult = {
 
 type HitGroup = { path: string; hits: SearchHitView[] };
 
-export function SearchPanel({ onClose }: { onClose: () => void }) {
+export function SearchPanel() {
   const { t } = useTranslation();
   const entries = useVault((state) => state.entries);
-  const [query, setQuery] = useState("");
+  const query = useSearch((state) => state.query);
+  const setQuery = useSearch((state) => state.setQuery);
   const [found, setFound] = useState<{ query: string; hits: SearchHitView[] }>({
     query: "",
     hits: [],
@@ -72,7 +74,7 @@ export function SearchPanel({ onClose }: { onClose: () => void }) {
         onChange={(event) => setQuery(event.currentTarget.value)}
         onKeyDown={(event) => {
           if (event.key === "Escape") {
-            onClose();
+            useSearch.getState().close();
           } else if (event.key === "Enter" && files[0]) {
             open(files[0].path, event.metaKey || event.ctrlKey);
           }

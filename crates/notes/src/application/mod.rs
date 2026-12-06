@@ -7,6 +7,7 @@ pub mod error;
 pub mod find_backlinks;
 pub mod follow_link;
 pub mod list_properties;
+pub mod list_tags;
 pub mod list_vault_entries;
 pub mod open_vault;
 pub mod query_base;

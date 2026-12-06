@@ -48,3 +48,29 @@
   color: var(--muted);
   font-style: italic;
 }
+
+.tagRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tagRow .toggle {
+  width: 1.2em;
+  flex: none;
+  padding: 0;
+  color: var(--muted);
+}
+
+.list .tag {
+  display: block;
+  flex: 1;
+  width: auto;
+  color: var(--accent-text);
+}
+
+.count {
+  color: var(--muted);
+  font-size: 0.85em;
+  padding-inline-end: 8px;
+}
