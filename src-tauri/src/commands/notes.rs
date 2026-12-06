@@ -203,6 +203,21 @@ pub async fn notes_rename_property(
 }
 
 #[tauri::command]
+pub async fn notes_get_properties_display(
+    jade: State<'_, Arc<AppJade>>,
+) -> Result<String, ErrorView> {
+    blocking(&jade, move |jade| jade.properties_display()).await
+}
+
+#[tauri::command]
+pub async fn notes_set_properties_display(
+    jade: State<'_, Arc<AppJade>>,
+    mode: String,
+) -> Result<(), ErrorView> {
+    blocking(&jade, move |jade| jade.set_properties_display(&mode)).await
+}
+
+#[tauri::command]
 pub async fn notes_set_property_type(
     jade: State<'_, Arc<AppJade>>,
     name: String,

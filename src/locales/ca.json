@@ -65,7 +65,8 @@
     "invalid_base": "Aquesta base no és vàlida: {{detail}}",
     "invalid_property": "Aquest nom de propietat és buit o ja existeix: {{value}}",
     "invalid_date": "Aquesta data no existeix: {{value}}",
-    "invalid_bookmarks": "No s'ha pogut llegir o canviar el fitxer de marcadors ({{detail}})."
+    "invalid_bookmarks": "No s'ha pogut llegir o canviar el fitxer de marcadors ({{detail}}).",
+    "invalid_settings": "No s'han pogut llegir o canviar els ajustos de l'app ({{detail}})."
   },
   "editor": {
     "edit": "Editar",
@@ -110,6 +111,10 @@
     "removeToken": "Eliminar el testimoni",
     "remote": "Repositori remot",
     "versionFolder": "Versionar aquesta carpeta",
+    "propertiesInDocument": "Propietats al document",
+    "propertiesVisible": "Visibles",
+    "propertiesHidden": "Amagades",
+    "propertiesSource": "Codi font",
     "save": "Desar"
   },
   "bases": {
