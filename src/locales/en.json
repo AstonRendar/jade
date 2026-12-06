@@ -63,7 +63,8 @@
     "unexpected": "Something went wrong.",
     "invalid_base": "This base is not valid: {{detail}}",
     "invalid_property": "That property name is empty or already used: {{value}}",
-    "invalid_date": "That date does not exist: {{value}}"
+    "invalid_date": "That date does not exist: {{value}}",
+    "invalid_bookmarks": "The bookmarks file could not be read or changed ({{detail}})."
   },
   "editor": {
     "edit": "Edit",
@@ -204,5 +205,16 @@
   },
   "daily": {
     "open": "Open today's note"
+  },
+  "bookmarks": {
+    "title": "Bookmarks",
+    "empty": "Nothing bookmarked yet.",
+    "add": "Bookmark",
+    "addHeading": "Bookmark heading",
+    "addSearch": "Bookmark this search",
+    "removeThis": "Remove bookmark",
+    "remove": "Remove bookmark {{name}}",
+    "newGroup": "New group",
+    "create": "Create"
   }
 }

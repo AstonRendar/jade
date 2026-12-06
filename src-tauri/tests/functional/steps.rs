@@ -4,6 +4,7 @@ use jade_lib::view_models::{
 };
 
 use crate::world::AppWorld;
+use jade_lib::view_models::NewBookmarkView;
 
 #[given(expr = "a folder {string} with the note {string}")]
 fn a_folder_with_a_note(world: &mut AppWorld, folder: String, note: String) {
@@ -451,6 +452,40 @@ fn the_app_lists_a_tag(world: &mut AppWorld, device: String, name: String, count
     assert!(tags
         .iter()
         .any(|tag| tag.name == name && tag.count == count));
+}
+
+#[when(expr = "the app on {string} bookmarks {string}")]
+fn the_app_bookmarks_a_note(world: &mut AppWorld, device: String, path: String) {
+    world
+        .app(&device)
+        .add_bookmark(NewBookmarkView {
+            group: Vec::new(),
+            kind: "file".to_string(),
+            target: path,
+            subpath: None,
+        })
+        .expect("the note is bookmarked");
+}
+
+#[when(expr = "the app on {string} removes the first bookmark")]
+fn the_app_removes_a_bookmark(world: &mut AppWorld, device: String) {
+    world
+        .app(&device)
+        .remove_bookmark(&[0])
+        .expect("the bookmark is removed");
+}
+
+#[then(expr = "the app on {string} lists {int} bookmark to {string}")]
+fn the_app_lists_bookmarks(world: &mut AppWorld, device: String, count: usize, path: String) {
+    let bookmarks = world
+        .app(&device)
+        .list_bookmarks()
+        .expect("bookmarks are listed");
+    let matching = bookmarks
+        .iter()
+        .filter(|bookmark| bookmark.path.as_deref() == Some(path.as_str()))
+        .count();
+    assert_eq!(matching, count);
 }
 
 #[when(expr = "the app on {string} opens the daily note of {string}")]

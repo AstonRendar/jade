@@ -10,6 +10,7 @@ import { useEditor } from "../notes/store/editorStore";
 import { useImages } from "../notes/store/imageStore";
 import { useVault } from "../notes/store/vaultStore";
 import { QuickSwitcher } from "../notes/ui/QuickSwitcher";
+import { useBookmarks } from "../notes/store/bookmarkStore";
 import { useSearch } from "../notes/store/searchStore";
 import { openDailyNote } from "../notes/ui/dailyNote";
 import { SearchPanel } from "../notes/ui/SearchPanel";
@@ -46,6 +47,7 @@ export function AppShell() {
 
   useEffect(() => {
     void reportingErrors(() => useSync.getState().refresh());
+    void reportingErrors(() => useBookmarks.getState().load());
     const subscriptions = [
       notesGateway.onChanged((paths) => {
         void reportingErrors(() => useImages.getState().refresh());
@@ -81,6 +83,7 @@ export function AppShell() {
       useVault.subscribe((state, previous) => {
         if (state.vault?.path !== previous.vault?.path) {
           useImages.getState().forget();
+          void reportingErrors(() => useBookmarks.getState().load());
         }
         if (state.selected !== previous.selected) {
           setNavigationOpen(false);

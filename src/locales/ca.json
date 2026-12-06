@@ -63,7 +63,8 @@
     "unexpected": "Alguna cosa ha anat malament.",
     "invalid_base": "Aquesta base no és vàlida: {{detail}}",
     "invalid_property": "Aquest nom de propietat és buit o ja existeix: {{value}}",
-    "invalid_date": "Aquesta data no existeix: {{value}}"
+    "invalid_date": "Aquesta data no existeix: {{value}}",
+    "invalid_bookmarks": "No s'ha pogut llegir o canviar el fitxer de marcadors ({{detail}})."
   },
   "editor": {
     "edit": "Editar",
@@ -204,5 +205,16 @@
   },
   "daily": {
     "open": "Obre la nota d'avui"
+  },
+  "bookmarks": {
+    "title": "Marcadors",
+    "empty": "Encara no hi ha marcadors.",
+    "add": "Afegeix als marcadors",
+    "addHeading": "Afegeix l'encapçalament als marcadors",
+    "addSearch": "Desa aquesta cerca als marcadors",
+    "removeThis": "Treu dels marcadors",
+    "remove": "Treu el marcador {{name}}",
+    "newGroup": "Grup nou",
+    "create": "Crea"
   }
 }

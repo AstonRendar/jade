@@ -7,6 +7,7 @@ use jade_notes::application::read_properties::NoteProperties;
 use jade_notes::application::resolve_files::ResolvedFile;
 use jade_notes::application::resolve_links::ResolvedLink;
 use jade_notes::application::save_attachment::SavedAttachment;
+use jade_notes::domain::model::Bookmark;
 use jade_notes::domain::model::{Cell, EntryKind, TableColumn, TableRow, VaultEntry};
 use jade_notes::domain::service::{Backlink, SearchHit};
 use jade_notes::domain::value_object::{Data, PropertyType};
@@ -479,6 +480,41 @@ pub enum PropertyTypeView {
     DateTime,
     Tags,
     Aliases,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct BookmarkView {
+    pub kind: String,
+    pub title: Option<String>,
+    pub path: Option<String>,
+    pub subpath: Option<String>,
+    pub query: Option<String>,
+    pub items: Vec<BookmarkView>,
+}
+
+impl From<Bookmark> for BookmarkView {
+    fn from(bookmark: Bookmark) -> Self {
+        Self {
+            kind: bookmark.kind,
+            title: bookmark.title,
+            path: bookmark.path,
+            subpath: bookmark.subpath,
+            query: bookmark.query,
+            items: bookmark.items.into_iter().map(Self::from).collect(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct NewBookmarkView {
+    pub group: Vec<u32>,
+    pub kind: String,
+    pub target: String,
+    pub subpath: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]

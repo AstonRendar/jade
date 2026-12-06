@@ -81,6 +81,7 @@ describe("navigation drawer on narrow screens", () => {
         return [{ path: "ideas.md", kind: "note" }];
       case "notes_read_properties":
         return { properties: [], bodyStart: 0, valid: true };
+      case "notes_list_bookmarks":
       case "notes_list_properties":
         return [];
       case "notes_read_note":

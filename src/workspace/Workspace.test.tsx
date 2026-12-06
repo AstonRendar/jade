@@ -197,6 +197,7 @@ describe("Workspace", () => {
         return `${args.folder}/${args.title}.md`;
       case "notes_read_properties":
         return { properties: [], bodyStart: 0, valid: true };
+      case "notes_list_bookmarks":
       case "notes_list_properties":
         return [];
       case "notes_read_note":

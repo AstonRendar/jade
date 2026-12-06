@@ -5,6 +5,7 @@ import { reportingErrors } from "../../shared/ui/notificationStore";
 import { isBase } from "../bases/isBase";
 import { isImage } from "../images/imageFiles";
 import { notesGateway } from "../gateway/notesGateway";
+import { useBookmarks } from "../store/bookmarkStore";
 import { useSearch } from "../store/searchStore";
 import { useVault } from "../store/vaultStore";
 import { fuzzyMatch } from "./fuzzyMatch";
@@ -64,22 +65,41 @@ export function SearchPanel() {
 
   return (
     <section className={styles.panel} aria-label={t("search.title")}>
-      <input
-        className={styles.input}
-        type="search"
-        autoFocus
-        value={query}
-        placeholder={t("search.placeholder")}
-        aria-label={t("search.placeholder")}
-        onChange={(event) => setQuery(event.currentTarget.value)}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            useSearch.getState().close();
-          } else if (event.key === "Enter" && files[0]) {
-            open(files[0].path, event.metaKey || event.ctrlKey);
-          }
-        }}
-      />
+      <div className={styles.searchBar}>
+        <input
+          className={styles.input}
+          type="search"
+          autoFocus
+          value={query}
+          placeholder={t("search.placeholder")}
+          aria-label={t("search.placeholder")}
+          onChange={(event) => setQuery(event.currentTarget.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              useSearch.getState().close();
+            } else if (event.key === "Enter" && files[0]) {
+              open(files[0].path, event.metaKey || event.ctrlKey);
+            }
+          }}
+        />
+        {query.trim() !== "" && (
+          <button
+            type="button"
+            className={styles.bookmark}
+            title={t("bookmarks.addSearch")}
+            aria-label={t("bookmarks.addSearch")}
+            onClick={() =>
+              void reportingErrors(() =>
+                useBookmarks
+                  .getState()
+                  .add({ kind: "search", target: query.trim(), subpath: null }),
+              )
+            }
+          >
+            🔖
+          </button>
+        )}
+      </div>
       <div className={styles.results}>
         {searching && (
           <>
