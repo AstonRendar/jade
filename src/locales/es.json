@@ -66,7 +66,8 @@
   },
   "editor": {
     "edit": "Editar",
-    "preview": "Vista previa"
+    "preview": "Vista previa",
+    "words": "{{words}} palabras · {{characters}} caracteres"
   },
   "navigation": {
     "quickSwitcher": "Abrir nota",
@@ -184,5 +185,14 @@
   "images": {
     "attach": "Insertar imagen",
     "viewer": "Imagen"
+  },
+  "outline": {
+    "title": "Esquema",
+    "empty": "Esta nota no tiene títulos."
+  },
+  "outgoing": {
+    "title": "Enlaces salientes",
+    "empty": "Esta nota no enlaza a nada.",
+    "unresolved": "Aún sin crear"
   }
 }

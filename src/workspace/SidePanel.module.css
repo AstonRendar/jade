@@ -1,6 +1,6 @@
 .panel {
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto auto minmax(0, 1fr);
   min-height: 0;
   border-inline-start: 1px solid var(--border);
   background: var(--sidebar);
@@ -32,4 +32,19 @@
   .panel {
     display: none;
   }
+}
+
+.tabs button {
+  font-size: 1.05rem;
+  padding: 6px 0;
+}
+
+.title {
+  margin: 0;
+  padding: 8px 12px 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
 }

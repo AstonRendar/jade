@@ -23,6 +23,7 @@ import {
 import { tags } from "@lezer/highlight";
 import { useEffect, useRef, type RefObject } from "react";
 import { imageEmbedsIn } from "../images/imageFiles";
+import { useReveal } from "../store/revealStore";
 import { imagePreview, setImageUrls } from "./imageWidgets";
 import styles from "./NoteView.module.css";
 import { completeNote, WIKILINK, wikilinkAt } from "./wikilinks";
@@ -128,6 +129,20 @@ export function MarkdownEditor({
   useEffect(() => {
     view.current?.dispatch({ effects: setImageUrls.of(imageUrls) });
   }, [imageUrls]);
+
+  const reveal = useReveal((state) => state.request);
+  useEffect(() => {
+    const editor = view.current;
+    if (!editor || reveal === null || reveal.line > editor.state.doc.lines) {
+      return;
+    }
+    const at = editor.state.doc.line(reveal.line).from;
+    editor.dispatch({
+      selection: { anchor: at },
+      effects: EditorView.scrollIntoView(at, { y: "start", yMargin: 16 }),
+    });
+    editor.focus();
+  }, [reveal]);
 
   useEffect(() => {
     const picker = filePicker.current;

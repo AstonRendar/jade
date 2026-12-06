@@ -66,7 +66,8 @@
   },
   "editor": {
     "edit": "编辑",
-    "preview": "预览"
+    "preview": "预览",
+    "words": "{{words}} 个词 · {{characters}} 个字符"
   },
   "navigation": {
     "quickSwitcher": "打开笔记",
@@ -184,5 +185,14 @@
   "images": {
     "attach": "插入图片",
     "viewer": "图片"
+  },
+  "outline": {
+    "title": "大纲",
+    "empty": "此笔记没有标题。"
+  },
+  "outgoing": {
+    "title": "出链",
+    "empty": "此笔记没有链接。",
+    "unresolved": "尚未创建"
   }
 }
