@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
@@ -21,11 +22,15 @@ import { ImageView } from "./ImageView";
 describe("images", () => {
   let resolved: string[][];
   let saved: number[];
+  let note: string;
+  let deleted: string[];
 
   beforeEach(() => {
     resetStores();
     resolved = [];
     saved = [];
+    note = "# Torre\n";
+    deleted = [];
     mockConvertFileSrc("macos");
     mockIPC(
       (command, args) => {
@@ -42,7 +47,11 @@ describe("images", () => {
           return { path: "Recursos/foto.png", link: "foto.png" };
         }
         if (command === "notes_read_note") {
-          return "# Torre\n";
+          return note;
+        }
+        if (command === "notes_delete_entry") {
+          deleted.push((args as { path: string }).path);
+          return null;
         }
         if (command === "notes_read_properties") {
           return { properties: [], bodyStart: 0, valid: true };
@@ -164,6 +173,86 @@ describe("images", () => {
       expect(useEditor.getState().draft).toContain("![[foto.png]]"),
     );
     expect(saved).toEqual([3]);
+  });
+
+  it("offers to open, copy, rename and delete an image from its context menu", async () => {
+    // Arrange
+    note = "# Torre\n![[torre.png]]\n";
+    const copied: string[] = [];
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async (text: string) => void copied.push(text) },
+    });
+    await useEditor.getState().load("Lore/Torre.md");
+    await renderWithI18n(<NoteView />);
+    const image = () => document.querySelector(".cm-image") as HTMLElement;
+    await waitFor(() => expect(image()).not.toBeNull());
+
+    // Act
+    fireEvent.contextMenu(image());
+    const items = screen
+      .getAllByRole("menuitem")
+      .map((item) => item.textContent);
+    await userEvent.click(screen.getByRole("menuitem", { name: "Copy link" }));
+    fireEvent.contextMenu(image());
+    await userEvent.click(screen.getByRole("menuitem", { name: "Open image" }));
+    await waitFor(() =>
+      expect(useVault.getState().selected).toBe("Recursos/torre.png"),
+    );
+    fireEvent.contextMenu(image());
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Delete image" }),
+    );
+    await userEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: "Delete",
+      }),
+    );
+
+    // Assert
+    expect(items).toEqual([
+      "Open image",
+      "Copy link",
+      "Rename image",
+      "Delete image",
+      "Paste",
+      "Insert image",
+      "Insert template",
+    ]);
+    expect(copied).toEqual(["![[torre.png]]"]);
+    await waitFor(() => expect(deleted).toEqual(["Recursos/torre.png"]));
+  });
+
+  it("pastes a copied image from the context menu", async () => {
+    // Arrange
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        read: async () => [
+          {
+            types: ["image/png"],
+            getType: async () => new Blob([new Uint8Array([1, 2])]),
+          },
+        ],
+      },
+    });
+    await useEditor.getState().load("Lore/Torre.md");
+    await renderWithI18n(<NoteView />);
+    const content = await waitFor(() => {
+      const found = document.querySelector(".cm-content");
+      expect(found).not.toBeNull();
+      return found as HTMLElement;
+    });
+
+    // Act
+    fireEvent.contextMenu(content);
+    await userEvent.click(screen.getByRole("menuitem", { name: "Paste" }));
+
+    // Assert
+    await waitFor(() =>
+      expect(useEditor.getState().draft).toContain("![[foto.png]]"),
+    );
+    expect(saved).toEqual([2]);
   });
 
   it("opens image files in a viewer", async () => {

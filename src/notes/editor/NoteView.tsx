@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { NotePropertiesView } from "../../shared/bindings/NotePropertiesView";
 import type { PropertyTypeView } from "../../shared/bindings/PropertyTypeView";
 import type { PropertyView } from "../../shared/bindings/PropertyView";
+import { Icon } from "../../shared/ui/Icon";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { notesGateway } from "../gateway/notesGateway";
 import { pastedImageName } from "../images/imageFiles";
@@ -17,7 +18,8 @@ import { useEditor } from "../store/editorStore";
 import { usePropertyCatalog } from "../store/propertyStore";
 import { useVault } from "../store/vaultStore";
 import { followLink } from "../ui/followLink";
-import { MarkdownEditor } from "./MarkdownEditor";
+import { EditorMenu } from "./EditorMenu";
+import { MarkdownEditor, type EditorMenuRequest } from "./MarkdownEditor";
 import styles from "./NoteView.module.css";
 import { countWords } from "./outline";
 import { Preview } from "./Preview";
@@ -38,6 +40,7 @@ export function NoteView() {
   const filePicker = useRef<HTMLInputElement>(null);
   const cursor = useRef(0);
   const [pickingTemplate, setPickingTemplate] = useState(false);
+  const [menu, setMenu] = useState<EditorMenuRequest | null>(null);
   const [mode, setMode] = useState<Mode>("edit");
   const [head, setHead] = useState<Head | null>(null);
 
@@ -63,6 +66,9 @@ export function NoteView() {
   }
   const notes = entries
     .filter((entry) => entry.kind === "note")
+    .map((entry) => entry.path);
+  const files = entries
+    .filter((entry) => entry.kind !== "folder")
     .map((entry) => entry.path);
   const title = path.slice(path.lastIndexOf("/") + 1).replace(/\.md$/i, "");
   const source = display === "source" && mode === "edit";
@@ -146,7 +152,7 @@ export function NoteView() {
             aria-label={t("templates.insert")}
             onClick={() => setPickingTemplate(true)}
           >
-            📋
+            <Icon name="template" />
           </button>
         )}
         {mode === "edit" && (
@@ -157,7 +163,7 @@ export function NoteView() {
             aria-label={t("images.attach")}
             onClick={() => filePicker.current?.click()}
           >
-            🖼
+            <Icon name="image" />
           </button>
         )}
         <input
@@ -204,6 +210,7 @@ export function NoteView() {
               key={path}
               value={body}
               notes={notes}
+              files={files}
               imageUrls={imageUrls}
               filePicker={filePicker}
               onChange={editBody}
@@ -217,12 +224,19 @@ export function NoteView() {
               onCursor={(at) => {
                 cursor.current = at;
               }}
+              onMenu={setMenu}
             />
           ) : (
             <Preview path={path} source={body} onFollow={followLink} />
           )}
         </div>
       )}
+      <EditorMenu
+        request={menu}
+        onInsertImage={() => filePicker.current?.click()}
+        onInsertTemplate={() => setPickingTemplate(true)}
+        onDismiss={() => setMenu(null)}
+      />
       {pickingTemplate && (
         <TemplatePicker
           onPick={(template) => {
@@ -262,7 +276,7 @@ function BookmarkToggle({
         )
       }
     >
-      {position ? "★" : "☆"}
+      <Icon name="bookmark" filled={position !== null} />
     </button>
   );
 }
