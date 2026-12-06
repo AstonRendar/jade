@@ -38,6 +38,8 @@ export const notesGateway = {
   writeProperties: (content: string, properties: PropertyView[]) =>
     call<string>("notes_write_properties", { content, properties }),
   listProperties: () => call<PropertySummaryView[]>("notes_list_properties"),
+  renameProperty: (from: string, to: string) =>
+    call<number>("notes_rename_property", { from, to }),
   setPropertyType: (name: string, kind: PropertyTypeView) =>
     call<null>("notes_set_property_type", {
       name,

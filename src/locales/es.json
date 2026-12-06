@@ -165,7 +165,8 @@
       "dateTime": "Fecha y hora",
       "tags": "Etiquetas",
       "aliases": "Alias"
-    }
+    },
+    "renameHint": "Doble clic para renombrarla en todas las notas"
   },
   "tabs": {
     "label": "Notas abiertas",
