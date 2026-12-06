@@ -49,6 +49,7 @@ pub fn run() {
             notes::notes_read_note,
             notes::notes_save_note,
             notes::notes_create_note,
+            notes::notes_create_base,
             notes::notes_create_folder,
             notes::notes_rename_entry,
             notes::notes_delete_entry,

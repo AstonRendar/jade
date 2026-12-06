@@ -66,6 +66,15 @@ pub async fn notes_save_note(
 }
 
 #[tauri::command]
+pub async fn notes_create_base(
+    jade: State<'_, Arc<AppJade>>,
+    folder: Option<String>,
+    name: String,
+) -> Result<String, ErrorView> {
+    blocking(&jade, move |jade| jade.create_base(folder, &name)).await
+}
+
+#[tauri::command]
 pub async fn notes_create_note(
     jade: State<'_, Arc<AppJade>>,
     folder: Option<String>,

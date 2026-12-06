@@ -32,7 +32,8 @@
     "newFolder": "New folder",
     "rename": "Rename",
     "delete": "Delete",
-    "deleteConfirm": "Delete “{{name}}”? You can recover it from the history once it has been synchronised."
+    "deleteConfirm": "Delete “{{name}}”? You can recover it from the history once it has been synchronised.",
+    "newBase": "New base"
   },
   "common": {
     "cancel": "Cancel",

@@ -31,6 +31,8 @@ export const notesGateway = {
   deleteVault: (path: string) =>
     call<PreferencesView>("notes_delete_vault", { path }),
   listEntries: () => call<EntryView[]>("notes_list_entries"),
+  createBase: (folder: string | null, name: string) =>
+    call<string>("notes_create_base", { folder, name }),
   createNote: (folder: string | null, title: string) =>
     call<string>("notes_create_note", { folder, title }),
   createFolder: (path: string) => call<string>("notes_create_folder", { path }),

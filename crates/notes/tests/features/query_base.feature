@@ -72,3 +72,8 @@ Feature: Query a base
     Then the base rows are:
       | path          | cells           |
       | Tasks/Soon.md | Soon \| Mon 7 Dec |
+
+  Scenario: A new base lists every file in one table
+    When a base named "Everything" is created in "Places"
+    And the base "Places/Everything.base" is queried
+    Then the base table has the columns "file.name"
