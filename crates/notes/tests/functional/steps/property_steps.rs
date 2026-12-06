@@ -3,6 +3,7 @@ use cucumber::{then, when};
 use jade_notes::application::list_properties::{ListProperties, ListPropertiesRequest};
 use jade_notes::application::read_properties::{ReadProperties, ReadPropertiesRequest};
 use jade_notes::application::rename_property::{RenameProperty, RenamePropertyRequest};
+use jade_notes::application::set_note_property::{SetNoteProperty, SetNotePropertyRequest};
 use jade_notes::application::set_property_type::{SetPropertyType, SetPropertyTypeRequest};
 use jade_notes::application::write_properties::{WriteProperties, WritePropertiesRequest};
 use jade_notes::domain::value_object::{Data, PropertyType};
@@ -109,6 +110,18 @@ fn the_file_reads(world: &mut NotesWorld, path: String, step: &Step) {
         .expect("the step has a text block");
     let actual = std::fs::read_to_string(format!("{}/{path}", world.root())).expect("file is read");
     assert_eq!(actual.trim(), expected.trim());
+}
+
+#[when(expr = "the property {string} of {string} is set to {string}")]
+fn the_note_property_is_set(world: &mut NotesWorld, key: String, path: String, value: String) {
+    let result =
+        SetNoteProperty::new(FsNoteRepository, YamlDataFormat).execute(SetNotePropertyRequest {
+            vault_root: world.root(),
+            path,
+            key,
+            value: Data::Text(value),
+        });
+    world.record(result).expect("the property is stored");
 }
 
 #[when(expr = "the property {string} is renamed to {string} in the vault")]

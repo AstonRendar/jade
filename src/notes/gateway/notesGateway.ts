@@ -12,6 +12,7 @@ import type { ResolvedLinkView } from "../../shared/bindings/ResolvedLinkView";
 import type { PreferencesView } from "../../shared/bindings/PreferencesView";
 import type { PropertySummaryView } from "../../shared/bindings/PropertySummaryView";
 import type { PropertyTypeView } from "../../shared/bindings/PropertyTypeView";
+import type { PropertyValueView } from "../../shared/bindings/PropertyValueView";
 import type { PropertyView } from "../../shared/bindings/PropertyView";
 import type { SearchHitView } from "../../shared/bindings/SearchHitView";
 import type { SyncReportView } from "../../shared/bindings/SyncReportView";
@@ -38,6 +39,8 @@ export const notesGateway = {
   writeProperties: (content: string, properties: PropertyView[]) =>
     call<string>("notes_write_properties", { content, properties }),
   listProperties: () => call<PropertySummaryView[]>("notes_list_properties"),
+  setNoteProperty: (path: string, key: string, value: PropertyValueView) =>
+    call<null>("notes_set_note_property", { path, key, value }),
   renameProperty: (from: string, to: string) =>
     call<number>("notes_rename_property", { from, to }),
   setPropertyType: (name: string, kind: PropertyTypeView) =>

@@ -41,6 +41,18 @@ Feature: Note properties
       }
       """
 
+  Scenario: Setting one property of a note keeps the rest of the note
+    Given the note "Torre.md" contains "---\nestado: hecho\nprioridad: 2\n---\n# Torre\n"
+    When the property "note.estado" of "Torre.md" is set to "pendiente"
+    Then the file "Torre.md" reads:
+      """
+      ---
+      estado: pendiente
+      prioridad: 2
+      ---
+      # Torre
+      """
+
   Scenario: Renaming a property in every note that has it
     Given the note "A.md" contains "---\nestado: x\nprioridad: 1\n---\nA\n"
     And the note "B.md" contains "---\nestado: y\n---\n"

@@ -132,6 +132,7 @@ describe("BaseView", () => {
   let followed: string[];
   let failing: boolean;
   let response: BaseTableView;
+  let moved: Record<string, unknown>[];
 
   beforeEach(() => {
     resetStores();
@@ -139,6 +140,7 @@ describe("BaseView", () => {
     followed = [];
     failing = false;
     response = TABLE;
+    moved = [];
     mockConvertFileSrc("macos");
     mockIPC(
       (command, args) => {
@@ -149,6 +151,10 @@ describe("BaseView", () => {
             throw { code: "invalid_base", params: { detail: "views" } };
           }
           return { ...response, view: values.view === "Everything" ? 1 : 0 };
+        }
+        if (command === "notes_set_note_property") {
+          moved.push(values);
+          return null;
         }
         if (command === "notes_resolve_files") {
           return (values.targets as string[]).map((target) => ({
@@ -314,6 +320,106 @@ describe("BaseView", () => {
       "Ana.mdpersonaje",
       "Tower.md",
     ]);
+  });
+
+  it("shows a kanban board by group and moves a card to another column", async () => {
+    // Arrange
+    response = { ...GROUPED, views: [{ name: "Board", kind: "kanban" }] };
+    await renderBase();
+
+    // Act
+    const columns = await screen.findAllByRole("region");
+    await userEvent.selectOptions(
+      screen.getByRole("combobox", { name: "Move Tower.md to" }),
+      "personaje",
+    );
+    await userEvent.selectOptions(
+      screen.getByRole("combobox", { name: "Move Ana.md to" }),
+      "No value",
+    );
+
+    // Assert
+    expect(
+      columns.map((column) => [
+        column.getAttribute("aria-label"),
+        within(column).getAllByRole("article").length,
+      ]),
+    ).toEqual([
+      ["personaje", 2],
+      ["lugar", 1],
+      ["No value", 1],
+    ]);
+    await waitFor(() =>
+      expect(moved).toEqual([
+        {
+          path: "Places/Tower.md",
+          key: "tipo",
+          value: { type: "text", value: "personaje" },
+        },
+        { path: "Characters/Ana.md", key: "tipo", value: { type: "null" } },
+      ]),
+    );
+  });
+
+  it("asks for a group to show a kanban board", async () => {
+    // Arrange
+    response = { ...TABLE, views: [{ name: "Board", kind: "kanban" }] };
+
+    // Act
+    await renderBase();
+
+    // Assert
+    expect(
+      await screen.findByText(
+        "Group this view by a property to see it as a board.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("edits property cells in place and leaves computed ones alone", async () => {
+    // Arrange
+    await renderBase();
+    const table = await screen.findByRole("table");
+
+    // Act
+    await userEvent.click(
+      within(table).getAllByRole("checkbox")[1] as HTMLElement,
+    );
+    await userEvent.dblClick(within(table).getByText("personaje"));
+    const tipo = screen.getByRole("textbox", { name: "Type" });
+    await userEvent.clear(tipo);
+    await userEvent.type(tipo, "lugar{Enter}");
+    await userEvent.dblClick(within(table).getByText("42"));
+    const edad = screen.getByRole("textbox", { name: "edad" });
+    await userEvent.clear(edad);
+    await userEvent.type(edad, "43{Enter}");
+    await userEvent.dblClick(
+      within(table).getAllByRole("button", {
+        name: "Tower.md",
+      })[0] as HTMLElement,
+    );
+
+    // Assert
+    await waitFor(() =>
+      expect(moved).toEqual([
+        {
+          path: "Places/Tower.md",
+          key: "activo",
+          value: { type: "boolean", value: true },
+        },
+        {
+          path: "Characters/Ana.md",
+          key: "tipo",
+          value: { type: "text", value: "lugar" },
+        },
+        {
+          path: "Characters/Ana.md",
+          key: "note.edad",
+          value: { type: "number", value: 43 },
+        },
+      ]),
+    );
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 
   it("switches views and reloads when the vault changes", async () => {

@@ -167,3 +167,19 @@
   color: var(--muted);
   font-size: 0.85em;
 }
+
+.editable {
+  min-height: 1.4em;
+  cursor: text;
+}
+
+.cellInput {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  padding: 1px 4px;
+}

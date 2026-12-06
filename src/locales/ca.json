@@ -144,7 +144,9 @@
       "Empty": "Buides",
       "Filled": "Amb valor",
       "Unique": "Únics"
-    }
+    },
+    "moveTo": "Mou {{name}} a",
+    "kanbanNeedsGroup": "Agrupa aquesta vista per una propietat per veure-la com a tauler."
   },
   "properties": {
     "title": "Propietats",

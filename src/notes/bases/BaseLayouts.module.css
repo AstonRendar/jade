@@ -89,3 +89,49 @@
   color: var(--muted);
   font-size: 0.9rem;
 }
+
+.board {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+}
+
+.lane {
+  display: grid;
+  gap: 8px;
+  flex: 0 0 260px;
+  padding: 8px;
+  border-radius: var(--radius);
+  background: var(--sidebar);
+}
+
+.laneTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 2px 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.laneCount {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.board .card[draggable="true"] {
+  cursor: grab;
+}
+
+.moveTo {
+  justify-self: start;
+  max-width: 100%;
+  font-size: 0.8rem;
+}
+
+.hint {
+  padding: 16px;
+  color: var(--muted);
+}

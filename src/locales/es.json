@@ -144,7 +144,9 @@
       "Empty": "Vacías",
       "Filled": "Con valor",
       "Unique": "Únicos"
-    }
+    },
+    "moveTo": "Mover {{name}} a",
+    "kanbanNeedsGroup": "Agrupa esta vista por una propiedad para verla como tablero."
   },
   "properties": {
     "title": "Propiedades",

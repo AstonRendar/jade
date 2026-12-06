@@ -144,7 +144,9 @@
       "Empty": "Empty",
       "Filled": "Filled",
       "Unique": "Unique"
-    }
+    },
+    "moveTo": "Move {{name}} to",
+    "kanbanNeedsGroup": "Group this view by a property to see it as a board."
   },
   "properties": {
     "title": "Properties",

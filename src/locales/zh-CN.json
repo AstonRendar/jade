@@ -144,7 +144,9 @@
       "Empty": "空",
       "Filled": "已填写",
       "Unique": "唯一值"
-    }
+    },
+    "moveTo": "将 {{name}} 移到",
+    "kanbanNeedsGroup": "按属性分组此视图即可以看板方式查看。"
   },
   "properties": {
     "title": "属性",

@@ -22,6 +22,7 @@ use jade_notes::application::resolve_links::{ResolveLinks, ResolveLinksRequest};
 use jade_notes::application::save_attachment::{SaveAttachment, SaveAttachmentRequest};
 use jade_notes::application::save_note::{SaveNote, SaveNoteRequest};
 use jade_notes::application::search_notes::{SearchNotes, SearchNotesRequest};
+use jade_notes::application::set_note_property::{SetNoteProperty, SetNotePropertyRequest};
 use jade_notes::application::set_property_type::{SetPropertyType, SetPropertyTypeRequest};
 use jade_notes::application::write_properties::{WriteProperties, WritePropertiesRequest};
 use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
@@ -53,8 +54,8 @@ use jade_sync::infrastructure::Git2VersionControl;
 use crate::errors::{ErrorCode, ErrorView};
 use crate::view_models::{
     AttachmentView, BacklinkView, BaseTableView, BranchListView, EntryView, FollowedLinkView,
-    NotePropertiesView, PreferencesView, PropertySummaryView, PropertyView, RepositoryStatusView,
-    ResolvedLinkView, RevisionView, SearchHitView, SyncReportView, VaultView,
+    NotePropertiesView, PreferencesView, PropertySummaryView, PropertyValueView, PropertyView,
+    RepositoryStatusView, ResolvedLinkView, RevisionView, SearchHitView, SyncReportView, VaultView,
 };
 
 const HISTORY_LIMIT: usize = 100;
@@ -227,6 +228,25 @@ where
             .into_iter()
             .map(PropertySummaryView::from)
             .collect())
+    }
+
+    pub fn set_note_property(
+        &self,
+        path: &str,
+        key: &str,
+        value: PropertyValueView,
+    ) -> Result<(), ErrorView> {
+        let _exclusive = self.exclusive()?;
+        Ok(
+            SetNoteProperty::new(FsNoteRepository, YamlDataFormat).execute(
+                SetNotePropertyRequest {
+                    vault_root: self.vault()?,
+                    path: path.to_string(),
+                    key: key.to_string(),
+                    value: value.into(),
+                },
+            )?,
+        )
     }
 
     pub fn rename_property(&self, from: &str, to: &str) -> Result<u32, ErrorView> {
