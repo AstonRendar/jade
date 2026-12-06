@@ -60,7 +60,7 @@ fn run(base: Data) -> BaseTable {
     let base = Base::from_data(&base).expect("valid base");
     let records = records();
     let this = records[4].clone();
-    BaseQuery.run(&base, &base.views[0], &records, &this)
+    BaseQuery.run(&base, &base.views[0], &records, &this, 0)
 }
 
 fn paths(table: &BaseTable) -> Vec<&str> {

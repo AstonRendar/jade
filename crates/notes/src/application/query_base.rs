@@ -2,7 +2,7 @@ use jade_shared::application::use_case::UseCase;
 
 use super::error::{vault_root, NotesError};
 use crate::domain::model::{Base, BaseTable, EntryKind, FileRecord, VaultEntry};
-use crate::domain::port::{DataFormat, NoteRepository};
+use crate::domain::port::{Clock, DataFormat, NoteRepository};
 use crate::domain::service::{BaseQuery, FileCatalog, Frontmatter};
 use crate::domain::value_object::{VaultPath, VaultRoot};
 
@@ -27,14 +27,19 @@ pub struct QueryBaseResponse {
     pub table: BaseTable,
 }
 
-pub struct QueryBase<R, F> {
+pub struct QueryBase<R, F, C> {
     repository: R,
     format: F,
+    clock: C,
 }
 
-impl<R: NoteRepository, F: DataFormat> QueryBase<R, F> {
-    pub fn new(repository: R, format: F) -> Self {
-        Self { repository, format }
+impl<R: NoteRepository, F: DataFormat, C: Clock> QueryBase<R, F, C> {
+    pub fn new(repository: R, format: F, clock: C) -> Self {
+        Self {
+            repository,
+            format,
+            clock,
+        }
     }
 
     fn records(&self, root: &VaultRoot) -> Result<Vec<FileRecord>, NotesError> {
@@ -59,7 +64,7 @@ impl<R: NoteRepository, F: DataFormat> QueryBase<R, F> {
     }
 }
 
-impl<R: NoteRepository, F: DataFormat> UseCase for QueryBase<R, F> {
+impl<R: NoteRepository, F: DataFormat, C: Clock> UseCase for QueryBase<R, F, C> {
     type Request = QueryBaseRequest;
     type Response = QueryBaseResponse;
     type Error = NotesError;
@@ -87,7 +92,7 @@ impl<R: NoteRepository, F: DataFormat> UseCase for QueryBase<R, F> {
             .find(|record| *record.path() == path)
             .cloned()
             .ok_or(NotesError::NotFound(path))?;
-        let table = BaseQuery.run(&base, &base.views[index], &records, &this);
+        let table = BaseQuery.run(&base, &base.views[index], &records, &this, self.clock.now());
         Ok(QueryBaseResponse {
             views: base
                 .views

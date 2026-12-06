@@ -31,3 +31,13 @@ mock! {
         fn parse(&self, text: &str) -> Result<Data, DataFormatError>;
     }
 }
+
+pub const NOW: i64 = 1_796_571_000_000;
+
+pub struct FixedClock(pub i64);
+
+impl jade_notes::domain::port::Clock for FixedClock {
+    fn now(&self) -> i64 {
+        self.0
+    }
+}

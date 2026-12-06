@@ -1,5 +1,6 @@
 #![allow(clippy::expect_used)]
 
+mod doubles;
 mod steps;
 mod world;
 

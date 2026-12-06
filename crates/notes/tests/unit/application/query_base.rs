@@ -5,7 +5,7 @@ use jade_notes::domain::port::{DataFormatError, NoteRepositoryError};
 use jade_notes::domain::value_object::{Data, VaultPath};
 use jade_shared::application::use_case::UseCase;
 
-use crate::support::mocks::{MockDataFormat, MockNoteRepository};
+use crate::support::mocks::{FixedClock, MockDataFormat, MockNoteRepository, NOW};
 use crate::support::mothers::{FileRecordMother, NoteMother, VAULT};
 
 const BASE: &str = "views:\n  - name: First\n  - name: Second\n";
@@ -18,8 +18,8 @@ fn returns_the_rows_of_the_requested_view() {
     let format = given_the_documents_are_understood();
 
     // Act
-    let response =
-        QueryBase::new(repository, format).execute(request("Index.base", Some("Second")));
+    let response = QueryBase::new(repository, format, FixedClock(NOW))
+        .execute(request("Index.base", Some("Second")));
 
     // Assert
     let response = response.expect("the base is queried");
@@ -61,8 +61,12 @@ fn falls_back_to_the_first_view_when_the_name_is_unknown() {
     given_the_vault_contains(&mut repository);
 
     // Act
-    let response = QueryBase::new(repository, given_the_documents_are_understood())
-        .execute(request("Index.base", Some("Missing")));
+    let response = QueryBase::new(
+        repository,
+        given_the_documents_are_understood(),
+        FixedClock(NOW),
+    )
+    .execute(request("Index.base", Some("Missing")));
 
     // Assert
     assert_eq!(response.map(|response| response.view), Ok(0));
@@ -77,8 +81,12 @@ fn rejects_paths_that_are_not_bases() {
     let results: Vec<_> = paths
         .iter()
         .map(|path| {
-            QueryBase::new(MockNoteRepository::new(), MockDataFormat::new())
-                .execute(request(path, None))
+            QueryBase::new(
+                MockNoteRepository::new(),
+                MockDataFormat::new(),
+                FixedClock(NOW),
+            )
+            .execute(request(path, None))
         })
         .collect();
 
@@ -108,8 +116,9 @@ fn reports_malformed_base_documents() {
         .returning(|_| Ok(Data::List(Vec::new())));
 
     // Act
-    let malformed = QueryBase::new(repository, format).execute(request("Index.base", None));
-    let invalid = QueryBase::new(wrong, list).execute(request("Index.base", None));
+    let malformed =
+        QueryBase::new(repository, format, FixedClock(NOW)).execute(request("Index.base", None));
+    let invalid = QueryBase::new(wrong, list, FixedClock(NOW)).execute(request("Index.base", None));
 
     // Assert
     assert_eq!(
@@ -128,8 +137,8 @@ fn reports_a_missing_base() {
         .returning(|_, path| Err(NoteRepositoryError::NotFound(path.clone())));
 
     // Act
-    let result =
-        QueryBase::new(repository, MockDataFormat::new()).execute(request("Index.base", None));
+    let result = QueryBase::new(repository, MockDataFormat::new(), FixedClock(NOW))
+        .execute(request("Index.base", None));
 
     // Assert
     assert_eq!(
@@ -148,8 +157,12 @@ fn reports_a_base_that_is_not_listed_in_the_vault() {
     repository.expect_list().returning(|_| Ok(Vec::new()));
 
     // Act
-    let result = QueryBase::new(repository, given_the_documents_are_understood())
-        .execute(request("Index.base", None));
+    let result = QueryBase::new(
+        repository,
+        given_the_documents_are_understood(),
+        FixedClock(NOW),
+    )
+    .execute(request("Index.base", None));
 
     // Assert
     assert_eq!(

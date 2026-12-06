@@ -16,6 +16,7 @@ impl BaseQuery {
         view: &BaseView,
         records: &[FileRecord],
         this: &FileRecord,
+        now: i64,
     ) -> BaseTable {
         let mut rows: Vec<(SortValues<'_>, TableRow)> = records
             .iter()
@@ -24,6 +25,7 @@ impl BaseQuery {
                     file: record,
                     this,
                     formulas: &base.formulas,
+                    now,
                 };
                 let included = [&base.filter, &view.filter]
                     .into_iter()
@@ -151,6 +153,7 @@ fn cell(value: Value<'_>) -> Cell {
         Value::Number(number) => Cell::Number(number),
         Value::Text(text) => Cell::Text(text),
         Value::Date(milliseconds) => Cell::Date(milliseconds),
+        Value::Duration(duration) => Cell::Number(duration.in_milliseconds() as f64),
         Value::List(items) => Cell::List(items.into_iter().map(cell).collect()),
         Value::Link { target, label } => Cell::Link { target, label },
         Value::File(record) => Cell::File(record.path().clone()),

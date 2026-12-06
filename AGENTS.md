@@ -252,11 +252,13 @@ jade/
   moment formats and configurable defaults), `TagParser` (inline `#tags`,
   nested, outside code), `FileCatalog` (builds
   `FileRecord`s), `ExpressionEvaluator` (`file.*`, `note.*`, bare properties, `this`,
-  `formula.*`, global functions and methods per type), `BaseQuery` (filters, `groupBy` with
+  `formula.*`, global functions and methods per type, `now()`/`today()` and dates shifted by
+  durations such as `"1 week"` (`Duration`)), `BaseQuery` (filters, `groupBy` with
   its direction, sort keys inside each group, empty values last, limit, columns, column summaries, the
   card image and layout),
   `ColumnSummary` (Obsidian's built-in summaries over the cells of a column).
-- Ports: `NoteRepository`, `DataFormat` (adapter `YamlDataFormat`). Watching the vault for external changes is a shell concern
+- Ports: `NoteRepository`, `DataFormat` (adapter `YamlDataFormat`), `Clock` (local wall-clock
+  milliseconds read as UTC, like dates in notes; adapter `SystemClock`). Watching the vault for external changes is a shell concern
   (`src-tauri/src/watcher.rs`), not part of the domain.
 - Use cases: `ListBookmarks`, `AddBookmark`, `RemoveBookmark`, `MoveBookmark` (before a
   position or at the end of a group), `OpenVault`, `CreateVault` (a new folder inside a parent), `DeleteVault` (only a

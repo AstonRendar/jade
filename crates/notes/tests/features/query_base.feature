@@ -52,3 +52,23 @@ Feature: Query a base
       """
     When the base "Broken.base" is queried
     Then the operation fails because the base is invalid
+
+  Scenario: Dates are compared with today and shifted by durations
+    Given the note "Tasks/Soon.md" contains "---\ndue: 2026-12-08\n---\n"
+    And the note "Tasks/Later.md" contains "---\ndue: 2027-03-01\n---\n"
+    And the file "Tasks.base" contains:
+      """
+      filters: file.inFolder("Tasks")
+      formulas:
+        reminder: (date(due) - "1 day").format("ddd D MMM")
+      views:
+        - type: table
+          filters: date(due) < today() + "1 week"
+          order:
+            - file.basename
+            - formula.reminder
+      """
+    When the base "Tasks.base" is queried
+    Then the base rows are:
+      | path          | cells           |
+      | Tasks/Soon.md | Soon \| Mon 7 Dec |

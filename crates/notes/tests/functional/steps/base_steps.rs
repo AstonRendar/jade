@@ -7,6 +7,7 @@ use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
 use jade_shared::application::use_case::UseCase;
 
 use super::link_steps::table_rows;
+use crate::doubles::{FixedClock, NOW};
 use crate::world::NotesWorld;
 
 #[given(expr = "the file {string} contains:")]
@@ -70,11 +71,13 @@ fn fails_because_the_base_is_invalid(world: &mut NotesWorld) {
 }
 
 fn query(world: &mut NotesWorld, path: String, view: Option<String>) {
-    let result = QueryBase::new(FsNoteRepository, YamlDataFormat).execute(QueryBaseRequest {
-        vault_root: world.root(),
-        path,
-        view,
-    });
+    let result = QueryBase::new(FsNoteRepository, YamlDataFormat, FixedClock(NOW)).execute(
+        QueryBaseRequest {
+            vault_root: world.root(),
+            path,
+            view,
+        },
+    );
     world.base = world.record(result);
 }
 

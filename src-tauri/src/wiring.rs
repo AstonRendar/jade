@@ -33,7 +33,7 @@ use jade_notes::application::search_notes::{SearchNotes, SearchNotesRequest};
 use jade_notes::application::set_note_property::{SetNoteProperty, SetNotePropertyRequest};
 use jade_notes::application::set_property_type::{SetPropertyType, SetPropertyTypeRequest};
 use jade_notes::application::write_properties::{WriteProperties, WritePropertiesRequest};
-use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
+use jade_notes::infrastructure::{FsNoteRepository, SystemClock as NotesClock, YamlDataFormat};
 use jade_preferences::application::forget_vault::{ForgetVault, ForgetVaultRequest};
 use jade_preferences::application::get_preferences::GetPreferences;
 use jade_preferences::application::remember_vault::{RememberVault, RememberVaultRequest};
@@ -197,12 +197,13 @@ where
     }
 
     pub fn query_base(&self, path: &str, view: Option<String>) -> Result<BaseTableView, ErrorView> {
-        let response =
-            QueryBase::new(FsNoteRepository, YamlDataFormat).execute(QueryBaseRequest {
+        let response = QueryBase::new(FsNoteRepository, YamlDataFormat, NotesClock).execute(
+            QueryBaseRequest {
                 vault_root: self.vault()?,
                 path: path.to_string(),
                 view,
-            })?;
+            },
+        )?;
         Ok(BaseTableView::from(response))
     }
 
