@@ -63,6 +63,7 @@ Pending work is tracked as GitHub issues, never as `TODO` comments in the code.
 | TLS on Android | `openssl-sys` + `libgit2-sys` (Android only): the vendored OpenSSL is built without file access, so `SystemCertificates` loads the system root certificates into libgit2 from memory at startup |
 | File watching | `notify` |
 | Unicode | `unicode-normalization` |
+| Regular expressions | `regex` (domain: `/pattern/flags` in Bases expressions — decision of 2026-12-06) |
 | Local time | `chrono` (infrastructure only: `Clock` adapter) |
 | Device name | `gethostname` (infrastructure only: `DeviceInfo` adapter) |
 | Native dialogs | `tauri-plugin-dialog` (folder picker) |
@@ -118,7 +119,7 @@ reconsidered. `lib.rs` only declares the three modules.
 
 - **domain** — entities, value objects, domain services, domain events, ports (traits)
   and domain errors. **Allowed dependencies: `std`, `thiserror`,
-  `unicode-normalization`. Nothing else** — no `serde`, no `tauri`, no `git2`, no
+  `unicode-normalization`, `regex` (Bases regular expressions, decision of 2026-12-06). Nothing else** — no `serde`, no `tauri`, no `git2`, no
   `std::fs`, no `std::time::SystemTime::now` (time comes through a `Clock` port).
   Derives limited to `Debug`, `Clone`, `PartialEq`, `Eq`, `Hash`.
 - **application** — use cases. Each one receives a request DTO and returns a response
@@ -253,7 +254,7 @@ jade/
   nested, outside code), `FileCatalog` (builds
   `FileRecord`s), `ExpressionEvaluator` (`file.*`, `note.*`, bare properties, `this`,
   `formula.*`, global functions and methods per type, `now()`/`today()` and dates shifted by
-  durations such as `"1 week"` (`Duration`), lists summarised with `sum()`, `mean()`, `median()`,
+  durations such as `"1 week"` (`Duration`), regular expressions (`/x/i.matches()`, `replace` and `split`), lists summarised with `sum()`, `mean()`, `median()`,
   `stddev()`, `min()` and `max()`), `BaseQuery` (filters, `groupBy` with
   its direction, sort keys inside each group, empty values last, limit, columns, column summaries (built-in
   or the base's own `summaries` formulas over `values`), the card image and layout),

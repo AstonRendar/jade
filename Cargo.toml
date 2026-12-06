@@ -9,6 +9,7 @@ license = "GPL-3.0-only"
 repository = "https://github.com/AstonRendar/jade"
 
 [workspace.dependencies]
+regex = "1"
 thiserror = "2"
 unicode-normalization = "0.1"
 serde = { version = "1", features = ["derive"] }

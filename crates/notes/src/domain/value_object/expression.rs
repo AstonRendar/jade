@@ -4,6 +4,7 @@ pub enum Expression {
     Boolean(bool),
     Number(f64),
     Text(String),
+    Regex { pattern: String, flags: String },
     List(Vec<Expression>),
     Identifier(String),
     Member(Box<Expression>, String),
@@ -57,6 +58,7 @@ enum Token {
     Number(f64),
     Text(String),
     Identifier(String),
+    Regex(String, String),
     Symbol(&'static str),
 }
 
@@ -91,6 +93,12 @@ fn tokenize(source: &str) -> Option<Vec<Token>> {
             let end = scan(&characters, index, |c| c.is_alphanumeric() || c == '_');
             tokens.push(Token::Identifier(characters[index..end].iter().collect()));
             index = end;
+        } else if character == '/' && expects_value(&tokens) {
+            let (pattern, next) = regex(&characters, index)?;
+            let end = scan(&characters, next, |c| c.is_ascii_alphabetic());
+            let flags = characters[next..end].iter().collect();
+            tokens.push(Token::Regex(pattern, flags));
+            index = end;
         } else if character == '.' {
             tokens.push(Token::Symbol("."));
             index += 1;
@@ -104,6 +112,35 @@ fn tokenize(source: &str) -> Option<Vec<Token>> {
         }
     }
     Some(tokens)
+}
+
+fn expects_value(tokens: &[Token]) -> bool {
+    match tokens.last() {
+        None => true,
+        Some(Token::Symbol(symbol)) => !matches!(*symbol, ")" | "]"),
+        Some(_) => false,
+    }
+}
+
+fn regex(characters: &[char], start: usize) -> Option<(String, usize)> {
+    let mut pattern = String::new();
+    let mut index = start + 1;
+    while index < characters.len() {
+        match characters[index] {
+            '\\' => {
+                pattern.push('\\');
+                pattern.push(*characters.get(index + 1)?);
+                index += 2;
+            }
+            '/' => return Some((pattern, index + 1)),
+            '\n' => return None,
+            character => {
+                pattern.push(character);
+                index += 1;
+            }
+        }
+    }
+    None
 }
 
 fn scan(characters: &[char], start: usize, accepts: impl Fn(char) -> bool) -> usize {
@@ -216,6 +253,7 @@ impl Parser {
         match self.next()? {
             Token::Number(number) => Some(Expression::Number(number)),
             Token::Text(text) => Some(Expression::Text(text)),
+            Token::Regex(pattern, flags) => Some(Expression::Regex { pattern, flags }),
             Token::Identifier(name) => Some(match name.as_str() {
                 "true" => Expression::Boolean(true),
                 "false" => Expression::Boolean(false),

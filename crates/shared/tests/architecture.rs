@@ -5,7 +5,8 @@ use std::path::{Path, PathBuf};
 
 const LAYERS: [&str; 3] = ["domain", "application", "infrastructure"];
 const PURE_LAYERS: [&str; 2] = ["domain", "application"];
-const ALLOWED_PURE_DEPENDENCIES: [&str; 3] = ["jade_shared", "thiserror", "unicode_normalization"];
+const ALLOWED_PURE_DEPENDENCIES: [&str; 4] =
+    ["jade_shared", "regex", "thiserror", "unicode_normalization"];
 const FORBIDDEN_STD_PATHS: [&str; 6] = [
     "std::fs",
     "std::net",
