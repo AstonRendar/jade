@@ -517,11 +517,12 @@ main.rs, scheduler.rs, watcher.rs}` (their pure helpers are still unit tested). 
 - Semver; the version is kept in sync in `package.json`, the workspace `Cargo.toml` and
   `tauri.conf.json`.
 - CI (GitHub Actions): on PR → `make check` on ubuntu and macOS (windows joins in its
-  phase). `release.yml`: on tag `v*` → `tauri-action` builds macOS (`.dmg`) and Linux
-  (`.deb`, AppImage, built on Ubuntu 22.04 for older glibc) into a draft pre-release;
-  run manually (`workflow_dispatch`) → the same installers as downloadable artifacts
-  for testing. Installers are not signed yet. Android and iOS are built locally until
-  signing is set up.
+  phase). `release.yml`: on tag `v*` → `tauri-action` builds macOS (universal `.dmg`),
+  Linux (`.deb`, AppImage, built on Ubuntu 22.04 for older glibc) and Windows (`.msi`,
+  NSIS `.exe`) and publishes the release; then a debug arm64 Android APK is attached to
+  it. Run manually (`workflow_dispatch`) → the same installers as downloadable
+  artifacts for testing. Installers are not signed yet; the README explains how to open
+  them. iOS is built locally until signing is set up.
 
 ## 11. Roadmap
 
