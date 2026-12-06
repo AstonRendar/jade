@@ -434,6 +434,18 @@ fn the_app_adds_a_view(world: &mut AppWorld, device: String, name: String, path:
     assert_eq!(shown, Ok(1));
 }
 
+#[when(expr = "the app on {string} adds the note {string} from the base {string} as {string}")]
+fn the_app_adds_a_note(
+    world: &mut AppWorld,
+    device: String,
+    title: String,
+    base: String,
+    path: String,
+) {
+    let created = world.app(&device).add_note_to_base(&base, None, &title);
+    assert_eq!(created, Ok(path));
+}
+
 #[then(expr = "the base {string} on {string} has the views {string}")]
 fn the_base_has_views(world: &mut AppWorld, path: String, device: String, names: String) {
     let table = world

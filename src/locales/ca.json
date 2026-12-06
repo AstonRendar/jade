@@ -194,7 +194,8 @@
       "cards": "Targetes",
       "list": "Llista",
       "kanban": "Tauler"
-    }
+    },
+    "newNote": "Nota nova"
   },
   "properties": {
     "title": "Propietats",

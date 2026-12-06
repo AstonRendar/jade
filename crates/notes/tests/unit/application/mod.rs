@@ -4,6 +4,7 @@ mod create_entries;
 mod create_vault;
 mod delete_entry;
 mod delete_vault;
+mod add_note_to_base;
 mod edit_base_view;
 mod follow_link;
 mod links_and_search;

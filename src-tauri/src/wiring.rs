@@ -6,6 +6,7 @@ use jade_notes::application::create_base::{CreateBase, CreateBaseRequest};
 use jade_notes::application::create_folder::{CreateFolder, CreateFolderRequest};
 use jade_notes::application::create_note::{CreateNote, CreateNoteRequest};
 use jade_notes::application::create_vault::{CreateVault, CreateVaultRequest};
+use jade_notes::application::add_note_to_base::{AddNoteToBase, AddNoteToBaseRequest};
 use jade_notes::application::delete_entry::{DeleteEntry, DeleteEntryRequest};
 use jade_notes::application::delete_vault::{DeleteVault, DeleteVaultRequest};
 use jade_notes::application::edit_base_view::{EditBaseView, EditBaseViewRequest};
@@ -230,6 +231,24 @@ where
             EmbeddedBaseView::Code(code) => BaseSource::Block(code),
         };
         self.run_base(source, note, view)
+    }
+
+    pub fn add_note_to_base(
+        &self,
+        base: &str,
+        view: Option<String>,
+        title: &str,
+    ) -> Result<String, ErrorView> {
+        let _exclusive = self.exclusive()?;
+        let path = AddNoteToBase::new(FsNoteRepository, YamlDataFormat).execute(
+            AddNoteToBaseRequest {
+                vault_root: self.vault()?,
+                base: base.to_string(),
+                view,
+                title: title.to_string(),
+            },
+        )?;
+        Ok(path.as_str().to_string())
     }
 
     pub fn edit_base_view(

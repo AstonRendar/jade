@@ -56,6 +56,7 @@ pub fn run() {
             notes::notes_delete_vault,
             notes::notes_search,
             notes::notes_query_base,
+            notes::notes_add_note_to_base,
             notes::notes_edit_base_view,
             notes::notes_query_embedded_base,
             notes::notes_resolve_files,

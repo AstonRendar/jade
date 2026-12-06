@@ -54,6 +54,11 @@ Feature: Notes and history through the app
     When the app on "laptop" adds the view "Recent" to the base "Index.base"
     Then the base "Index.base" on "laptop" has the views "All, Recent"
 
+  Scenario: Adding a note from a base
+    Given the folder "notes" has the file "Index.base" with "filters: activo == true\nviews:\n  - type: table"
+    When the app on "laptop" adds the note "Plan" from the base "Index.base" as "Plan.md"
+    Then "Plan.md" on "laptop" reads "---\nactivo: true\n---\n"
+
   Scenario: A malformed base is reported with its code
     Given the folder "notes" has the file "Broken.base" with "views: ["
     When the app on "laptop" queries the base "Broken.base"

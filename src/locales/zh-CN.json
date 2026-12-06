@@ -194,7 +194,8 @@
       "cards": "卡片",
       "list": "列表",
       "kanban": "看板"
-    }
+    },
+    "newNote": "新建笔记"
   },
   "properties": {
     "title": "属性",

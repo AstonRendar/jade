@@ -1,5 +1,6 @@
 use cucumber::gherkin::Step;
 use cucumber::{given, then, when};
+use jade_notes::application::add_note_to_base::{AddNoteToBase, AddNoteToBaseRequest};
 use jade_notes::application::create_base::{CreateBase, CreateBaseRequest};
 use jade_notes::application::edit_base_view::{EditBaseView, EditBaseViewRequest};
 use jade_notes::application::error::NotesError;
@@ -198,6 +199,25 @@ fn the_base_has_views(world: &mut NotesWorld, path: String, count: usize) {
     query(world, path, None);
     let views = &world.base.as_ref().expect("the base was queried").views;
     assert_eq!(views.len(), count);
+}
+
+#[when(expr = "the note {string} is added from the view {string} of the base {string}")]
+fn the_note_is_added(world: &mut NotesWorld, title: String, view: String, base: String) {
+    AddNoteToBase::new(FsNoteRepository, YamlDataFormat)
+        .execute(AddNoteToBaseRequest {
+            vault_root: world.root(),
+            base,
+            view: Some(view),
+            title,
+        })
+        .expect("the note is added");
+}
+
+#[then(expr = "the view {string} of the base {string} shows {string}")]
+fn the_view_shows(world: &mut NotesWorld, view: String, base: String, path: String) {
+    query(world, base, Some(view));
+    let rows = &world.base.as_ref().expect("the base was queried").table.rows;
+    assert!(rows.iter().any(|row| row.path.as_str() == path));
 }
 
 fn edit(world: &mut NotesWorld, path: String, view: usize, edit: ViewEdit) {
