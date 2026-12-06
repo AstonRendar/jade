@@ -90,6 +90,8 @@ export const notesGateway = {
   getPropertiesDisplay: () => call<string>("notes_get_properties_display"),
   setPropertiesDisplay: (mode: string) =>
     call<null>("notes_set_properties_display", { mode }),
+  addNoteToBase: (base: string, view: string | null, title: string) =>
+    call<string>("notes_add_note_to_base", { base, view, title }),
   editBaseView: (path: string, view: number, edit: ViewEditView) =>
     call<number>("notes_edit_base_view", { path, view, edit }),
   findBacklinks: (path: string) =>

@@ -1,3 +1,4 @@
+mod add_note_to_base;
 mod attachments;
 mod bookmarks;
 mod create_entries;

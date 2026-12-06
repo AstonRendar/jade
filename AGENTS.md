@@ -262,7 +262,9 @@ jade/
   `stddev()`, `min()` and `max()`), `BaseQuery` (filters, `groupBy` with
   its direction, sort keys inside each group, empty values last, limit, columns, column summaries (built-in
   or the base's own `summaries` formulas over `values`), the card image and layout),
-  `ColumnSummary` (Obsidian's built-in summaries over the cells of a column).
+  `ColumnSummary` (Obsidian's built-in summaries over the cells of a column),
+  `NoteDefaultsReader` (the folder, properties and tags a view's `and` filters require of
+  every row: `property == value`, `file.inFolder()`, `file.hasTag()`).
 - Ports: `NoteRepository`, `DataFormat` (adapter `YamlDataFormat`), `Clock` (local wall-clock
   milliseconds read as UTC, like dates in notes; adapter `SystemClock`). Watching the vault for external changes is a shell concern
   (`src-tauri/src/watcher.rs`), not part of the domain.
@@ -274,6 +276,8 @@ jade/
   `ResolveLinks`, `FollowLink` (creates the note if missing), `QueryBase` (one view of a
   `.base` file or a ` ```base ` code block over every file in the vault, with `this` the file
   it is shown in: the base itself or the note embedding it; malformed notes count without properties),
+  `AddNoteToBase` (a note the view shows: in the folder its filters require, or next to
+  the base, with the properties and tags they require),
   `EditBaseView` (changes one view of a `.base` file and returns the view to show),
   `ReadProperties` (the frontmatter of a text and where its body starts; malformed YAML
   is reported and left in the body), `WriteProperties` (rejects blank or repeated
@@ -334,7 +338,7 @@ Tauri commands are named `<context>_<action>` in snake_case:
   `notes_create_note`, `notes_create_base`, `notes_create_folder`, `notes_rename_entry`,
   `notes_delete_entry`, `notes_search`, `notes_find_backlinks`, `notes_resolve_links`,
   `notes_follow_link`, `notes_query_base` (`BaseTableView`), `notes_query_embedded_base` (a
-  `.base` file or a code block shown in a note), `notes_edit_base_view` (configure, add,
+  `.base` file or a code block shown in a note), `notes_add_note_to_base` (returns the new note's path), `notes_edit_base_view` (configure, add,
   duplicate or delete a view; returns the index to show), `notes_set_note_property`, `notes_rename_property`, `notes_list_tags`, `notes_list_templates`, `notes_insert_template` (cursor in UTF-16
   units), `notes_list_bookmarks`, `notes_add_bookmark`, `notes_remove_bookmark`,
   `notes_move_bookmark`, `notes_read_properties`

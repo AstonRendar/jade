@@ -194,7 +194,8 @@
       "cards": "Cards",
       "list": "List",
       "kanban": "Board"
-    }
+    },
+    "newNote": "New note"
   },
   "properties": {
     "title": "Properties",

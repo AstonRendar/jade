@@ -1,4 +1,5 @@
 pub mod add_bookmark;
+pub mod add_note_to_base;
 mod app_settings;
 mod bookmarks_file;
 pub mod create_base;

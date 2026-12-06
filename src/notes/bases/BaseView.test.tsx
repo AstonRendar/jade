@@ -163,6 +163,13 @@ describe("BaseView", () => {
           }
           return { ...response, view: values.view === "Everything" ? 1 : 0 };
         }
+        if (command === "notes_add_note_to_base") {
+          edits.push(values);
+          return "Characters/Plan.md";
+        }
+        if (command === "notes_list_entries") {
+          return [];
+        }
         if (command === "notes_edit_base_view") {
           edits.push(values);
           return 0;
@@ -588,6 +595,27 @@ describe("BaseView", () => {
         "Characters (copy)",
         "Everything",
       ]),
+    );
+  });
+
+  it("adds a note from the current view and opens it", async () => {
+    // Arrange
+    await renderBase();
+    await screen.findByRole("table");
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "New note" }));
+    await userEvent.type(
+      within(await screen.findByRole("dialog")).getByRole("textbox"),
+      "Plan{Enter}",
+    );
+
+    // Assert
+    expect(edits).toEqual([
+      { base: "Index.base", view: "Characters", title: "Plan" },
+    ]);
+    await waitFor(() =>
+      expect(useVault.getState().selected).toBe("Characters/Plan.md"),
     );
   });
 

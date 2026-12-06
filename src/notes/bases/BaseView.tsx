@@ -8,7 +8,10 @@ import type { EmbeddedBaseView } from "../../shared/bindings/EmbeddedBaseView";
 import type { ErrorView } from "../../shared/bindings/ErrorView";
 import type { ViewEditView } from "../../shared/bindings/ViewEditView";
 import type { ViewSettingsView } from "../../shared/bindings/ViewSettingsView";
+import { PromptDialog } from "../../shared/ui/Dialog";
+import { reportingErrors } from "../../shared/ui/notificationStore";
 import { usePropertyCatalog } from "../store/propertyStore";
+import { useVault } from "../store/vaultStore";
 import { notesGateway } from "../gateway/notesGateway";
 import styles from "./BaseView.module.css";
 import { BaseCards } from "./BaseCards";
@@ -34,7 +37,7 @@ const FILE_PROPERTIES = [
   "file.tags",
 ];
 
-type Editing = "configure" | "add" | null;
+type Editing = "configure" | "add" | "note" | null;
 
 type Sorting = { column: number; descending: boolean } | null;
 
@@ -153,6 +156,9 @@ export function BaseView({ path, embed, initialView }: BaseViewProps) {
         )}
         {table && !embed && (
           <div className={styles.viewActions}>
+            <button type="button" onClick={() => setEditing("note")}>
+              {t("bases.newNote")}
+            </button>
             <button type="button" onClick={() => openEditor("configure")}>
               {t("bases.settings.configure")}
             </button>
@@ -162,7 +168,26 @@ export function BaseView({ path, embed, initialView }: BaseViewProps) {
           </div>
         )}
       </header>
-      {table && editing && (
+      {table && editing === "note" && (
+        <PromptDialog
+          title={t("bases.newNote")}
+          submitLabel={t("common.create")}
+          onSubmit={(title) => {
+            setEditing(null);
+            void reportingErrors(() =>
+              useVault
+                .getState()
+                .addNoteToBase(
+                  path,
+                  table.views[table.view]?.name ?? null,
+                  title,
+                ),
+            );
+          }}
+          onCancel={() => setEditing(null)}
+        />
+      )}
+      {table && (editing === "configure" || editing === "add") && (
         <ViewSettingsDialog
           title={t(
             editing === "add"

@@ -194,7 +194,8 @@
       "cards": "Tarjetas",
       "list": "Lista",
       "kanban": "Tablero"
-    }
+    },
+    "newNote": "Nueva nota"
   },
   "properties": {
     "title": "Propiedades",

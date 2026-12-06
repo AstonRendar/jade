@@ -236,6 +236,19 @@ pub async fn notes_query_base(
 }
 
 #[tauri::command]
+pub async fn notes_add_note_to_base(
+    jade: State<'_, Arc<AppJade>>,
+    base: String,
+    view: Option<String>,
+    title: String,
+) -> Result<String, ErrorView> {
+    blocking(&jade, move |jade| {
+        jade.add_note_to_base(&base, view, &title)
+    })
+    .await
+}
+
+#[tauri::command]
 pub async fn notes_edit_base_view(
     jade: State<'_, Arc<AppJade>>,
     path: String,
