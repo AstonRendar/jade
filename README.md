@@ -27,6 +27,22 @@ without needing to know Git — and without a proprietary sync service.
   limited to your notes repository with *Contents: read and write* is enough.
 - **Multilingual.** English, Spanish, Simplified Chinese and Catalan.
 
+## Install
+
+Download the installer for your system from the
+[latest release](https://github.com/AstonRendar/jade/releases/latest).
+
+| System | File | How to install |
+|---|---|---|
+| macOS (Apple silicon and Intel) | `Jade_<version>_universal.dmg` | Open the `.dmg` and drag Jade to Applications. The app is not signed yet: the first time, run `xattr -cr /Applications/Jade.app` in Terminal, then open it. |
+| Ubuntu / Debian | `Jade_<version>_amd64.deb` | `sudo apt install ./Jade_<version>_amd64.deb` |
+| Other Linux | `Jade_<version>_amd64.AppImage` | `chmod +x Jade_*.AppImage` and run it. |
+| Windows | `Jade_<version>_x64_en-US.msi` or `Jade_<version>_x64-setup.exe` | Run the installer. SmartScreen may warn that the publisher is unknown: choose *More info → Run anyway*. |
+| Android (arm64) | `Jade_<version>_android_arm64.apk` | Open the `.apk` on the phone and allow installing from that source. |
+
+Installers are not signed yet, which is why each system asks for confirmation the
+first time.
+
 ## Platforms
 
 One codebase, built with [Tauri 2](https://tauri.app). Development priority:
