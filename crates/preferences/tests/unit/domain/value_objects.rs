@@ -63,16 +63,16 @@ fn limits_automatic_sync_to_a_day() {
 fn remembers_vaults_most_recent_first_without_duplicates() {
     // Arrange
     let recent = RecentVaults::default()
-        .remember("/vaults/a")
-        .and_then(|r| r.remember("/vaults/b"))
-        .and_then(|r| r.remember("/vaults/a"))
+        .remember(abs!("/vaults/a"))
+        .and_then(|r| r.remember(abs!("/vaults/b")))
+        .and_then(|r| r.remember(abs!("/vaults/a")))
         .expect("valid paths");
 
     // Act
     let paths = recent.paths();
 
     // Assert
-    assert_eq!(paths, ["/vaults/a", "/vaults/b"]);
+    assert_eq!(paths, [abs!("/vaults/a"), abs!("/vaults/b")]);
 }
 
 #[test]
@@ -80,7 +80,9 @@ fn keeps_at_most_eight_vaults() {
     // Arrange
     let mut recent = RecentVaults::default();
     for index in 0..10 {
-        recent = recent.remember(&format!("/vaults/{index}")).expect("valid");
+        recent = recent
+            .remember(&format!(abs!("/vaults/{}"), index))
+            .expect("valid");
     }
 
     // Act
@@ -88,22 +90,22 @@ fn keeps_at_most_eight_vaults() {
 
     // Assert
     assert_eq!(paths.len(), 8);
-    assert_eq!(paths[0], "/vaults/9");
+    assert_eq!(paths[0], abs!("/vaults/9"));
 }
 
 #[test]
 fn forgets_a_vault() {
     // Arrange
     let recent = RecentVaults::default()
-        .remember("/vaults/a")
-        .and_then(|r| r.remember("/vaults/b"))
+        .remember(abs!("/vaults/a"))
+        .and_then(|r| r.remember(abs!("/vaults/b")))
         .expect("valid");
 
     // Act
-    let recent = recent.forget("/vaults/a");
+    let recent = recent.forget(abs!("/vaults/a"));
 
     // Assert
-    assert_eq!(recent.paths(), ["/vaults/b"]);
+    assert_eq!(recent.paths(), [abs!("/vaults/b")]);
 }
 
 #[test]

@@ -2,7 +2,7 @@ use jade_sync::domain::value_object::{
     AccessToken, BranchName, CommitId, RemoteUrl, WorkingDirectory,
 };
 
-pub const VAULT_DIR: &str = "/vaults/notes";
+pub const VAULT_DIR: &str = abs!("/vaults/notes");
 pub const REMOTE: &str = "https://git.example.com/team/vault.git";
 
 pub struct SyncMother;

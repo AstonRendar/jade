@@ -11,11 +11,11 @@ fn deletes_a_vault_kept_in_the_container() {
     // Arrange
     let mut repository = MockNoteRepository::new();
     repository.expect_vault_exists().return_const(true);
-    expect_root_deleted(&mut repository, "/data/vaults/notes");
+    expect_root_deleted(&mut repository, abs!("/data/vaults/notes"));
 
     // Act
-    let result =
-        DeleteVault::new(repository).execute(request("/data/vaults/notes", "/data/vaults"));
+    let result = DeleteVault::new(repository)
+        .execute(request(abs!("/data/vaults/notes"), abs!("/data/vaults")));
 
     // Assert
     assert_eq!(result, Ok(()));
@@ -24,13 +24,18 @@ fn deletes_a_vault_kept_in_the_container() {
 #[test]
 fn refuses_a_vault_outside_the_container() {
     // Arrange
-    let vaults = ["/home/user/notes", "/data/vaults", "/data/vaults/a/b"];
+    let vaults = [
+        abs!("/home/user/notes"),
+        abs!("/data/vaults"),
+        abs!("/data/vaults/a/b"),
+    ];
 
     // Act
     let results: Vec<_> = vaults
         .into_iter()
         .map(|vault| {
-            DeleteVault::new(given_nothing_is_deleted()).execute(request(vault, "/data/vaults"))
+            DeleteVault::new(given_nothing_is_deleted())
+                .execute(request(vault, abs!("/data/vaults")))
         })
         .collect();
 
@@ -47,8 +52,8 @@ fn reports_a_vault_that_no_longer_exists() {
     repository.expect_vault_exists().return_const(false);
 
     // Act
-    let result =
-        DeleteVault::new(repository).execute(request("/data/vaults/notes", "/data/vaults"));
+    let result = DeleteVault::new(repository)
+        .execute(request(abs!("/data/vaults/notes"), abs!("/data/vaults")));
 
     // Assert
     assert_eq!(result, Err(NotesError::VaultNotFound));

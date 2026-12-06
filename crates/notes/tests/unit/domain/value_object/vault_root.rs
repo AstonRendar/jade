@@ -3,7 +3,7 @@ use jade_notes::domain::value_object::VaultRoot;
 #[test]
 fn accepts_absolute_folders_and_names_the_vault_after_them() {
     // Arrange
-    let raw = "/Users/example/Notes";
+    let raw = abs!("/Users/example/Notes");
 
     // Act
     let root = VaultRoot::parse(raw).expect("valid");

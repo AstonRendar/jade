@@ -69,17 +69,17 @@ fn remembers_and_forgets_vaults() {
     // Act
     let remembered = remember
         .execute(RememberVaultRequest {
-            path: "/vaults/a".to_string(),
+            path: abs!("/vaults/a").to_string(),
         })
         .expect("remembered");
     let forgotten = forget
         .execute(ForgetVaultRequest {
-            path: "/vaults/a".to_string(),
+            path: abs!("/vaults/a").to_string(),
         })
         .expect("forgotten");
 
     // Assert
-    assert_eq!(remembered.last_vault(), Some("/vaults/a"));
+    assert_eq!(remembered.last_vault(), Some(abs!("/vaults/a")));
     assert_eq!(forgotten.last_vault(), None);
 }
 

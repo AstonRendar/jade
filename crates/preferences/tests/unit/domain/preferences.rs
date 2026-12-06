@@ -36,13 +36,13 @@ fn changes_appearance_and_sync_settings() {
 fn the_last_vault_is_the_most_recently_remembered() {
     // Arrange
     let preferences = Preferences::default()
-        .remember_vault("/vaults/a")
-        .and_then(|p| p.remember_vault("/vaults/b"))
+        .remember_vault(abs!("/vaults/a"))
+        .and_then(|p| p.remember_vault(abs!("/vaults/b")))
         .expect("valid");
 
     // Act
     let last = preferences.last_vault();
 
     // Assert
-    assert_eq!(last, Some("/vaults/b"));
+    assert_eq!(last, Some(abs!("/vaults/b")));
 }
