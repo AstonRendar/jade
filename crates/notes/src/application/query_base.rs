@@ -1,7 +1,10 @@
 use jade_shared::application::use_case::UseCase;
 
 use super::error::{vault_root, NotesError};
-use crate::domain::model::{Base, BaseTable, EntryKind, FileRecord, VaultEntry};
+use crate::domain::model::{
+    Base, BaseDocument, BaseTable, EntryKind, FileRecord, InvalidBaseError, VaultEntry,
+    ViewSettings,
+};
 use crate::domain::port::{Clock, DataFormat, NoteRepository};
 use crate::domain::service::{BaseQuery, FileCatalog, Frontmatter};
 use crate::domain::value_object::{VaultPath, VaultRoot};
@@ -31,6 +34,7 @@ pub struct ViewSummary {
 pub struct QueryBaseResponse {
     pub views: Vec<ViewSummary>,
     pub view: usize,
+    pub settings: ViewSettings,
     pub table: BaseTable,
 }
 
@@ -97,8 +101,8 @@ impl<R: NoteRepository, F: DataFormat, C: Clock> UseCase for QueryBase<R, F, C> 
             .format
             .parse(&text)
             .map_err(|error| NotesError::InvalidBase(error.0))?;
-        let base =
-            Base::from_data(&data).map_err(|error| NotesError::InvalidBase(error.to_string()))?;
+        let invalid = |error: InvalidBaseError| NotesError::InvalidBase(error.to_string());
+        let base = Base::from_data(&data).map_err(invalid)?;
         let index = request
             .view
             .and_then(|name| base.views.iter().position(|view| view.name == name))
@@ -120,6 +124,10 @@ impl<R: NoteRepository, F: DataFormat, C: Clock> UseCase for QueryBase<R, F, C> 
                 })
                 .collect(),
             view: index,
+            settings: BaseDocument::from_data(data)
+                .map_err(invalid)?
+                .settings(index)
+                .ok_or_else(|| NotesError::InvalidBase(format!("views[{index}]")))?,
             table,
         })
     }

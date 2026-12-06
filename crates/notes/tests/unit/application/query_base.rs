@@ -40,6 +40,8 @@ fn returns_the_rows_of_the_requested_view() {
         ]
     );
     assert_eq!(response.view, 1);
+    assert_eq!(response.settings.name, "Second");
+    assert_eq!(response.settings.order, vec!["tipo".to_string()]);
     let rows: Vec<_> = response
         .table
         .rows
