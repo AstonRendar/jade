@@ -82,15 +82,6 @@ Feature: Query a base
     Given the file "Linked.base" contains:
       """
       filters: file.hasLink(this.file)
-
-  Scenario: Columns are summarised with the base's own formulas
-    Given the note "Places/Gate.md" contains "---\ntipo: lugar\naltura: 12\n---\n"
-    And the note "Places/Wall.md" contains "---\ntipo: lugar\naltura: 4\n---\n"
-    And the file "Heights.base" contains:
-      """
-      filters: file.inFolder("Places")
-      summaries:
-        Spread: (values.max() - values.min()) / values.mean()
       views:
         - type: table
           order:
@@ -114,6 +105,18 @@ Feature: Query a base
       | path              | cells     |
       | Characters/Ana.md | personaje |
 
+  Scenario: Columns are summarised with the base's own formulas
+    Given the note "Places/Gate.md" contains "---\ntipo: lugar\naltura: 12\n---\n"
+    And the note "Places/Wall.md" contains "---\ntipo: lugar\naltura: 4\n---\n"
+    And the file "Heights.base" contains:
+      """
+      filters: file.inFolder("Places")
+      summaries:
+        Spread: (values.max() - values.min()) / values.mean()
+      views:
+        - type: table
+          order:
+            - file.basename
             - altura
           summaries:
             file.basename: Filled
