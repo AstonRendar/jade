@@ -240,15 +240,18 @@ jade/
   kept), `FileRecord` (a vault file with its metadata and, for
   notes, properties, tags and link targets), `Base` (global filters, formulas, display
   names and views; an empty base gets one table of file names), `BaseTable` (columns
-  and rows of typed `Cell`s).
+  and rows of typed `Cell`s), `BaseDocument` (a `.base` file as data: reads each view's
+  settings and adds, configures, duplicates or deletes views, keeping keys it does not
+  manage and nested filters untouched; the last view cannot be deleted).
 - Domain services: `WikiLinkParser` (ignores links in fenced and inline code),
   `LinkResolver` (an index built once per operation over the note paths: exact path, then
   name or partial path, case-insensitive, shortest path wins on ambiguity), `BacklinkFinder`, `NoteSearch` (title and line hits, capped),
   `LinkRewriter` (points links at moved notes, keeping headings, aliases and embeds;
   keeps the link text when it still resolves, uses the title when it is unambiguous
   and the path otherwise), `Frontmatter` (splits the YAML block from the body),
-  `FrontmatterWriter` (writes properties back as YAML Obsidian reads, quoting text that
-  YAML would read as something else; an empty list of properties removes the block),
+  `YamlWriter` (block YAML Obsidian reads, quoting text that YAML would read as something
+  else), `FrontmatterWriter` (writes properties back through `YamlWriter`; an empty list
+  of properties removes the block),
   `FileResolver` (any vault file by exact path, name or partial path, shortest path
   first, notes also without `.md`: embeds and images), `TemplateRenderer` (`{{title}}`, `{{date}}` and `{{time}}`, with optional
   moment formats and configurable defaults), `TagParser` (inline `#tags`,
@@ -271,6 +274,7 @@ jade/
   `ResolveLinks`, `FollowLink` (creates the note if missing), `QueryBase` (one view of a
   `.base` file or a ` ```base ` code block over every file in the vault, with `this` the file
   it is shown in: the base itself or the note embedding it; malformed notes count without properties),
+  `EditBaseView` (changes one view of a `.base` file and returns the view to show),
   `ReadProperties` (the frontmatter of a text and where its body starts; malformed YAML
   is reported and left in the body), `WriteProperties` (rejects blank or repeated
   names), `ListProperties` (every property in the vault with its type, count and the
@@ -330,7 +334,8 @@ Tauri commands are named `<context>_<action>` in snake_case:
   `notes_create_note`, `notes_create_base`, `notes_create_folder`, `notes_rename_entry`,
   `notes_delete_entry`, `notes_search`, `notes_find_backlinks`, `notes_resolve_links`,
   `notes_follow_link`, `notes_query_base` (`BaseTableView`), `notes_query_embedded_base` (a
-  `.base` file or a code block shown in a note), `notes_set_note_property`, `notes_rename_property`, `notes_list_tags`, `notes_list_templates`, `notes_insert_template` (cursor in UTF-16
+  `.base` file or a code block shown in a note), `notes_edit_base_view` (configure, add,
+  duplicate or delete a view; returns the index to show), `notes_set_note_property`, `notes_rename_property`, `notes_list_tags`, `notes_list_templates`, `notes_insert_template` (cursor in UTF-16
   units), `notes_list_bookmarks`, `notes_add_bookmark`, `notes_remove_bookmark`,
   `notes_move_bookmark`, `notes_read_properties`
   (`bodyStart` in UTF-16 units, as JavaScript slices strings), `notes_write_properties`,

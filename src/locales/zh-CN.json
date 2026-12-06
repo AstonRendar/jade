@@ -155,7 +155,46 @@
       "Unique": "唯一值"
     },
     "moveTo": "将 {{name}} 移到",
-    "kanbanNeedsGroup": "按属性分组此视图即可以看板方式查看。"
+    "kanbanNeedsGroup": "按属性分组此视图即可以看板方式查看。",
+    "settings": {
+      "configure": "配置视图",
+      "addView": "新建视图",
+      "newView": "新视图",
+      "copyName": "{{name}}（副本）",
+      "name": "名称",
+      "type": "类型",
+      "columns": "列",
+      "moveUp": "上移 {{name}}",
+      "moveDown": "下移 {{name}}",
+      "remove": "移除 {{name}}",
+      "addColumn": "添加列",
+      "sort": "排序",
+      "addSort": "添加排序",
+      "groupBy": "分组依据",
+      "addGroup": "分组",
+      "property": "属性",
+      "direction": "方向",
+      "ascending": "升序",
+      "descending": "降序",
+      "filters": "筛选",
+      "complexFilters": "此视图的筛选条件是嵌套的；请在 .base 文件中编辑。",
+      "match": "匹配",
+      "matchAll": "满足所有条件",
+      "matchAny": "满足任一条件",
+      "condition": "条件 {{number}}",
+      "removeCondition": "移除条件 {{number}}",
+      "addCondition": "添加条件",
+      "limit": "结果上限",
+      "delete": "删除视图",
+      "duplicate": "复制",
+      "save": "保存"
+    },
+    "kinds": {
+      "table": "表格",
+      "cards": "卡片",
+      "list": "列表",
+      "kanban": "看板"
+    }
   },
   "properties": {
     "title": "属性",

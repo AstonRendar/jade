@@ -155,7 +155,46 @@
       "Unique": "Únics"
     },
     "moveTo": "Mou {{name}} a",
-    "kanbanNeedsGroup": "Agrupa aquesta vista per una propietat per veure-la com a tauler."
+    "kanbanNeedsGroup": "Agrupa aquesta vista per una propietat per veure-la com a tauler.",
+    "settings": {
+      "configure": "Configura la vista",
+      "addView": "Vista nova",
+      "newView": "Vista nova",
+      "copyName": "{{name}} (còpia)",
+      "name": "Nom",
+      "type": "Tipus",
+      "columns": "Columnes",
+      "moveUp": "Puja {{name}}",
+      "moveDown": "Baixa {{name}}",
+      "remove": "Treu {{name}}",
+      "addColumn": "Afegeix una columna",
+      "sort": "Ordre",
+      "addSort": "Afegeix un ordre",
+      "groupBy": "Agrupa per",
+      "addGroup": "Agrupa",
+      "property": "Propietat",
+      "direction": "Direcció",
+      "ascending": "Ascendent",
+      "descending": "Descendent",
+      "filters": "Filtres",
+      "complexFilters": "Els filtres d'aquesta vista són niats; edita'ls al fitxer .base.",
+      "match": "Coincidència",
+      "matchAll": "Totes les condicions",
+      "matchAny": "Qualsevol condició",
+      "condition": "Condició {{number}}",
+      "removeCondition": "Treu la condició {{number}}",
+      "addCondition": "Afegeix una condició",
+      "limit": "Límit de resultats",
+      "delete": "Elimina la vista",
+      "duplicate": "Duplica",
+      "save": "Desa"
+    },
+    "kinds": {
+      "table": "Taula",
+      "cards": "Targetes",
+      "list": "Llista",
+      "kanban": "Tauler"
+    }
   },
   "properties": {
     "title": "Propietats",

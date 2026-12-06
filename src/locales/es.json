@@ -155,7 +155,46 @@
       "Unique": "Únicos"
     },
     "moveTo": "Mover {{name}} a",
-    "kanbanNeedsGroup": "Agrupa esta vista por una propiedad para verla como tablero."
+    "kanbanNeedsGroup": "Agrupa esta vista por una propiedad para verla como tablero.",
+    "settings": {
+      "configure": "Configurar vista",
+      "addView": "Nueva vista",
+      "newView": "Nueva vista",
+      "copyName": "{{name}} (copia)",
+      "name": "Nombre",
+      "type": "Tipo",
+      "columns": "Columnas",
+      "moveUp": "Subir {{name}}",
+      "moveDown": "Bajar {{name}}",
+      "remove": "Quitar {{name}}",
+      "addColumn": "Añadir columna",
+      "sort": "Orden",
+      "addSort": "Añadir orden",
+      "groupBy": "Agrupar por",
+      "addGroup": "Agrupar",
+      "property": "Propiedad",
+      "direction": "Dirección",
+      "ascending": "Ascendente",
+      "descending": "Descendente",
+      "filters": "Filtros",
+      "complexFilters": "Los filtros de esta vista están anidados; edítalos en el archivo .base.",
+      "match": "Coincidencia",
+      "matchAll": "Todas las condiciones",
+      "matchAny": "Cualquier condición",
+      "condition": "Condición {{number}}",
+      "removeCondition": "Quitar condición {{number}}",
+      "addCondition": "Añadir condición",
+      "limit": "Límite de resultados",
+      "delete": "Eliminar vista",
+      "duplicate": "Duplicar",
+      "save": "Guardar"
+    },
+    "kinds": {
+      "table": "Tabla",
+      "cards": "Tarjetas",
+      "list": "Lista",
+      "kanban": "Tablero"
+    }
   },
   "properties": {
     "title": "Propiedades",

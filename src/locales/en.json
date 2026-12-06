@@ -155,7 +155,46 @@
       "Unique": "Unique"
     },
     "moveTo": "Move {{name}} to",
-    "kanbanNeedsGroup": "Group this view by a property to see it as a board."
+    "kanbanNeedsGroup": "Group this view by a property to see it as a board.",
+    "settings": {
+      "configure": "Configure view",
+      "addView": "New view",
+      "newView": "New view",
+      "copyName": "{{name}} (copy)",
+      "name": "Name",
+      "type": "Type",
+      "columns": "Columns",
+      "moveUp": "Move {{name}} up",
+      "moveDown": "Move {{name}} down",
+      "remove": "Remove {{name}}",
+      "addColumn": "Add column",
+      "sort": "Sort",
+      "addSort": "Add sort",
+      "groupBy": "Group by",
+      "addGroup": "Group",
+      "property": "Property",
+      "direction": "Direction",
+      "ascending": "Ascending",
+      "descending": "Descending",
+      "filters": "Filters",
+      "complexFilters": "This view's filters are nested; edit them in the .base file.",
+      "match": "Match",
+      "matchAll": "All conditions",
+      "matchAny": "Any condition",
+      "condition": "Condition {{number}}",
+      "removeCondition": "Remove condition {{number}}",
+      "addCondition": "Add condition",
+      "limit": "Result limit",
+      "delete": "Delete view",
+      "duplicate": "Duplicate",
+      "save": "Save"
+    },
+    "kinds": {
+      "table": "Table",
+      "cards": "Cards",
+      "list": "List",
+      "kanban": "Board"
+    }
   },
   "properties": {
     "title": "Properties",
