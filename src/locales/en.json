@@ -127,7 +127,8 @@
         "properties": "Properties",
         "file": "File"
       }
-    }
+    },
+    "noValue": "No value"
   },
   "properties": {
     "title": "Properties",

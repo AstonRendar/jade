@@ -249,8 +249,8 @@ jade/
   first, notes also without `.md`: embeds and images), `TagParser` (inline `#tags`,
   nested, outside code), `FileCatalog` (builds
   `FileRecord`s), `ExpressionEvaluator` (`file.*`, `note.*`, bare properties, `this`,
-  `formula.*`, global functions and methods per type), `BaseQuery` (filters, sort keys
-  with empty values last, limit, columns).
+  `formula.*`, global functions and methods per type), `BaseQuery` (filters, `groupBy` with
+  its direction, sort keys inside each group, empty values last, limit, columns).
 - Ports: `NoteRepository`, `DataFormat` (adapter `YamlDataFormat`). Watching the vault for external changes is a shell concern
   (`src-tauri/src/watcher.rs`), not part of the domain.
 - Use cases: `OpenVault`, `CreateVault` (a new folder inside a parent), `DeleteVault` (only a

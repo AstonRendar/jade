@@ -472,9 +472,11 @@ describe("navigation, history, sync and settings", () => {
           rows: [
             {
               path: "ideas.md",
+              group: { type: "null" },
               cells: [{ type: "text", value: "ideas.md" }],
             },
           ],
+          groupBy: null,
           total: 1,
         };
       case "notes_search":

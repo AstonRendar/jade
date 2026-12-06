@@ -127,7 +127,8 @@
         "properties": "Propietats",
         "file": "Fitxer"
       }
-    }
+    },
+    "noValue": "Sense valor"
   },
   "properties": {
     "title": "Propietats",

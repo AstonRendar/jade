@@ -3,4 +3,4 @@ import type { BaseColumnView } from "./BaseColumnView";
 import type { BaseRowView } from "./BaseRowView";
 import type { BaseViewSummaryView } from "./BaseViewSummaryView";
 
-export type BaseTableView = { views: Array<BaseViewSummaryView>, view: number, columns: Array<BaseColumnView>, rows: Array<BaseRowView>, total: number, };
+export type BaseTableView = { views: Array<BaseViewSummaryView>, view: number, columns: Array<BaseColumnView>, groupBy: string | null, rows: Array<BaseRowView>, total: number, };

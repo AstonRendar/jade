@@ -245,3 +245,70 @@ fn builds_columns_with_display_names_widths_and_typed_cells() {
     assert_eq!(cells[8], Cell::Null);
     assert_eq!(cells[9], Cell::Boolean(true));
 }
+
+#[test]
+fn groups_the_rows_by_a_property_in_its_direction_with_empty_groups_last() {
+    // Arrange
+    let base = map(vec![(
+        "views",
+        Data::List(vec![map(vec![
+            (
+                "groupBy",
+                map(vec![
+                    ("property", text("tipo")),
+                    ("direction", text("DESC")),
+                ]),
+            ),
+            (
+                "sort",
+                Data::List(vec![map(vec![
+                    ("property", text("orden")),
+                    ("direction", text("ASC")),
+                ])]),
+            ),
+        ])]),
+    )]);
+
+    // Act
+    let table = run(base);
+
+    // Assert
+    assert_eq!(table.group_by.as_deref(), Some("tipo"));
+    assert_eq!(
+        paths(&table),
+        vec![
+            "_Workshop/Draft.md",
+            "Characters/Ana.md",
+            "Characters/Bruno.md",
+            "Lore/Tower.md",
+            "Index.base"
+        ]
+    );
+    assert_eq!(
+        table
+            .rows
+            .iter()
+            .map(|row| row.group.clone())
+            .collect::<Vec<_>>(),
+        vec![
+            Cell::Text("taller".to_string()),
+            Cell::Text("personaje".to_string()),
+            Cell::Text("personaje".to_string()),
+            Cell::Text("lore".to_string()),
+            Cell::Null
+        ]
+    );
+}
+
+#[test]
+fn leaves_the_rows_ungrouped_without_group_by() {
+    // Arrange
+    let base = map(vec![("views", Data::List(vec![map(vec![])]))]);
+
+    // Act
+    let table = run(base);
+
+    // Assert
+    assert_eq!(table.group_by, None);
+    assert!(table.rows.iter().all(|row| row.group == Cell::Null));
+}

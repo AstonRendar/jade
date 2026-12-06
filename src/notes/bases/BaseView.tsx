@@ -24,6 +24,7 @@ export function BaseView({ path }: { path: string }) {
   const [table, setTable] = useState<BaseTableView | null>(null);
   const [error, setError] = useState<ErrorView | null>(null);
   const [sorting, setSorting] = useState<Sorting>(null);
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [revision, setRevision] = useState(0);
 
   useEffect(() => {
@@ -56,7 +57,14 @@ export function BaseView({ path }: { path: string }) {
   const title = path
     .slice(path.lastIndexOf("/") + 1)
     .replace(BASE_EXTENSION, "");
-  const rows = table ? sorted(table.rows, sorting) : [];
+  const groups = table ? grouped(table.rows, sorting) : [];
+  const toggle = (key: string) => {
+    const next = new Set(collapsed);
+    if (!next.delete(key)) {
+      next.add(key);
+    }
+    setCollapsed(next);
+  };
 
   return (
     <section className={styles.base}>
@@ -72,6 +80,7 @@ export function BaseView({ path }: { path: string }) {
                 aria-selected={table.view === index}
                 onClick={() => {
                   setSorting(null);
+                  setCollapsed(new Set());
                   setView(summary.name);
                 }}
               >
@@ -125,23 +134,51 @@ export function BaseView({ path }: { path: string }) {
                   ))}
                 </tr>
               </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.path}>
-                    {row.cells.map((cell, index) => (
-                      <td key={table.columns[index]?.key ?? index}>
-                        <Cell
-                          cell={cell}
-                          row={row}
-                          opensRow={FILE_LINK_COLUMNS.has(
-                            table.columns[index]?.key ?? "",
+              {groups.map((group) => (
+                <tbody key={group.key}>
+                  {table.groupBy !== null && (
+                    <tr className={styles.groupRow}>
+                      <th scope="rowgroup" colSpan={table.columns.length}>
+                        <button
+                          type="button"
+                          className={styles.groupTitle}
+                          aria-expanded={!collapsed.has(group.key)}
+                          onClick={() => toggle(group.key)}
+                        >
+                          {group.label.type === "null" ? (
+                            t("bases.noValue")
+                          ) : (
+                            <Cell
+                              cell={group.label}
+                              row={group.rows[0] as BaseRowView}
+                              opensRow={false}
+                            />
                           )}
-                        />
-                      </td>
+                          <span className={styles.groupCount}>
+                            {group.rows.length}
+                          </span>
+                        </button>
+                      </th>
+                    </tr>
+                  )}
+                  {!collapsed.has(group.key) &&
+                    group.rows.map((row) => (
+                      <tr key={row.path}>
+                        {row.cells.map((cell, index) => (
+                          <td key={table.columns[index]?.key ?? index}>
+                            <Cell
+                              cell={cell}
+                              row={row}
+                              opensRow={FILE_LINK_COLUMNS.has(
+                                table.columns[index]?.key ?? "",
+                              )}
+                            />
+                          </td>
+                        ))}
+                      </tr>
                     ))}
-                  </tr>
-                ))}
-              </tbody>
+                </tbody>
+              ))}
             </table>
           </div>
         )
@@ -254,6 +291,25 @@ function ariaSort(sorting: Sorting, column: number) {
     return undefined;
   }
   return sorting.descending ? "descending" : "ascending";
+}
+
+type RowGroup = { key: string; label: CellView; rows: BaseRowView[] };
+
+function grouped(rows: BaseRowView[], sorting: Sorting): RowGroup[] {
+  const groups: RowGroup[] = [];
+  for (const row of rows) {
+    const key = JSON.stringify(row.group);
+    const last = groups[groups.length - 1];
+    if (last?.key === key) {
+      last.rows.push(row);
+    } else {
+      groups.push({ key, label: row.group, rows: [row] });
+    }
+  }
+  return groups.map((group) => ({
+    ...group,
+    rows: sorted(group.rows, sorting),
+  }));
 }
 
 function sorted(rows: BaseRowView[], sorting: Sorting): BaseRowView[] {

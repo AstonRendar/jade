@@ -113,3 +113,40 @@
 .link:hover {
   text-decoration: underline;
 }
+
+.groupRow th {
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--sidebar);
+  text-align: start;
+}
+
+.groupTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-weight: 600;
+  padding: 6px 8px;
+  text-align: start;
+}
+
+.groupTitle::before {
+  content: "▾";
+  color: var(--muted);
+  transition: transform 0.15s ease;
+}
+
+.groupTitle[aria-expanded="false"]::before {
+  transform: rotate(-90deg);
+}
+
+.groupCount {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.9em;
+}

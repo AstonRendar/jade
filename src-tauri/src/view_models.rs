@@ -313,6 +313,7 @@ pub struct BaseColumnView {
 #[ts(export)]
 pub struct BaseRowView {
     pub path: String,
+    pub group: CellView,
     pub cells: Vec<CellView>,
 }
 
@@ -323,6 +324,7 @@ pub struct BaseTableView {
     pub views: Vec<BaseViewSummaryView>,
     pub view: u32,
     pub columns: Vec<BaseColumnView>,
+    pub group_by: Option<String>,
     pub rows: Vec<BaseRowView>,
     pub total: u32,
 }
@@ -362,6 +364,7 @@ impl From<TableRow> for BaseRowView {
     fn from(row: TableRow) -> Self {
         Self {
             path: row.path.as_str().to_string(),
+            group: CellView::from(row.group),
             cells: row.cells.into_iter().map(CellView::from).collect(),
         }
     }
@@ -391,6 +394,7 @@ impl From<QueryBaseResponse> for BaseTableView {
                 .into_iter()
                 .map(BaseRowView::from)
                 .collect(),
+            group_by: response.table.group_by,
             total: u32::try_from(response.table.total).unwrap_or(u32::MAX),
         }
     }

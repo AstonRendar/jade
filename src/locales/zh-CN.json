@@ -127,7 +127,8 @@
         "properties": "属性",
         "file": "文件"
       }
-    }
+    },
+    "noValue": "无值"
   },
   "properties": {
     "title": "属性",

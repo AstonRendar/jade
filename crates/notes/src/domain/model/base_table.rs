@@ -25,12 +25,14 @@ pub struct TableColumn {
 #[derive(Debug, Clone, PartialEq)]
 pub struct TableRow {
     pub path: VaultPath,
+    pub group: Cell,
     pub cells: Vec<Cell>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct BaseTable {
     pub columns: Vec<TableColumn>,
+    pub group_by: Option<String>,
     pub rows: Vec<TableRow>,
     pub total: usize,
 }

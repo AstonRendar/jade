@@ -37,6 +37,7 @@ const TABLE: BaseTableView = {
   rows: [
     {
       path: "Characters/Ana.md",
+      group: { type: "null" },
       cells: [
         { type: "text", value: "Ana.md" },
         { type: "text", value: "personaje" },
@@ -50,6 +51,7 @@ const TABLE: BaseTableView = {
     },
     {
       path: "Places/Tower.md",
+      group: { type: "null" },
       cells: [
         { type: "text", value: "Tower.md" },
         { type: "text", value: "lugar" },
@@ -62,19 +64,39 @@ const TABLE: BaseTableView = {
       ],
     },
   ],
+  groupBy: null,
   total: 2,
+};
+
+const GROUPED: BaseTableView = {
+  ...TABLE,
+  columns: [{ key: "file.name", displayName: null, width: null }],
+  groupBy: "tipo",
+  rows: [
+    ["Characters/Bruno.md", "personaje"],
+    ["Characters/Ana.md", "personaje"],
+    ["Places/Tower.md", "lugar"],
+    ["Draft.md", null],
+  ].map(([path, group]) => ({
+    path: path as string,
+    group: group ? { type: "text", value: group } : { type: "null" },
+    cells: [{ type: "text", value: (path as string).split("/").pop() ?? "" }],
+  })),
+  total: 4,
 };
 
 describe("BaseView", () => {
   let queries: Array<string | null>;
   let followed: string[];
   let failing: boolean;
+  let response: BaseTableView;
 
   beforeEach(() => {
     resetStores();
     queries = [];
     followed = [];
     failing = false;
+    response = TABLE;
     mockIPC(
       (command, args) => {
         const values = (args ?? {}) as Record<string, unknown>;
@@ -83,7 +105,7 @@ describe("BaseView", () => {
           if (failing) {
             throw { code: "invalid_base", params: { detail: "views" } };
           }
-          return { ...TABLE, view: values.view === "Everything" ? 1 : 0 };
+          return { ...response, view: values.view === "Everything" ? 1 : 0 };
         }
         if (command === "notes_follow_link") {
           followed.push(values.target as string);
@@ -171,6 +193,32 @@ describe("BaseView", () => {
     expect(unsorted).toEqual(["Ana.md", "Tower.md"]);
   });
 
+  it("groups the rows under collapsible headers and sorts inside each group", async () => {
+    // Arrange
+    response = GROUPED;
+    await renderBase();
+    await screen.findByRole("table");
+
+    // Act
+    const headers = screen
+      .getAllByRole("button", { expanded: true })
+      .map((header) => header.textContent);
+    await userEvent.click(screen.getByRole("button", { name: "File name" }));
+    const sortedInGroups = firstColumn();
+    await userEvent.click(screen.getByRole("button", { name: /^personaje/ }));
+    const collapsed = firstColumn();
+
+    // Assert
+    expect(headers).toEqual(["personaje2", "lugar1", "No value1"]);
+    expect(sortedInGroups).toEqual([
+      "Ana.md",
+      "Bruno.md",
+      "Tower.md",
+      "Draft.md",
+    ]);
+    expect(collapsed).toEqual(["Tower.md", "Draft.md"]);
+  });
+
   it("switches views and reloads when the vault changes", async () => {
     // Arrange
     await renderBase();
@@ -245,9 +293,11 @@ describe("BaseView", () => {
   }
 
   function firstColumn() {
-    return screen
-      .getAllByRole("row")
-      .slice(1)
-      .map((row) => within(row).getAllByRole("cell")[0]?.textContent);
+    return screen.getAllByRole("row").flatMap((row) =>
+      within(row)
+        .queryAllByRole("cell")
+        .slice(0, 1)
+        .map((cell) => cell.textContent),
+    );
   }
 });

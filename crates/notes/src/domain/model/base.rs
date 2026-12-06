@@ -30,6 +30,7 @@ pub struct BaseView {
     pub filter: Option<Filter>,
     pub columns: Vec<Column>,
     pub sort: Vec<SortKey>,
+    pub group_by: Option<SortKey>,
     pub limit: Option<usize>,
     pub column_sizes: Vec<(String, u32)>,
 }
@@ -94,6 +95,7 @@ fn default_view() -> Result<BaseView, InvalidBaseError> {
         filter: None,
         columns: vec![column(DEFAULT_COLUMN)?],
         sort: Vec::new(),
+        group_by: None,
         limit: None,
         column_sizes: Vec::new(),
     })
@@ -115,6 +117,7 @@ fn view(data: &Data) -> Result<BaseView, InvalidBaseError> {
         filter: present(data.get("filters")).map(filter).transpose()?,
         columns,
         sort: sort_keys(data.get("sort"))?,
+        group_by: data.get("groupBy").map(sort_key).transpose()?.flatten(),
         limit: data
             .get("limit")
             .and_then(Data::as_number)
@@ -146,15 +149,22 @@ fn sort_keys(data: Option<&Data>) -> Result<Vec<SortKey>, InvalidBaseError> {
     data.and_then(Data::as_list)
         .unwrap_or_default()
         .iter()
-        .filter_map(|entry| {
-            let property = entry.get("property").and_then(Data::as_text)?;
-            let descending = entry
-                .get("direction")
-                .and_then(Data::as_text)
-                .is_some_and(|direction| direction.eq_ignore_ascii_case("desc"));
-            Some(column(property).map(|column| SortKey { column, descending }))
-        })
+        .filter_map(|entry| sort_key(entry).transpose())
         .collect()
+}
+
+fn sort_key(entry: &Data) -> Result<Option<SortKey>, InvalidBaseError> {
+    let Some(property) = entry.get("property").and_then(Data::as_text) else {
+        return Ok(None);
+    };
+    let descending = entry
+        .get("direction")
+        .and_then(Data::as_text)
+        .is_some_and(|direction| direction.eq_ignore_ascii_case("desc"));
+    Ok(Some(SortKey {
+        column: column(property)?,
+        descending,
+    }))
 }
 
 fn filter(data: &Data) -> Result<Filter, InvalidBaseError> {
