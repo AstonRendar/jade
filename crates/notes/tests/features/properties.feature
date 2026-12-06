@@ -52,3 +52,25 @@ Feature: Note properties
       ---
       # Torre
       """
+
+  Scenario: Renaming a property in every note that has it
+    Given the note "A.md" contains "---\nestado: x\nprioridad: 1\n---\nA\n"
+    And the note "B.md" contains "---\nestado: y\n---\n"
+    And the note "C.md" contains "---\nestado: z\nstate: w\n---\n"
+    When the property "estado" is renamed to "state" in the vault
+    Then 2 notes were changed
+    And the file "A.md" reads:
+      """
+      ---
+      state: x
+      prioridad: 1
+      ---
+      A
+      """
+    And the file "C.md" reads:
+      """
+      ---
+      estado: z
+      state: w
+      ---
+      """

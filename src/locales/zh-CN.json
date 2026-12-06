@@ -167,7 +167,8 @@
       "dateTime": "日期和时间",
       "tags": "标签",
       "aliases": "别名"
-    }
+    },
+    "renameHint": "双击可在所有笔记中重命名"
   },
   "tabs": {
     "label": "打开的笔记",

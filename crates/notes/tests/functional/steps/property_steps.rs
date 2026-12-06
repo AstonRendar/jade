@@ -2,6 +2,7 @@ use cucumber::gherkin::Step;
 use cucumber::{then, when};
 use jade_notes::application::list_properties::{ListProperties, ListPropertiesRequest};
 use jade_notes::application::read_properties::{ReadProperties, ReadPropertiesRequest};
+use jade_notes::application::rename_property::{RenameProperty, RenamePropertyRequest};
 use jade_notes::application::set_note_property::{SetNoteProperty, SetNotePropertyRequest};
 use jade_notes::application::set_property_type::{SetPropertyType, SetPropertyTypeRequest};
 use jade_notes::application::write_properties::{WriteProperties, WritePropertiesRequest};
@@ -121,4 +122,20 @@ fn the_note_property_is_set(world: &mut NotesWorld, key: String, path: String, v
             value: Data::Text(value),
         });
     world.record(result).expect("the property is stored");
+}
+
+#[when(expr = "the property {string} is renamed to {string} in the vault")]
+fn the_property_is_renamed(world: &mut NotesWorld, from: String, to: String) {
+    let result =
+        RenameProperty::new(FsNoteRepository, YamlDataFormat).execute(RenamePropertyRequest {
+            vault_root: world.root(),
+            from,
+            to,
+        });
+    world.changed = world.record(result).expect("the property is renamed");
+}
+
+#[then(expr = "{int} notes were changed")]
+fn notes_were_changed(world: &mut NotesWorld, count: usize) {
+    assert_eq!(world.changed, count);
 }

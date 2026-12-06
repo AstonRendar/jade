@@ -37,6 +37,8 @@ Feature: Notes and history through the app
     And the vault on "laptop" knows the property "done" as a checkbox
     When the app on "laptop" makes "status" a list
     Then the vault on "laptop" knows the property "status" as a list
+    When the app on "laptop" renames the property "done" to "finished"
+    Then "Ideas.md" on "laptop" has the properties "status, finished" and the body "body"
 
   Scenario: Pasting an image into a note
     When the app on "laptop" attaches "Pasted image.png" to "a.md"

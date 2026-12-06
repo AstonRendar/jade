@@ -147,6 +147,15 @@ pub async fn notes_set_note_property(
 }
 
 #[tauri::command]
+pub async fn notes_rename_property(
+    jade: State<'_, Arc<AppJade>>,
+    from: String,
+    to: String,
+) -> Result<u32, ErrorView> {
+    blocking(&jade, move |jade| jade.rename_property(&from, &to)).await
+}
+
+#[tauri::command]
 pub async fn notes_set_property_type(
     jade: State<'_, Arc<AppJade>>,
     name: String,

@@ -440,6 +440,11 @@ fn the_app_sets_a_status(world: &mut AppWorld, device: String, path: String, val
         .expect("the property is set");
 }
 
+#[when(expr = "the app on {string} renames the property {string} to {string}")]
+fn the_app_renames_a_property(world: &mut AppWorld, device: String, from: String, to: String) {
+    assert_eq!(world.app(&device).rename_property(&from, &to), Ok(1));
+}
+
 #[when(expr = "the app on {string} makes {string} a list")]
 fn the_app_makes_a_list(world: &mut AppWorld, device: String, name: String) {
     world

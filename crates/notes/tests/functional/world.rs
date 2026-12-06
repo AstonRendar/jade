@@ -24,6 +24,7 @@ pub struct NotesWorld {
     pub properties: Vec<(String, Data)>,
     pub written: String,
     pub summaries: Vec<PropertySummary>,
+    pub changed: usize,
 }
 
 impl NotesWorld {
@@ -42,6 +43,7 @@ impl NotesWorld {
             properties: Vec::new(),
             written: String::new(),
             summaries: Vec::new(),
+            changed: 0,
         }
     }
 

@@ -16,6 +16,7 @@ use jade_notes::application::query_base::{QueryBase, QueryBaseRequest};
 use jade_notes::application::read_note::{ReadNote, ReadNoteRequest};
 use jade_notes::application::read_properties::{ReadProperties, ReadPropertiesRequest};
 use jade_notes::application::rename_entry::{RenameEntry, RenameEntryRequest};
+use jade_notes::application::rename_property::{RenameProperty, RenamePropertyRequest};
 use jade_notes::application::resolve_files::{ResolveFiles, ResolveFilesRequest};
 use jade_notes::application::resolve_links::{ResolveLinks, ResolveLinksRequest};
 use jade_notes::application::save_attachment::{SaveAttachment, SaveAttachmentRequest};
@@ -246,6 +247,18 @@ where
                 },
             )?,
         )
+    }
+
+    pub fn rename_property(&self, from: &str, to: &str) -> Result<u32, ErrorView> {
+        let _exclusive = self.exclusive()?;
+        let renamed = RenameProperty::new(FsNoteRepository, YamlDataFormat).execute(
+            RenamePropertyRequest {
+                vault_root: self.vault()?,
+                from: from.to_string(),
+                to: to.to_string(),
+            },
+        )?;
+        Ok(u32::try_from(renamed).unwrap_or(u32::MAX))
     }
 
     pub fn set_property_type(&self, name: &str, kind: &str) -> Result<(), ErrorView> {

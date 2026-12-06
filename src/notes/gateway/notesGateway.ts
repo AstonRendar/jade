@@ -41,6 +41,8 @@ export const notesGateway = {
   listProperties: () => call<PropertySummaryView[]>("notes_list_properties"),
   setNoteProperty: (path: string, key: string, value: PropertyValueView) =>
     call<null>("notes_set_note_property", { path, key, value }),
+  renameProperty: (from: string, to: string) =>
+    call<number>("notes_rename_property", { from, to }),
   setPropertyType: (name: string, kind: PropertyTypeView) =>
     call<null>("notes_set_property_type", {
       name,
