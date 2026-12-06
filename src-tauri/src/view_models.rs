@@ -320,12 +320,21 @@ pub struct BaseRowView {
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
+pub struct BaseSummaryView {
+    pub name: String,
+    pub value: CellView,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
 pub struct BaseTableView {
     pub views: Vec<BaseViewSummaryView>,
     pub view: u32,
     pub columns: Vec<BaseColumnView>,
     pub group_by: Option<String>,
     pub rows: Vec<BaseRowView>,
+    pub summaries: Vec<Option<BaseSummaryView>>,
     pub total: u32,
 }
 
@@ -395,6 +404,17 @@ impl From<QueryBaseResponse> for BaseTableView {
                 .map(BaseRowView::from)
                 .collect(),
             group_by: response.table.group_by,
+            summaries: response
+                .table
+                .summaries
+                .into_iter()
+                .map(|summary| {
+                    summary.map(|(name, value)| BaseSummaryView {
+                        name,
+                        value: CellView::from(value),
+                    })
+                })
+                .collect(),
             total: u32::try_from(response.table.total).unwrap_or(u32::MAX),
         }
     }

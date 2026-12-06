@@ -150,3 +150,20 @@
   font-weight: 400;
   font-size: 0.9em;
 }
+
+.table tfoot td {
+  border-top: 1px solid var(--border);
+  color: var(--text);
+}
+
+.summary {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.summaryName {
+  color: var(--muted);
+  font-size: 0.85em;
+}

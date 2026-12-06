@@ -128,7 +128,23 @@
         "file": "Archivo"
       }
     },
-    "noValue": "Sin valor"
+    "noValue": "Sin valor",
+    "summaries": {
+      "Average": "Media",
+      "Min": "Mínimo",
+      "Max": "Máximo",
+      "Sum": "Suma",
+      "Range": "Rango",
+      "Median": "Mediana",
+      "Stddev": "Desv. típica",
+      "Earliest": "Más antigua",
+      "Latest": "Más reciente",
+      "Checked": "Marcadas",
+      "Unchecked": "Sin marcar",
+      "Empty": "Vacías",
+      "Filled": "Con valor",
+      "Unique": "Únicos"
+    }
   },
   "properties": {
     "title": "Propiedades",

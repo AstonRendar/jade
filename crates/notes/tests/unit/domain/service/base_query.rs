@@ -312,3 +312,34 @@ fn leaves_the_rows_ungrouped_without_group_by() {
     assert_eq!(table.group_by, None);
     assert!(table.rows.iter().all(|row| row.group == Cell::Null));
 }
+
+#[test]
+fn summarises_the_columns_named_in_the_view() {
+    // Arrange
+    let base = map(vec![(
+        "views",
+        Data::List(vec![map(vec![
+            (
+                "order",
+                Data::List(vec![text("file.name"), text("orden"), text("tipo")]),
+            ),
+            (
+                "summaries",
+                map(vec![("orden", text("Sum")), ("tipo", text("Unique"))]),
+            ),
+        ])]),
+    )]);
+
+    // Act
+    let table = run(base);
+
+    // Assert
+    assert_eq!(
+        table.summaries,
+        vec![
+            None,
+            Some(("Sum".to_string(), Cell::Number(3.0))),
+            Some(("Unique".to_string(), Cell::Number(3.0)))
+        ]
+    );
+}

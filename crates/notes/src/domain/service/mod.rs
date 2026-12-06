@@ -1,5 +1,6 @@
 mod backlink_finder;
 mod base_query;
+mod column_summary;
 mod expression_evaluator;
 mod file_catalog;
 mod file_resolver;
@@ -14,6 +15,7 @@ mod wiki_link_parser;
 
 pub use backlink_finder::{Backlink, BacklinkFinder};
 pub use base_query::BaseQuery;
+pub use column_summary::ColumnSummary;
 pub use expression_evaluator::{ExpressionEvaluator, Scope, Value};
 pub use file_catalog::FileCatalog;
 pub use file_resolver::FileResolver;

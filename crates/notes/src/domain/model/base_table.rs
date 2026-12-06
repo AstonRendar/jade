@@ -34,5 +34,6 @@ pub struct BaseTable {
     pub columns: Vec<TableColumn>,
     pub group_by: Option<String>,
     pub rows: Vec<TableRow>,
+    pub summaries: Vec<Option<(String, Cell)>>,
     pub total: usize,
 }

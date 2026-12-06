@@ -1,5 +1,6 @@
 use std::cmp::Ordering;
 
+use super::column_summary::ColumnSummary;
 use super::expression_evaluator::{compare, ExpressionEvaluator, Scope, Value};
 use crate::domain::model::{
     Base, BaseTable, BaseView, Cell, FileRecord, Filter, SortKey, TableColumn, TableRow,
@@ -40,6 +41,22 @@ impl BaseQuery {
         });
         let total = rows.len();
         rows.truncate(view.limit.unwrap_or(total));
+        let summaries = view
+            .columns
+            .iter()
+            .enumerate()
+            .map(|(index, column)| {
+                let (_, summary) = view.summaries.iter().find(|(key, _)| *key == column.key)?;
+                let cells: Vec<Cell> = rows
+                    .iter()
+                    .filter_map(|(_, row)| row.cells.get(index).cloned())
+                    .collect();
+                Some((
+                    summary.name().to_string(),
+                    ColumnSummary.apply(*summary, &cells),
+                ))
+            })
+            .collect();
         BaseTable {
             columns: view
                 .columns
@@ -56,6 +73,7 @@ impl BaseQuery {
                 .collect(),
             group_by: view.group_by.as_ref().map(|key| key.column.key.clone()),
             rows: rows.into_iter().map(|(_, row)| row).collect(),
+            summaries,
             total,
         }
     }

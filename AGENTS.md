@@ -250,7 +250,8 @@ jade/
   nested, outside code), `FileCatalog` (builds
   `FileRecord`s), `ExpressionEvaluator` (`file.*`, `note.*`, bare properties, `this`,
   `formula.*`, global functions and methods per type), `BaseQuery` (filters, `groupBy` with
-  its direction, sort keys inside each group, empty values last, limit, columns).
+  its direction, sort keys inside each group, empty values last, limit, columns, column summaries),
+  `ColumnSummary` (Obsidian's built-in summaries over the cells of a column).
 - Ports: `NoteRepository`, `DataFormat` (adapter `YamlDataFormat`). Watching the vault for external changes is a shell concern
   (`src-tauri/src/watcher.rs`), not part of the domain.
 - Use cases: `OpenVault`, `CreateVault` (a new folder inside a parent), `DeleteVault` (only a

@@ -148,11 +148,7 @@ export function BaseView({ path }: { path: string }) {
                           {group.label.type === "null" ? (
                             t("bases.noValue")
                           ) : (
-                            <Cell
-                              cell={group.label}
-                              row={group.rows[0] as BaseRowView}
-                              opensRow={false}
-                            />
+                            <Cell cell={group.label} opensRow={false} />
                           )}
                           <span className={styles.groupCount}>
                             {group.rows.length}
@@ -179,6 +175,26 @@ export function BaseView({ path }: { path: string }) {
                     ))}
                 </tbody>
               ))}
+              {table.summaries.some(Boolean) && (
+                <tfoot>
+                  <tr>
+                    {table.summaries.map((summary, index) => (
+                      <td key={table.columns[index]?.key ?? index}>
+                        {summary && (
+                          <span className={styles.summary}>
+                            <span className={styles.summaryName}>
+                              {t(`bases.summaries.${summary.name}`, {
+                                defaultValue: summary.name,
+                              })}
+                            </span>
+                            <Cell cell={summary.value} opensRow={false} />
+                          </span>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                </tfoot>
+              )}
             </table>
           </div>
         )
@@ -193,7 +209,7 @@ function Cell({
   opensRow,
 }: {
   cell: CellView;
-  row: BaseRowView;
+  row?: BaseRowView;
   opensRow: boolean;
 }) {
   const { i18n } = useTranslation();
@@ -218,7 +234,7 @@ function Cell({
         <span className={styles.chips}>
           {cell.items.map((item, index) => (
             <span key={index} className={styles.chip}>
-              <Cell cell={item} row={row} opensRow={false} />
+              <Cell cell={item} opensRow={false} />
             </span>
           ))}
         </span>
@@ -244,7 +260,7 @@ function Cell({
         </button>
       );
     case "text":
-      return opensRow ? (
+      return opensRow && row ? (
         <button
           type="button"
           className={styles.link}

@@ -128,7 +128,23 @@
         "file": "File"
       }
     },
-    "noValue": "No value"
+    "noValue": "No value",
+    "summaries": {
+      "Average": "Average",
+      "Min": "Min",
+      "Max": "Max",
+      "Sum": "Sum",
+      "Range": "Range",
+      "Median": "Median",
+      "Stddev": "Std. deviation",
+      "Earliest": "Earliest",
+      "Latest": "Latest",
+      "Checked": "Checked",
+      "Unchecked": "Unchecked",
+      "Empty": "Empty",
+      "Filled": "Filled",
+      "Unique": "Unique"
+    }
   },
   "properties": {
     "title": "Properties",

@@ -477,6 +477,7 @@ describe("navigation, history, sync and settings", () => {
             },
           ],
           groupBy: null,
+          summaries: [null],
           total: 1,
         };
       case "notes_search":

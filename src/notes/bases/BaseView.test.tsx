@@ -65,6 +65,16 @@ const TABLE: BaseTableView = {
     },
   ],
   groupBy: null,
+  summaries: [
+    null,
+    null,
+    { name: "Average", value: { type: "number", value: 21.5 } },
+    null,
+    null,
+    { name: "Checked", value: { type: "number", value: 1 } },
+    null,
+    null,
+  ],
   total: 2,
 };
 
@@ -72,6 +82,7 @@ const GROUPED: BaseTableView = {
   ...TABLE,
   columns: [{ key: "file.name", displayName: null, width: null }],
   groupBy: "tipo",
+  summaries: [null],
   rows: [
     ["Characters/Bruno.md", "personaje"],
     ["Characters/Ana.md", "personaje"],
@@ -149,6 +160,10 @@ describe("BaseView", () => {
     expect(screen.getByText("saga")).toBeInTheDocument();
     expect(screen.getByText("42")).toBeInTheDocument();
     expect(screen.getAllByRole("checkbox")[0]).toBeChecked();
+    const footer = table.querySelector("tfoot") as HTMLElement;
+    expect(within(footer).getByText("Average")).toBeInTheDocument();
+    expect(within(footer).getByText("21.5")).toBeInTheDocument();
+    expect(within(footer).getByText("Checked")).toBeInTheDocument();
   });
 
   it("opens notes from the file columns and follows links", async () => {
@@ -293,11 +308,14 @@ describe("BaseView", () => {
   }
 
   function firstColumn() {
-    return screen.getAllByRole("row").flatMap((row) =>
-      within(row)
-        .queryAllByRole("cell")
-        .slice(0, 1)
-        .map((cell) => cell.textContent),
-    );
+    return screen
+      .getAllByRole("row")
+      .filter((row) => row.closest("tfoot") === null)
+      .flatMap((row) =>
+        within(row)
+          .queryAllByRole("cell")
+          .slice(0, 1)
+          .map((cell) => cell.textContent),
+      );
   }
 });

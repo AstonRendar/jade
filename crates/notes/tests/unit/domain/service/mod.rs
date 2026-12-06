@@ -1,5 +1,6 @@
 mod backlink_finder;
 mod base_query;
+mod column_summary;
 mod expression_evaluator;
 mod file_catalog;
 mod file_resolver;
