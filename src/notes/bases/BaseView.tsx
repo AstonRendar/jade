@@ -12,6 +12,7 @@ import { BaseKanban } from "./BaseKanban";
 import { BaseList } from "./BaseList";
 import { Cell, columnLabel, FILE_LINK_COLUMNS } from "./BaseCell";
 import { compareCells } from "./compareCells";
+import { EditableCell, isEditable } from "./EditableCell";
 import { BASE_EXTENSION } from "./isBase";
 
 const DEFAULT_COLUMN_WIDTH = 160;
@@ -168,12 +169,11 @@ export function BaseView({ path }: { path: string }) {
                       <tr key={row.path}>
                         {row.cells.map((cell, index) => (
                           <td key={table.columns[index]?.key ?? index}>
-                            <Cell
+                            <TableCell
+                              table={table}
                               cell={cell}
                               row={row}
-                              opensRow={FILE_LINK_COLUMNS.has(
-                                table.columns[index]?.key ?? "",
-                              )}
+                              index={index}
                             />
                           </td>
                         ))}
@@ -206,6 +206,38 @@ export function BaseView({ path }: { path: string }) {
         )
       )}
     </section>
+  );
+}
+
+function TableCell({
+  table,
+  cell,
+  row,
+  index,
+}: {
+  table: BaseTableView;
+  cell: CellView;
+  row: BaseRowView;
+  index: number;
+}) {
+  const { t } = useTranslation();
+  const column = table.columns[index];
+  if (column && isEditable(column.key)) {
+    return (
+      <EditableCell
+        cell={cell}
+        row={row}
+        columnKey={column.key}
+        label={columnLabel(column, t)}
+      />
+    );
+  }
+  return (
+    <Cell
+      cell={cell}
+      row={row}
+      opensRow={FILE_LINK_COLUMNS.has(column?.key ?? "")}
+    />
   );
 }
 

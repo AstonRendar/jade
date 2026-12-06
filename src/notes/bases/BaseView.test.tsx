@@ -376,6 +376,52 @@ describe("BaseView", () => {
     ).toBeInTheDocument();
   });
 
+  it("edits property cells in place and leaves computed ones alone", async () => {
+    // Arrange
+    await renderBase();
+    const table = await screen.findByRole("table");
+
+    // Act
+    await userEvent.click(
+      within(table).getAllByRole("checkbox")[1] as HTMLElement,
+    );
+    await userEvent.dblClick(within(table).getByText("personaje"));
+    const tipo = screen.getByRole("textbox", { name: "Type" });
+    await userEvent.clear(tipo);
+    await userEvent.type(tipo, "lugar{Enter}");
+    await userEvent.dblClick(within(table).getByText("42"));
+    const edad = screen.getByRole("textbox", { name: "edad" });
+    await userEvent.clear(edad);
+    await userEvent.type(edad, "43{Enter}");
+    await userEvent.dblClick(
+      within(table).getAllByRole("button", {
+        name: "Tower.md",
+      })[0] as HTMLElement,
+    );
+
+    // Assert
+    await waitFor(() =>
+      expect(moved).toEqual([
+        {
+          path: "Places/Tower.md",
+          key: "activo",
+          value: { type: "boolean", value: true },
+        },
+        {
+          path: "Characters/Ana.md",
+          key: "tipo",
+          value: { type: "text", value: "lugar" },
+        },
+        {
+          path: "Characters/Ana.md",
+          key: "note.edad",
+          value: { type: "number", value: 43 },
+        },
+      ]),
+    );
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  });
+
   it("switches views and reloads when the vault changes", async () => {
     // Arrange
     await renderBase();
