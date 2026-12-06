@@ -3,7 +3,7 @@ use std::cmp::Ordering;
 use super::column_summary::ColumnSummary;
 use super::expression_evaluator::{compare, ExpressionEvaluator, Scope, Value};
 use crate::domain::model::{
-    Base, BaseTable, BaseView, Cell, FileRecord, Filter, SortKey, TableColumn, TableRow,
+    Base, BaseTable, BaseView, Cell, FileRecord, Filter, SortKey, Summary, TableColumn, TableRow,
 };
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -43,20 +43,20 @@ impl BaseQuery {
         });
         let total = rows.len();
         rows.truncate(view.limit.unwrap_or(total));
+        let scope = Scope {
+            file: this,
+            this,
+            formulas: &base.formulas,
+            now,
+        };
         let summaries = view
             .columns
             .iter()
             .enumerate()
             .map(|(index, column)| {
-                let (_, summary) = view.summaries.iter().find(|(key, _)| *key == column.key)?;
-                let cells: Vec<Cell> = rows
-                    .iter()
-                    .filter_map(|(_, row)| row.cells.get(index).cloned())
-                    .collect();
-                Some((
-                    summary.name().to_string(),
-                    ColumnSummary.apply(*summary, &cells),
-                ))
+                let (_, name) = view.summaries.iter().find(|(key, _)| *key == column.key)?;
+                let summary = summarise(base, name, &rows, index, &scope)?;
+                Some((name.clone(), summary))
             })
             .collect();
         BaseTable {
@@ -85,21 +85,48 @@ impl BaseQuery {
 struct SortValues<'a> {
     group: Option<Value<'a>>,
     keys: Vec<Value<'a>>,
+    columns: Vec<Value<'a>>,
+}
+
+fn summarise<'a>(
+    base: &Base,
+    name: &str,
+    rows: &[(SortValues<'a>, TableRow)],
+    index: usize,
+    scope: &Scope<'a>,
+) -> Option<Cell> {
+    if let Some((_, formula)) = base.summaries.iter().find(|(formula, _)| formula == name) {
+        let values = rows
+            .iter()
+            .filter_map(|(values, _)| values.columns.get(index).cloned())
+            .collect();
+        let locals = vec![("values".to_string(), Value::List(values))];
+        return Some(cell(
+            ExpressionEvaluator.evaluate_with(formula, scope, locals),
+        ));
+    }
+    let cells: Vec<Cell> = rows
+        .iter()
+        .filter_map(|(_, row)| row.cells.get(index).cloned())
+        .collect();
+    Summary::from_name(name).map(|summary| ColumnSummary.apply(summary, &cells))
 }
 
 fn row<'a>(view: &BaseView, scope: &Scope<'a>) -> (SortValues<'a>, TableRow) {
     let evaluate = |key: &SortKey| ExpressionEvaluator.evaluate(&key.column.expression, scope);
     let group = view.group_by.as_ref().map(evaluate);
     let keys = view.sort.iter().map(evaluate).collect();
-    let cells = view
+    let columns: Vec<Value<'a>> = view
         .columns
         .iter()
-        .map(|column| cell(ExpressionEvaluator.evaluate(&column.expression, scope)))
+        .map(|column| ExpressionEvaluator.evaluate(&column.expression, scope))
         .collect();
+    let cells = columns.iter().cloned().map(cell).collect();
     (
         SortValues {
             group: group.clone(),
             keys,
+            columns,
         },
         TableRow {
             path: scope.file.path().clone(),
