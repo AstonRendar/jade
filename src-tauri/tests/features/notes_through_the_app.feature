@@ -49,6 +49,11 @@ Feature: Notes and history through the app
     When the app on "laptop" shows properties as "sideways"
     Then the app on "laptop" fails with "invalid_settings"
 
+  Scenario: Configuring a base view from the app
+    Given the folder "notes" has the file "Index.base" with "views:\n  - type: table\n    name: All"
+    When the app on "laptop" adds the view "Recent" to the base "Index.base"
+    Then the base "Index.base" on "laptop" has the views "All, Recent"
+
   Scenario: A malformed base is reported with its code
     Given the folder "notes" has the file "Broken.base" with "views: ["
     When the app on "laptop" queries the base "Broken.base"

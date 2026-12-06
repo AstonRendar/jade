@@ -9,7 +9,7 @@ use crate::view_models::{
     AttachmentView, BacklinkView, BaseTableView, BookmarkView, EmbeddedBaseView, EntryView,
     FollowedLinkView, InsertedTemplateView, NewBookmarkView, NotePropertiesView, PreferencesView,
     PropertySummaryView, PropertyValueView, PropertyView, ResolvedLinkView, SearchHitView, TagView,
-    TemplateInsertionView, VaultView,
+    TemplateInsertionView, VaultView, ViewEditView,
 };
 use crate::watcher::VaultWatcher;
 
@@ -233,6 +233,16 @@ pub async fn notes_query_base(
     view: Option<String>,
 ) -> Result<BaseTableView, ErrorView> {
     blocking(&jade, move |jade| jade.query_base(&path, view)).await
+}
+
+#[tauri::command]
+pub async fn notes_edit_base_view(
+    jade: State<'_, Arc<AppJade>>,
+    path: String,
+    view: u32,
+    edit: ViewEditView,
+) -> Result<u32, ErrorView> {
+    blocking(&jade, move |jade| jade.edit_base_view(&path, view, edit)).await
 }
 
 #[tauri::command]
