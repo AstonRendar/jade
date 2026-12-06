@@ -4,15 +4,18 @@ import { PropertiesView } from "../notes/properties/PropertiesView";
 import { BacklinksPanel } from "../notes/ui/BacklinksPanel";
 import { OutgoingLinksPanel } from "../notes/ui/OutgoingLinksPanel";
 import { OutlinePanel } from "../notes/ui/OutlinePanel";
+import { TagsPanel } from "../notes/ui/TagsPanel";
 import { HistoryPanel } from "../sync/ui/HistoryPanel";
 import styles from "./SidePanel.module.css";
 
-type Tab = "backlinks" | "outgoing" | "outline" | "properties" | "history";
+type Tab =
+  "backlinks" | "outgoing" | "outline" | "tags" | "properties" | "history";
 
 const TABS: Array<{ tab: Tab; icon: string }> = [
   { tab: "backlinks", icon: "↩" },
   { tab: "outgoing", icon: "↪" },
   { tab: "outline", icon: "☰" },
+  { tab: "tags", icon: "#" },
   { tab: "properties", icon: "≡" },
   { tab: "history", icon: "◷" },
 ];
@@ -24,6 +27,7 @@ export function SidePanel({ path }: { path: string }) {
     backlinks: t("navigation.backlinks"),
     outgoing: t("outgoing.title"),
     outline: t("outline.title"),
+    tags: t("tags.title"),
     properties: t("properties.title"),
     history: t("history.title"),
   };
@@ -31,6 +35,7 @@ export function SidePanel({ path }: { path: string }) {
     backlinks: <BacklinksPanel path={path} />,
     outgoing: <OutgoingLinksPanel />,
     outline: <OutlinePanel />,
+    tags: <TagsPanel />,
     properties: <PropertiesView />,
     history: <HistoryPanel path={path} />,
   };

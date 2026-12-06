@@ -8,9 +8,11 @@ import { createI18n } from "../../shared/i18n";
 import { resetStores } from "../../shared/testing/resetStores";
 import { useEditor } from "../store/editorStore";
 import { useReveal } from "../store/revealStore";
+import { useSearch } from "../store/searchStore";
 import { useVault } from "../store/vaultStore";
 import { OutgoingLinksPanel } from "./OutgoingLinksPanel";
 import { OutlinePanel } from "./OutlinePanel";
+import { TagsPanel } from "./TagsPanel";
 
 const NOTE =
   "---\ntipo: torre\n---\n# Torre\nVer [[Ana]] y [[Nadie]].\n## Origen\n";
@@ -33,6 +35,14 @@ describe("side views", () => {
       if (command === "notes_follow_link") {
         followed.push(values.target as string);
         return { path: "Nadie.md", created: true };
+      }
+      if (command === "notes_list_tags") {
+        return [
+          { name: "idea", count: 1 },
+          { name: "Lugar", count: 1 },
+          { name: "lugar/torre", count: 2 },
+          { name: "Lugar/Bosque", count: 1 },
+        ];
       }
       if (command === "notes_list_entries") {
         return [];
@@ -77,6 +87,34 @@ describe("side views", () => {
     expect(opened).toBe("Personajes/Ana.md");
     expect(screen.getByText("Not created yet")).toBeInTheDocument();
     await waitFor(() => expect(followed).toEqual(["Nadie"]));
+  });
+
+  it("shows nested tags as a tree and searches the clicked tag", async () => {
+    // Arrange
+    await renderWith(<TagsPanel />);
+
+    // Act
+    const top = (await screen.findAllByRole("treeitem")).map(
+      (item) => item.textContent,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Lugar" }));
+    const nested = screen
+      .getAllByRole("treeitem")
+      .map((item) => item.textContent);
+    await userEvent.click(screen.getByRole("button", { name: "#torre" }));
+
+    // Assert
+    expect(top).toEqual(["#idea1", "▸#Lugar4"]);
+    expect(nested).toEqual([
+      "#idea1",
+      "▾#Lugar4#torre2#Bosque1",
+      "#torre2",
+      "#Bosque1",
+    ]);
+    expect(useSearch.getState()).toMatchObject({
+      open: true,
+      query: "#Lugar/torre",
+    });
   });
 
   async function renderWith(panel: ReactNode) {

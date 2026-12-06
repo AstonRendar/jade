@@ -196,5 +196,9 @@
     "title": "Outgoing links",
     "empty": "This note links to nothing.",
     "unresolved": "Not created yet"
+  },
+  "tags": {
+    "title": "Tags",
+    "empty": "No note has tags yet."
   }
 }

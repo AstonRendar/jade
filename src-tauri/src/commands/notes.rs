@@ -8,7 +8,7 @@ use crate::errors::ErrorView;
 use crate::view_models::{
     AttachmentView, BacklinkView, BaseTableView, EntryView, FollowedLinkView, NotePropertiesView,
     PreferencesView, PropertySummaryView, PropertyValueView, PropertyView, ResolvedLinkView,
-    SearchHitView, VaultView,
+    SearchHitView, TagView, VaultView,
 };
 use crate::watcher::VaultWatcher;
 
@@ -124,6 +124,11 @@ pub async fn notes_write_properties(
         jade.write_properties(content, properties)
     })
     .await
+}
+
+#[tauri::command]
+pub async fn notes_list_tags(jade: State<'_, Arc<AppJade>>) -> Result<Vec<TagView>, ErrorView> {
+    blocking(&jade, |jade| jade.list_tags()).await
 }
 
 #[tauri::command]

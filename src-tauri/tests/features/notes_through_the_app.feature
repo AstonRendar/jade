@@ -24,6 +24,7 @@ Feature: Notes and history through the app
     Then the base "Index.base" on "laptop" shows "Ideas.md" with "Ideas.md | open | idea | a"
     When the app on "laptop" sets the status of "Ideas.md" to "done" from the base
     Then "Ideas.md" on "laptop" reads "---\nstatus: done\ntags:\n  - idea\n---\nsee [[a]]"
+    And the app on "laptop" lists the tag "idea" in 1 note
 
   Scenario: A malformed base is reported with its code
     Given the folder "notes" has the file "Broken.base" with "views: ["

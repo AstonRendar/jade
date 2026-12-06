@@ -16,6 +16,7 @@ import type { PropertyValueView } from "../../shared/bindings/PropertyValueView"
 import type { PropertyView } from "../../shared/bindings/PropertyView";
 import type { SearchHitView } from "../../shared/bindings/SearchHitView";
 import type { SyncReportView } from "../../shared/bindings/SyncReportView";
+import type { TagView } from "../../shared/bindings/TagView";
 import type { VaultView } from "../../shared/bindings/VaultView";
 import { call } from "../../shared/gateway/call";
 
@@ -38,6 +39,7 @@ export const notesGateway = {
     call<NotePropertiesView>("notes_read_properties", { content }),
   writeProperties: (content: string, properties: PropertyView[]) =>
     call<string>("notes_write_properties", { content, properties }),
+  listTags: () => call<TagView[]>("notes_list_tags"),
   listProperties: () => call<PropertySummaryView[]>("notes_list_properties"),
   setNoteProperty: (path: string, key: string, value: PropertyValueView) =>
     call<null>("notes_set_note_property", { path, key, value }),

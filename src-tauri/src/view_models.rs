@@ -1,5 +1,6 @@
 use jade_notes::application::follow_link::FollowedLink;
 use jade_notes::application::list_properties::PropertySummary;
+use jade_notes::application::list_tags::TagSummary;
 use jade_notes::application::open_vault::VaultInfo;
 use jade_notes::application::query_base::QueryBaseResponse;
 use jade_notes::application::read_properties::NoteProperties;
@@ -478,6 +479,23 @@ pub enum PropertyTypeView {
     DateTime,
     Tags,
     Aliases,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct TagView {
+    pub name: String,
+    pub count: u32,
+}
+
+impl From<TagSummary> for TagView {
+    fn from(summary: TagSummary) -> Self {
+        Self {
+            name: summary.name,
+            count: u32::try_from(summary.count).unwrap_or(u32::MAX),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]

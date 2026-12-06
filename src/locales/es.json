@@ -196,5 +196,9 @@
     "title": "Enlaces salientes",
     "empty": "Esta nota no enlaza a nada.",
     "unresolved": "Aún sin crear"
+  },
+  "tags": {
+    "title": "Etiquetas",
+    "empty": "Ninguna nota tiene etiquetas todavía."
   }
 }

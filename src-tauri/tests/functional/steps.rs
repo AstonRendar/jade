@@ -445,6 +445,14 @@ fn the_app_renames_a_property(world: &mut AppWorld, device: String, from: String
     assert_eq!(world.app(&device).rename_property(&from, &to), Ok(1));
 }
 
+#[then(expr = "the app on {string} lists the tag {string} in {int} note")]
+fn the_app_lists_a_tag(world: &mut AppWorld, device: String, name: String, count: u32) {
+    let tags = world.app(&device).list_tags().expect("tags are listed");
+    assert!(tags
+        .iter()
+        .any(|tag| tag.name == name && tag.count == count));
+}
+
 #[when(expr = "the app on {string} makes {string} a list")]
 fn the_app_makes_a_list(world: &mut AppWorld, device: String, name: String) {
     world

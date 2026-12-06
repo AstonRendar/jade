@@ -24,18 +24,23 @@ impl FileCatalog {
             .map(<[(String, Data)]>::to_vec)
             .unwrap_or_default();
         let body = Frontmatter::split(content).body;
-        let mut tags = tags_property(frontmatter);
-        for tag in TagParser.parse(body) {
-            if !tags.contains(&tag) {
-                tags.push(tag);
-            }
-        }
+        let tags = self.tags(frontmatter, content);
         let links = WikiLinkParser
             .parse(body)
             .into_iter()
             .map(|located| located.link.target().to_string())
             .collect();
         FileRecord::new(path, metadata).with_contents(properties, tags, links)
+    }
+
+    pub fn tags(&self, frontmatter: Option<&Data>, content: &str) -> Vec<String> {
+        let mut tags = tags_property(frontmatter);
+        for tag in TagParser.parse(Frontmatter::split(content).body) {
+            if !tags.contains(&tag) {
+                tags.push(tag);
+            }
+        }
+        tags
     }
 }
 

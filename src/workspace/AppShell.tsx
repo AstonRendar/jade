@@ -10,6 +10,7 @@ import { useEditor } from "../notes/store/editorStore";
 import { useImages } from "../notes/store/imageStore";
 import { useVault } from "../notes/store/vaultStore";
 import { QuickSwitcher } from "../notes/ui/QuickSwitcher";
+import { useSearch } from "../notes/store/searchStore";
 import { SearchPanel } from "../notes/ui/SearchPanel";
 import { TreeDialog, VaultTree } from "../notes/ui/VaultTree";
 import {
@@ -40,7 +41,7 @@ export function AppShell() {
   const close = useVault((state) => state.close);
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [navigationOpen, setNavigationOpen] = useState(false);
-  const [searching, setSearching] = useState(false);
+  const searching = useSearch((state) => state.open);
 
   useEffect(() => {
     void reportingErrors(() => useSync.getState().refresh());
@@ -117,7 +118,7 @@ export function AppShell() {
         setOverlay({ kind: "switcher" });
       } else if (key === "f" && event.shiftKey) {
         event.preventDefault();
-        setSearching(true);
+        useSearch.getState().show();
         setNavigationOpen(true);
       } else if (key === "s") {
         event.preventDefault();
@@ -152,7 +153,11 @@ export function AppShell() {
             title={t("search.title")}
             aria-label={t("search.title")}
             aria-pressed={searching}
-            onClick={() => setSearching(!searching)}
+            onClick={() =>
+              searching
+                ? useSearch.getState().close()
+                : useSearch.getState().show()
+            }
           >
             ⌕
           </button>
@@ -189,11 +194,7 @@ export function AppShell() {
             ⏏
           </button>
         </header>
-        {searching ? (
-          <SearchPanel onClose={() => setSearching(false)} />
-        ) : (
-          <VaultTree />
-        )}
+        {searching ? <SearchPanel /> : <VaultTree />}
         <SyncStatus onChooseBranch={() => setOverlay({ kind: "branches" })} />
       </aside>
       <main className={styles.main}>
