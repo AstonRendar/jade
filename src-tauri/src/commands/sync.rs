@@ -2,10 +2,12 @@ use std::sync::Arc;
 
 use tauri::{AppHandle, Emitter, State};
 
-use super::{blocking, AppJade};
+use super::{blocking, expose_vault_files, AppJade};
 use crate::errors::ErrorView;
 use crate::flush::{FlushCoordinator, FlushRequestView, FLUSH_REQUESTED, FLUSH_TIMEOUT};
-use crate::view_models::{RepositoryStatusView, RevisionView, SyncReportView, VaultView};
+use crate::view_models::{
+    BranchListView, RepositoryStatusView, RevisionView, SyncReportView, VaultView,
+};
 use crate::watcher::VaultWatcher;
 
 pub const SYNC_STARTED: &str = "sync://started";
@@ -53,6 +55,21 @@ pub async fn sync_get_status(
 }
 
 #[tauri::command]
+pub async fn sync_list_branches(
+    jade: State<'_, Arc<AppJade>>,
+) -> Result<BranchListView, ErrorView> {
+    blocking(&jade, |jade| jade.list_branches()).await
+}
+
+#[tauri::command]
+pub async fn sync_switch_branch(
+    jade: State<'_, Arc<AppJade>>,
+    branch: String,
+) -> Result<(), ErrorView> {
+    blocking(&jade, move |jade| jade.switch_branch(&branch)).await
+}
+
+#[tauri::command]
 pub async fn sync_init_repository(jade: State<'_, Arc<AppJade>>) -> Result<(), ErrorView> {
     blocking(&jade, |jade| jade.init_repository()).await
 }
@@ -74,6 +91,7 @@ pub async fn sync_clone_repository(
     parent: String,
 ) -> Result<VaultView, ErrorView> {
     let vault = blocking(&jade, move |jade| jade.clone_repository(&url, &parent)).await?;
+    expose_vault_files(&app, &vault.path)?;
     watcher.watch(app, &vault.path)?;
     Ok(vault)
 }

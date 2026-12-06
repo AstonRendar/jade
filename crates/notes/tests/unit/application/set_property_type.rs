@@ -167,11 +167,11 @@ fn expect_the_types_file_is_written(repository: &mut MockNoteRepository) -> Arc<
     let written = Arc::new(Mutex::new(String::new()));
     let sink = Arc::clone(&written);
     repository
-        .expect_write_text()
+        .expect_write_bytes()
         .withf(|_, path, _| path.as_str() == ".obsidian/types.json")
         .times(1)
         .returning(move |_, _, content| {
-            *sink.lock().expect("lock") = content.to_string();
+            *sink.lock().expect("lock") = String::from_utf8_lossy(content).into_owned();
             Ok(())
         });
     written

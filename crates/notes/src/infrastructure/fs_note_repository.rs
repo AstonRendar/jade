@@ -50,7 +50,7 @@ impl NoteRepository for FsNoteRepository {
         path: &NotePath,
         content: &str,
     ) -> Result<(), NoteRepositoryError> {
-        self.write_text(root, path.as_vault_path(), content)
+        self.write_bytes(root, path.as_vault_path(), content.as_bytes())
     }
 
     fn create_folder(&self, root: &VaultRoot, path: &VaultPath) -> Result<(), NoteRepositoryError> {
@@ -100,11 +100,11 @@ impl NoteRepository for FsNoteRepository {
         fs::read_to_string(location(root, path)).map_err(|error| failure(error, path))
     }
 
-    fn write_text(
+    fn write_bytes(
         &self,
         root: &VaultRoot,
         path: &VaultPath,
-        content: &str,
+        content: &[u8],
     ) -> Result<(), NoteRepositoryError> {
         let file = location(root, path);
         let folder = file.parent().unwrap_or(root.as_path());

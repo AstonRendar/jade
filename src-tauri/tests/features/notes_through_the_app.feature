@@ -36,6 +36,10 @@ Feature: Notes and history through the app
     When the app on "laptop" makes "status" a list
     Then the vault on "laptop" knows the property "status" as a list
 
+  Scenario: Pasting an image into a note
+    When the app on "laptop" attaches "Pasted image.png" to "a.md"
+    Then the image is linked as "Pasted image.png" and "Pasted image.png" resolves to "Pasted image.png" on "laptop"
+
   Scenario: Deleting a note
     When the app on "laptop" deletes "a.md"
     Then the vault on "laptop" does not list "a.md"

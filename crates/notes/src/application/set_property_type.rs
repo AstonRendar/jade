@@ -62,6 +62,6 @@ impl<R: NoteRepository, F: DataFormat> UseCase for SetPropertyType<R, F> {
             None => entries.push((name.to_string(), value)),
         }
         let json = JsonWriter.write(&Data::Map(document));
-        Ok(self.repository.write_text(&root, &path, &json)?)
+        Ok(self.repository.write_bytes(&root, &path, json.as_bytes())?)
     }
 }

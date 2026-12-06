@@ -2,6 +2,7 @@ import { emit } from "@tauri-apps/api/event";
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import {
   cleanup,
+  fireEvent,
   render,
   screen,
   waitFor,
@@ -20,12 +21,14 @@ type Call = { command: string; args: Record<string, unknown> };
 
 describe("navigation, history, sync and settings", () => {
   let calls: Call[];
+  let searchHits: { path: string; line: number; text: string }[];
   let preferences: PreferencesView;
   let status: RepositoryStatusView;
 
   beforeEach(() => {
     resetStores();
     calls = [];
+    searchHits = [{ path: "ideas.md", line: 1, text: "Notes about jade" }];
     preferences = {
       locale: "en",
       theme: "system",
@@ -85,20 +88,154 @@ describe("navigation, history, sync and settings", () => {
     await screen.findByRole("heading", { level: 1, name: "ideas" });
   });
 
+  it("keeps several notes open in tabs", async () => {
+    // Arrange
+    await openVault();
+    await userEvent.click(screen.getByRole("treeitem", { name: "ideas" }));
+
+    // Act
+    await userEvent.click(screen.getByRole("treeitem", { name: "projects" }));
+    fireEvent.click(await screen.findByRole("treeitem", { name: "plan" }), {
+      metaKey: true,
+    });
+
+    // Assert
+    const tabs = within(screen.getByRole("tablist", { name: "Open notes" }))
+      .getAllByRole("tab")
+      .map((tab) => tab.textContent);
+    expect(tabs).toEqual(["ideas", "plan"]);
+    expect(screen.getByRole("tab", { name: "plan" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await screen.findByRole("heading", { level: 1, name: "plan" });
+  });
+
+  it("switches, cycles and closes tabs", async () => {
+    // Arrange
+    await openVault();
+    useVault.getState().select("ideas.md");
+    useVault.getState().openInNewTab("projects/plan.md");
+    await screen.findByRole("tab", { name: "plan" });
+
+    // Act
+    await userEvent.click(screen.getByRole("tab", { name: "ideas" }));
+    const clicked = useVault.getState().selected;
+    await userEvent.keyboard("{Control>}{Tab}{/Control}");
+    const cycled = useVault.getState().selected;
+    await userEvent.click(screen.getByRole("button", { name: "Close plan" }));
+    await userEvent.keyboard("{Meta>}w{/Meta}");
+
+    // Assert
+    expect(clicked).toBe("ideas.md");
+    expect(cycled).toBe("projects/plan.md");
+    expect(
+      screen.queryByRole("tablist", { name: "Open notes" }),
+    ).not.toBeInTheDocument();
+    expect(useVault.getState().selected).toBeNull();
+  });
+
+  it("opens a note in a new tab from its context menu", async () => {
+    // Arrange
+    await openVault();
+    useVault.getState().select("ideas.md");
+    await userEvent.click(screen.getByRole("treeitem", { name: "projects" }));
+
+    // Act
+    fireEvent.contextMenu(
+      await screen.findByRole("treeitem", { name: "plan" }),
+    );
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Open in new tab" }),
+    );
+
+    // Assert
+    expect(useVault.getState().tabs).toEqual(["ideas.md", "projects/plan.md"]);
+  });
+
   it("finds text in every note and opens a hit", async () => {
     // Arrange
     await openVault();
 
     // Act
     await userEvent.keyboard("{Meta>}{Shift>}f{/Shift}{/Meta}");
-    await userEvent.type(screen.getByRole("combobox"), "jade");
+    await userEvent.type(
+      screen.getByRole("searchbox", { name: "Search files and text…" }),
+      "jade",
+    );
     await userEvent.click(
-      await screen.findByRole("option", { name: /Notes about jade/ }),
+      await screen.findByRole("button", { name: /Notes about jade/ }),
     );
 
     // Assert
     await waitFor(() => expect(useVault.getState().selected).toBe("ideas.md"));
     expect(called("notes_search")).toContainEqual({ query: "jade" });
+  });
+
+  it("finds files by name and opens them, also in a new tab", async () => {
+    // Arrange
+    await openVault();
+    await userEvent.click(screen.getByRole("button", { name: "Search" }));
+    const box = screen.getByRole("searchbox", {
+      name: "Search files and text…",
+    });
+
+    // Act
+    await userEvent.type(box, "pln");
+    const files = screen
+      .getAllByRole("button", { name: /plan/ })
+      .map((button) => button.textContent);
+    await userEvent.keyboard("{Enter}");
+    const opened = useVault.getState().selected;
+    await userEvent.clear(box);
+    await userEvent.type(box, "idea");
+    fireEvent.click(
+      screen.getAllByRole("button", { name: /^ideas/ })[0] as HTMLElement,
+      { metaKey: true },
+    );
+
+    // Assert
+    expect(files[0]).toBe("planprojects");
+    expect(opened).toBe("projects/plan.md");
+    expect(useVault.getState().tabs).toEqual(["projects/plan.md", "ideas.md"]);
+  });
+
+  it("shows long text hits from shortly before the match", async () => {
+    // Arrange
+    searchHits = [
+      {
+        path: "ideas.md",
+        line: 4,
+        text: "A very long introduction that goes on and on before the word jade appears",
+      },
+    ];
+    await openVault();
+    await userEvent.click(screen.getByRole("button", { name: "Search" }));
+
+    // Act
+    await userEvent.type(
+      screen.getByRole("searchbox", { name: "Search files and text…" }),
+      "jade",
+    );
+
+    // Assert
+    expect(screen.getByText("Searching…")).toBeInTheDocument();
+    const hit = await screen.findByRole("button", { name: /appears/ });
+    expect(hit.textContent).toBe("… and on before the word jade appears");
+  });
+
+  it("goes back to the tree from the search panel", async () => {
+    // Arrange
+    await openVault();
+    await userEvent.click(screen.getByRole("button", { name: "Search" }));
+
+    // Act
+    const hint = screen.getByText(/Type to find files/);
+    await userEvent.keyboard("{Escape}");
+
+    // Assert
+    expect(hint).not.toBeInTheDocument();
+    expect(screen.getByRole("treeitem", { name: "ideas" })).toBeInTheDocument();
   });
 
   it("lists the backlinks of the open note", async () => {
@@ -160,7 +297,44 @@ describe("navigation, history, sync and settings", () => {
     await openVault();
 
     // Assert
-    expect(await screen.findByText("main · 2 pending")).toBeInTheDocument();
+    expect(await screen.findByText("2 pending")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "⎇ main" })).toBeInTheDocument();
+  });
+
+  it("switches to another branch and reloads the vault", async () => {
+    // Arrange
+    await openVault();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "⎇ main" }),
+    );
+
+    // Act
+    await userEvent.click(
+      await screen.findByRole("option", { name: /develop/ }),
+    );
+
+    // Assert
+    await waitFor(() =>
+      expect(called("sync_switch_branch")).toEqual([{ branch: "develop" }]),
+    );
+    await waitFor(() =>
+      expect(called("notes_list_entries").length).toBeGreaterThan(1),
+    );
+  });
+
+  it("closes the branch list when the current branch is chosen", async () => {
+    // Arrange
+    await openVault();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "⎇ main" }),
+    );
+
+    // Act
+    await userEvent.click(await screen.findByRole("option", { name: /main/ }));
+
+    // Assert
+    expect(called("sync_switch_branch")).toEqual([]);
+    expect(screen.queryByRole("option")).not.toBeInTheDocument();
   });
 
   it("offers to version a folder that is not a repository", async () => {
@@ -280,6 +454,8 @@ describe("navigation, history, sync and settings", () => {
           { path: "projects/plan.md", kind: "note" },
           { path: "Index.base", kind: "file" },
         ];
+      case "sync_list_branches":
+        return { current: "main", branches: ["develop", "main"] };
       case "notes_read_properties":
         return { properties: [], bodyStart: 0, valid: true };
       case "notes_list_properties":
@@ -302,7 +478,7 @@ describe("navigation, history, sync and settings", () => {
           total: 1,
         };
       case "notes_search":
-        return [{ path: "ideas.md", line: 1, text: "Notes about jade" }];
+        return searchHits;
       case "notes_find_backlinks":
         return [{ source: "ideas.md", line: 3, text: "see [[plan]]" }];
       case "sync_get_status":

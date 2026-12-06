@@ -3,12 +3,15 @@ use jade_notes::application::list_properties::PropertySummary;
 use jade_notes::application::open_vault::VaultInfo;
 use jade_notes::application::query_base::QueryBaseResponse;
 use jade_notes::application::read_properties::NoteProperties;
+use jade_notes::application::resolve_files::ResolvedFile;
 use jade_notes::application::resolve_links::ResolvedLink;
+use jade_notes::application::save_attachment::SavedAttachment;
 use jade_notes::domain::model::{Cell, EntryKind, TableColumn, TableRow, VaultEntry};
 use jade_notes::domain::service::{Backlink, SearchHit};
 use jade_notes::domain::value_object::{Data, PropertyType};
 use jade_preferences::domain::model::Preferences;
 use jade_sync::application::get_repository_status::RepositoryState;
+use jade_sync::application::list_branches::BranchList;
 use jade_sync::application::synchronize_vault::SyncReport;
 use jade_sync::domain::port::Revision;
 use serde::{Deserialize, Serialize};
@@ -529,6 +532,53 @@ impl From<PropertySummary> for PropertySummaryView {
             kind: PropertyTypeView::from(summary.kind),
             count: u32::try_from(summary.count).unwrap_or(u32::MAX),
             values: summary.values,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct BranchListView {
+    pub current: String,
+    pub branches: Vec<String>,
+}
+
+impl From<BranchList> for BranchListView {
+    fn from(list: BranchList) -> Self {
+        Self {
+            current: list.current.as_str().to_string(),
+            branches: list
+                .branches
+                .iter()
+                .map(|branch| branch.as_str().to_string())
+                .collect(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct AttachmentView {
+    pub path: String,
+    pub link: String,
+}
+
+impl From<ResolvedFile> for ResolvedLinkView {
+    fn from(file: ResolvedFile) -> Self {
+        Self {
+            path: file.path.map(|path| path.as_str().to_string()),
+            target: file.target,
+        }
+    }
+}
+
+impl From<SavedAttachment> for AttachmentView {
+    fn from(saved: SavedAttachment) -> Self {
+        Self {
+            path: saved.path.as_str().to_string(),
+            link: saved.link,
         }
     }
 }

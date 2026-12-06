@@ -66,6 +66,7 @@ Pending work is tracked as GitHub issues, never as `TODO` comments in the code.
 | Local time | `chrono` (infrastructure only: `Clock` adapter) |
 | Device name | `gethostname` (infrastructure only: `DeviceInfo` adapter) |
 | Native dialogs | `tauri-plugin-dialog` (folder picker) |
+| Vault files in the WebView | Tauri's asset protocol (`protocol-asset`); the open vault is added to its scope when it is opened, created or cloned |
 | Errors | `thiserror` |
 | HTTP | `reqwest` (blocking, rustls) — only when an adapter needs HTTP (decision of 2026-11-22) |
 | Serialisation | `serde`, `serde_json` (view models and persistence adapters only) |
@@ -76,7 +77,7 @@ Pending work is tracked as GitHub issues, never as `TODO` comments in the code.
 | Frontend | React 19 + TypeScript (strict) + Vite |
 | State | Zustand |
 | Editor | CodeMirror 6 (`@codemirror/lang-markdown`) |
-| Preview | markdown-it (`html: false`) with a custom wikilink rule |
+| Preview | markdown-it (`html: false`) with custom rules for wikilinks and embeds, callouts (foldable, Obsidian kinds and aliases), task lists, `==highlights==`, `%%comments%%` and `#tags` |
 | i18n | i18next + react-i18next |
 | Styling | CSS Modules + CSS custom properties (light/dark) |
 | Frontend tests | Vitest + React Testing Library + `@tauri-apps/api/mocks`, coverage v8 |
@@ -229,20 +230,24 @@ jade/
   flag), `SearchQuery` (Unicode- and case-insensitive matching), `Data` (a parsed
   YAML document: null, boolean, number, text, list, map), `Expression` (the Bases
   expression language, parsed with operator precedence), `PropertyType` (Obsidian's
-  property types, read from `.obsidian/types.json` or inferred from the value).
+  property types, read from `.obsidian/types.json` or inferred from the value),
+  `AttachmentFolder` (Obsidian's `attachmentFolderPath`: vault root, the note's folder,
+  a subfolder of it or a fixed folder).
 - Model: `Note` (path + content), `FileRecord` (a vault file with its metadata and, for
   notes, properties, tags and link targets), `Base` (global filters, formulas, display
   names and views; an empty base gets one table of file names), `BaseTable` (columns
   and rows of typed `Cell`s).
 - Domain services: `WikiLinkParser` (ignores links in fenced and inline code),
-  `LinkResolver` (exact path, then name or partial path, case-insensitive, shortest path
-  wins on ambiguity), `BacklinkFinder`, `NoteSearch` (title and line hits, capped),
+  `LinkResolver` (an index built once per operation over the note paths: exact path, then
+  name or partial path, case-insensitive, shortest path wins on ambiguity), `BacklinkFinder`, `NoteSearch` (title and line hits, capped),
   `LinkRewriter` (points links at moved notes, keeping headings, aliases and embeds;
   keeps the link text when it still resolves, uses the title when it is unambiguous
   and the path otherwise), `Frontmatter` (splits the YAML block from the body),
   `FrontmatterWriter` (writes properties back as YAML Obsidian reads, quoting text that
   YAML would read as something else; an empty list of properties removes the block),
-  `TagParser` (inline `#tags`, nested, outside code), `FileCatalog` (builds
+  `FileResolver` (any vault file by exact path, name or partial path, shortest path
+  first, notes also without `.md`: embeds and images), `TagParser` (inline `#tags`,
+  nested, outside code), `FileCatalog` (builds
   `FileRecord`s), `ExpressionEvaluator` (`file.*`, `note.*`, bare properties, `this`,
   `formula.*`, global functions and methods per type), `BaseQuery` (filters, sort keys
   with empty values last, limit, columns).
@@ -257,7 +262,9 @@ jade/
   `ReadProperties` (the frontmatter of a text and where its body starts; malformed YAML
   is reported and left in the body), `WriteProperties` (rejects blank or repeated
   names), `ListProperties` (every property in the vault with its type, count and the
-  values used, for suggestions). `.obsidian/types.json` is only read.
+  values used, for suggestions), `ResolveFiles`, `SaveAttachment` (writes pasted or
+  dropped files into the attachment folder read from `.obsidian/app.json`, adding ` 1`,
+  ` 2`… to taken names, and returns the shortest link). `.obsidian/types.json` is only read.
 
 Wikilink parsing and resolution exist **only in Rust**. The frontend asks the core
 (`ResolveLinks`) instead of reimplementing them.
@@ -280,7 +287,10 @@ Wikilink parsing and resolution exist **only in Rust**. The frontend asks the co
 - Use cases: `InitRepository`, `CloneRepository`, `ConnectRemote`, `SynchronizeVault`
   (returns a `SyncReport`), `GetRepositoryStatus`, `ListNoteHistory`,
   `ReadNoteRevision`, `StoreAccessToken` (an empty token deletes it),
-  `CheckAccessToken`.
+  `CheckAccessToken`, `ListBranches` (local and remote branches, refreshed from the
+  remote when it is reachable), `SwitchBranch` (commits pending edits on the current
+  branch, then checks out the other one, tracking the remote branch when it is new
+  locally). The branch is chosen per device and is not stored in the vault.
 
 **`preferences`**
 - Value objects: `Locale` (`en`, `es`, `zh-CN`, `ca` only), `Theme` (`system`, `light`,
@@ -301,10 +311,12 @@ Tauri commands are named `<context>_<action>` in snake_case:
   `notes_delete_entry`, `notes_search`, `notes_find_backlinks`, `notes_resolve_links`,
   `notes_follow_link`, `notes_query_base` (`BaseTableView`), `notes_read_properties`
   (`bodyStart` in UTF-16 units, as JavaScript slices strings), `notes_write_properties`,
-  `notes_list_properties`;
+  `notes_list_properties`, `notes_resolve_files`, `notes_save_attachment` (raw bytes in the
+  body, note and file name percent-encoded in the `x-note` and `x-file-name` headers);
 - `sync_synchronize`, `sync_get_status`, `sync_init_repository`, `sync_connect_remote`,
   `sync_clone_repository`, `sync_list_note_history`, `sync_read_note_revision`,
-  `sync_store_access_token`, `sync_has_access_token`;
+  `sync_store_access_token`, `sync_has_access_token`, `sync_list_branches`,
+  `sync_switch_branch`;
 - `preferences_get`, `preferences_update`, `preferences_forget_vault`;
 - `editor_flush_completed`.
 
@@ -338,6 +350,16 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   system bars, cutout and keyboard insets, and CSS also honours `env(safe-area-inset-*)`
   (`viewport-fit=cover`). Every mobile UI change is checked on a device or emulator
   screenshot (`adb exec-out screencap -p`), not only in tests.
+- Android Wi-Fi: while visible, `MainActivity` holds a low-latency `WifiLock`. Without it,
+  Wi-Fi power saving on some routers held GitHub's HTTPS replies back for 10–60 s, so
+  every sync stalled (measured on a Pixel 8 on 2026-11-25; the same requests from the
+  Mac on the same network took 0.2 s). Commits are named after the device model
+  (`ro.product.model`) because Android's hostname is always `localhost`.
+- Sidebar: the file tree (indent guides per open folder) or, with `⌕` / `Mod+Shift+F`, the
+  search panel: files by fuzzy name (`fuzzyMatch`: letters in order, word starts and
+  consecutive letters score higher, at most one jump into the middle of a word; folders
+  are matched only when the query has a `/`) and note text grouped by file. `Mod+O`
+  uses the same file matching.
 - Tests use `mockIPC(..., { shouldMockEvents: true })`, record the commands invoked and
   assert on them; they unmount and flush pending promises before `clearMocks`.
 

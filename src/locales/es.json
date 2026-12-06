@@ -71,8 +71,6 @@
   "navigation": {
     "quickSwitcher": "Abrir nota",
     "quickSwitcherPlaceholder": "Escribe el nombre de una nota…",
-    "search": "Buscar",
-    "searchPlaceholder": "Buscar en todas las notas…",
     "backlinks": "Enlaces entrantes",
     "noBacklinks": "Ninguna otra nota enlaza aquí."
   },
@@ -88,7 +86,12 @@
     "pending_one": "{{count}} pendiente",
     "pending_other": "{{count}} pendientes",
     "localOnly": "solo local",
-    "conflictCopy": "Los dos dispositivos cambiaron «{{original}}». La otra versión se ha guardado como «{{copy}}»."
+    "conflictCopy": "Los dos dispositivos cambiaron «{{original}}». La otra versión se ha guardado como «{{copy}}».",
+    "chooseBranch": "Elegir rama",
+    "branchPlaceholder": "Rama…",
+    "currentBranch": "actual",
+    "switchingBranch": "Cambiando a {{branch}}…",
+    "switchingBranchDetail": "Antes se guardan los cambios pendientes en la rama actual."
   },
   "settings": {
     "title": "Ajustes",
@@ -135,5 +138,22 @@
     "addValue": "Añadir un valor a {{name}}",
     "addValuePlaceholder": "Añadir…",
     "invalid": "El bloque de propiedades no es YAML válido; edítalo como texto."
+  },
+  "tabs": {
+    "label": "Notas abiertas",
+    "close": "Cerrar {{name}}",
+    "openInNewTab": "Abrir en pestaña nueva"
+  },
+  "search": {
+    "title": "Buscar",
+    "placeholder": "Buscar archivos y texto…",
+    "files": "Archivos",
+    "content": "En las notas",
+    "hint": "Escribe para encontrar archivos por su nombre y notas por su texto.",
+    "searching": "Buscando…"
+  },
+  "images": {
+    "attach": "Insertar imagen",
+    "viewer": "Imagen"
   }
 }

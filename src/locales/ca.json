@@ -71,8 +71,6 @@
   "navigation": {
     "quickSwitcher": "Obrir nota",
     "quickSwitcherPlaceholder": "Escriu el nom d'una nota…",
-    "search": "Cercar",
-    "searchPlaceholder": "Cercar a totes les notes…",
     "backlinks": "Enllaços entrants",
     "noBacklinks": "Cap altra nota no enllaça aquí."
   },
@@ -88,7 +86,12 @@
     "pending_one": "{{count}} pendent",
     "pending_other": "{{count}} pendents",
     "localOnly": "només local",
-    "conflictCopy": "Els dos dispositius van canviar «{{original}}». L'altra versió s'ha desat com a «{{copy}}»."
+    "conflictCopy": "Els dos dispositius van canviar «{{original}}». L'altra versió s'ha desat com a «{{copy}}».",
+    "chooseBranch": "Tria la branca",
+    "branchPlaceholder": "Branca…",
+    "currentBranch": "actual",
+    "switchingBranch": "Canviant a {{branch}}…",
+    "switchingBranchDetail": "Abans es desen els canvis pendents a la branca actual."
   },
   "settings": {
     "title": "Ajustos",
@@ -135,5 +138,22 @@
     "addValue": "Afegeix un valor a {{name}}",
     "addValuePlaceholder": "Afegeix…",
     "invalid": "El bloc de propietats no és YAML vàlid; edita’l com a text."
+  },
+  "tabs": {
+    "label": "Notes obertes",
+    "close": "Tanca {{name}}",
+    "openInNewTab": "Obre en una pestanya nova"
+  },
+  "search": {
+    "title": "Cerca",
+    "placeholder": "Cerca fitxers i text…",
+    "files": "Fitxers",
+    "content": "A les notes",
+    "hint": "Escriu per trobar fitxers pel nom i notes pel text.",
+    "searching": "Cercant…"
+  },
+  "images": {
+    "attach": "Insereix una imatge",
+    "viewer": "Imatge"
   }
 }

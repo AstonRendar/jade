@@ -1,12 +1,17 @@
-import { useMemo, useState, type MouseEvent } from "react";
+import { useMemo, useState, type CSSProperties, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog, PromptDialog } from "../../shared/ui/Dialog";
 import { ContextMenu, type MenuItem } from "../../shared/ui/ContextMenu";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { isBase } from "../bases/isBase";
+import { isImage } from "../images/imageFiles";
 import { useVault } from "../store/vaultStore";
 import { buildTree, parentOf, type TreeNode } from "./buildTree";
 import styles from "./VaultTree.module.css";
+
+const ROW_PADDING = 8;
+const INDENT = 14;
+const CHEVRON_CENTER = 5;
 
 type Dialog =
   | { kind: "newNote"; folder: string | null }
@@ -73,7 +78,16 @@ export function VaultTree() {
   function menuItems(node: TreeNode): MenuItem[] {
     const folder =
       node.kind === "folder" ? node.path : parentOf(node.path) || null;
+    const opening: MenuItem[] = opens(node)
+      ? [
+          {
+            label: t("tabs.openInNewTab"),
+            action: () => useVault.getState().openInNewTab(node.path),
+          },
+        ]
+      : [];
     return [
+      ...opening,
       {
         label: t("tree.newNote"),
         action: () => setDialog({ kind: "newNote", folder }),
@@ -107,9 +121,11 @@ function TreeItem({ node, depth, expanded, onToggle, onMenu }: TreeItemProps) {
   const select = useVault((state) => state.select);
   const isFolder = node.kind === "folder";
   const isOpen = expanded.has(node.path);
-  const activate = () => {
+  const activate = (inNewTab: boolean) => {
     if (isFolder) {
       onToggle(node.path);
+    } else if (opens(node) && inNewTab) {
+      useVault.getState().openInNewTab(node.path);
     } else if (opens(node)) {
       select(node.path);
     }
@@ -123,12 +139,18 @@ function TreeItem({ node, depth, expanded, onToggle, onMenu }: TreeItemProps) {
       tabIndex={0}
       onClick={(event) => {
         event.stopPropagation();
-        activate();
+        activate(event.metaKey || event.ctrlKey);
+      }}
+      onAuxClick={(event) => {
+        if (event.button === 1) {
+          event.stopPropagation();
+          activate(true);
+        }
       }}
       onKeyDown={(event) => {
         if (event.key === "Enter") {
           event.stopPropagation();
-          activate();
+          activate(event.metaKey || event.ctrlKey);
         }
       }}
       onContextMenu={(event) => {
@@ -140,7 +162,7 @@ function TreeItem({ node, depth, expanded, onToggle, onMenu }: TreeItemProps) {
         className={styles.row}
         data-kind={node.kind}
         data-selected={selected === node.path}
-        style={{ paddingInlineStart: `${8 + depth * 14}px` }}
+        style={{ paddingInlineStart: `${rowIndent(depth)}px` }}
       >
         {isFolder && (
           <span className={styles.chevron}>{isOpen ? "▾" : "▸"}</span>
@@ -148,7 +170,10 @@ function TreeItem({ node, depth, expanded, onToggle, onMenu }: TreeItemProps) {
         {node.name}
       </span>
       {isFolder && isOpen && (
-        <ul role="group">
+        <ul
+          role="group"
+          style={{ "--guide": `${guideOffset(depth)}px` } as CSSProperties}
+        >
           {node.children.map((child) => (
             <TreeItem
               key={child.path}
@@ -165,8 +190,16 @@ function TreeItem({ node, depth, expanded, onToggle, onMenu }: TreeItemProps) {
   );
 }
 
+function rowIndent(depth: number): number {
+  return ROW_PADDING + depth * INDENT;
+}
+
+function guideOffset(depth: number): number {
+  return rowIndent(depth) + CHEVRON_CENTER;
+}
+
 function opens(node: TreeNode): boolean {
-  return node.kind === "note" || isBase(node.path);
+  return node.kind === "note" || isBase(node.path) || isImage(node.path);
 }
 
 export function TreeDialog({

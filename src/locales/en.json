@@ -71,8 +71,6 @@
   "navigation": {
     "quickSwitcher": "Open note",
     "quickSwitcherPlaceholder": "Type a note name…",
-    "search": "Search",
-    "searchPlaceholder": "Search all notes…",
     "backlinks": "Backlinks",
     "noBacklinks": "No other note links here."
   },
@@ -88,7 +86,12 @@
     "pending_one": "{{count}} pending",
     "pending_other": "{{count}} pending",
     "localOnly": "local only",
-    "conflictCopy": "Both devices changed “{{original}}”. The other version was saved as “{{copy}}”."
+    "conflictCopy": "Both devices changed “{{original}}”. The other version was saved as “{{copy}}”.",
+    "chooseBranch": "Choose branch",
+    "branchPlaceholder": "Branch…",
+    "currentBranch": "current",
+    "switchingBranch": "Switching to {{branch}}…",
+    "switchingBranchDetail": "Pending edits are saved on the current branch first."
   },
   "settings": {
     "title": "Settings",
@@ -135,5 +138,22 @@
     "addValue": "Add a value to {{name}}",
     "addValuePlaceholder": "Add…",
     "invalid": "The properties block is not valid YAML; edit it as text."
+  },
+  "tabs": {
+    "label": "Open notes",
+    "close": "Close {{name}}",
+    "openInNewTab": "Open in new tab"
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search files and text…",
+    "files": "Files",
+    "content": "In notes",
+    "hint": "Type to find files by name and notes by their text.",
+    "searching": "Searching…"
+  },
+  "images": {
+    "attach": "Insert image",
+    "viewer": "Image"
   }
 }

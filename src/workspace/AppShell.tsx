@@ -2,12 +2,15 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BaseView } from "../notes/bases/BaseView";
 import { isBase } from "../notes/bases/isBase";
+import { isImage } from "../notes/images/imageFiles";
+import { ImageView } from "../notes/images/ImageView";
 import { NoteView } from "../notes/editor/NoteView";
 import { notesGateway } from "../notes/gateway/notesGateway";
 import { useEditor } from "../notes/store/editorStore";
+import { useImages } from "../notes/store/imageStore";
 import { useVault } from "../notes/store/vaultStore";
 import { QuickSwitcher } from "../notes/ui/QuickSwitcher";
-import { SearchDialog } from "../notes/ui/SearchDialog";
+import { SearchPanel } from "../notes/ui/SearchPanel";
 import { TreeDialog, VaultTree } from "../notes/ui/VaultTree";
 import {
   reportingErrors,
@@ -17,26 +20,33 @@ import { syncGateway } from "../sync/gateway/syncGateway";
 import { useSync } from "../sync/store/syncStore";
 import { SyncStatus } from "../sync/ui/SyncStatus";
 import styles from "./AppShell.module.css";
+import { BranchPicker } from "./BranchPicker";
 import { SettingsDialog } from "./SettingsDialog";
+import { TabBar } from "./TabBar";
 import { SidePanel } from "./SidePanel";
 
 type Overlay =
-  | { kind: "switcher" | "search" | "settings" }
+  | { kind: "switcher" | "settings" | "branches" }
   | { kind: "newNote" | "newFolder"; folder: null };
 
 export function AppShell() {
   const { t } = useTranslation();
   const vault = useVault((state) => state.vault);
   const selected = useVault((state) => state.selected);
-  const selectedNote = selected !== null && !isBase(selected) ? selected : null;
+  const selectedNote =
+    selected !== null && !isBase(selected) && !isImage(selected)
+      ? selected
+      : null;
   const close = useVault((state) => state.close);
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [navigationOpen, setNavigationOpen] = useState(false);
+  const [searching, setSearching] = useState(false);
 
   useEffect(() => {
     void reportingErrors(() => useSync.getState().refresh());
     const subscriptions = [
       notesGateway.onChanged((paths) => {
+        void reportingErrors(() => useImages.getState().refresh());
         void reportingErrors(async () => {
           await useVault.getState().refresh();
           await useEditor.getState().reloadIfChanged(paths);
@@ -67,6 +77,9 @@ export function AppShell() {
   useEffect(
     () =>
       useVault.subscribe((state, previous) => {
+        if (state.vault?.path !== previous.vault?.path) {
+          useImages.getState().forget();
+        }
         if (state.selected !== previous.selected) {
           setNavigationOpen(false);
         }
@@ -82,16 +95,30 @@ export function AppShell() {
 
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
+      if (event.ctrlKey && event.key === "Tab") {
+        event.preventDefault();
+        useVault.getState().cycleTab(event.shiftKey ? -1 : 1);
+        return;
+      }
       if (!(event.metaKey || event.ctrlKey)) {
         return;
       }
       const key = event.key.toLowerCase();
+      if (key === "w") {
+        const active = useVault.getState().selected;
+        if (active !== null) {
+          event.preventDefault();
+          useVault.getState().closeTab(active);
+        }
+        return;
+      }
       if (key === "o") {
         event.preventDefault();
         setOverlay({ kind: "switcher" });
       } else if (key === "f" && event.shiftKey) {
         event.preventDefault();
-        setOverlay({ kind: "search" });
+        setSearching(true);
+        setNavigationOpen(true);
       } else if (key === "s") {
         event.preventDefault();
         void reportingErrors(() => useSync.getState().synchronize());
@@ -120,6 +147,15 @@ export function AppShell() {
       <aside className={styles.sidebar}>
         <header className={styles.header}>
           <span className={styles.vaultName}>{vault?.name}</span>
+          <button
+            type="button"
+            title={t("search.title")}
+            aria-label={t("search.title")}
+            aria-pressed={searching}
+            onClick={() => setSearching(!searching)}
+          >
+            ⌕
+          </button>
           <button
             type="button"
             title={t("tree.newNote")}
@@ -153,8 +189,12 @@ export function AppShell() {
             ⏏
           </button>
         </header>
-        <VaultTree />
-        <SyncStatus />
+        {searching ? (
+          <SearchPanel onClose={() => setSearching(false)} />
+        ) : (
+          <VaultTree />
+        )}
+        <SyncStatus onChooseBranch={() => setOverlay({ kind: "branches" })} />
       </aside>
       <main className={styles.main}>
         <div className={styles.mobileBar}>
@@ -167,8 +207,11 @@ export function AppShell() {
           </button>
           <span>{vault?.name}</span>
         </div>
+        <TabBar />
         {selected !== null && isBase(selected) ? (
           <BaseView key={selected} path={selected} />
+        ) : selected !== null && isImage(selected) ? (
+          <ImageView key={selected} path={selected} />
         ) : selectedNote ? (
           <NoteView />
         ) : (
@@ -177,7 +220,7 @@ export function AppShell() {
       </main>
       {selectedNote && <SidePanel path={selectedNote} />}
       {overlay?.kind === "switcher" && <QuickSwitcher onClose={closeOverlay} />}
-      {overlay?.kind === "search" && <SearchDialog onClose={closeOverlay} />}
+      {overlay?.kind === "branches" && <BranchPicker onClose={closeOverlay} />}
       {overlay?.kind === "settings" && (
         <SettingsDialog onClose={closeOverlay} />
       )}
