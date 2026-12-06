@@ -20,7 +20,7 @@ use jade_notes::application::list_vault_entries::{ListVaultEntries, ListVaultEnt
 use jade_notes::application::move_bookmark::{MoveBookmark, MoveBookmarkRequest};
 use jade_notes::application::open_daily_note::{OpenDailyNote, OpenDailyNoteRequest};
 use jade_notes::application::open_vault::{OpenVault, OpenVaultRequest};
-use jade_notes::application::query_base::{QueryBase, QueryBaseRequest};
+use jade_notes::application::query_base::{BaseSource, QueryBase, QueryBaseRequest};
 use jade_notes::application::read_note::{ReadNote, ReadNoteRequest};
 use jade_notes::application::read_properties::{ReadProperties, ReadPropertiesRequest};
 use jade_notes::application::remove_bookmark::{RemoveBookmark, RemoveBookmarkRequest};
@@ -62,10 +62,11 @@ use jade_sync::infrastructure::Git2VersionControl;
 
 use crate::errors::{ErrorCode, ErrorView};
 use crate::view_models::{
-    AttachmentView, BacklinkView, BaseTableView, BookmarkView, BranchListView, EntryView,
-    FollowedLinkView, InsertedTemplateView, NewBookmarkView, NotePropertiesView, PreferencesView,
-    PropertySummaryView, PropertyValueView, PropertyView, RepositoryStatusView, ResolvedLinkView,
-    RevisionView, SearchHitView, SyncReportView, TagView, TemplateInsertionView, VaultView,
+    AttachmentView, BacklinkView, BaseTableView, BookmarkView, BranchListView, EmbeddedBaseView,
+    EntryView, FollowedLinkView, InsertedTemplateView, NewBookmarkView, NotePropertiesView,
+    PreferencesView, PropertySummaryView, PropertyValueView, PropertyView, RepositoryStatusView,
+    ResolvedLinkView, RevisionView, SearchHitView, SyncReportView, TagView, TemplateInsertionView,
+    VaultView,
 };
 
 const HISTORY_LIMIT: usize = 100;
@@ -208,10 +209,33 @@ where
     }
 
     pub fn query_base(&self, path: &str, view: Option<String>) -> Result<BaseTableView, ErrorView> {
+        self.run_base(BaseSource::File(path.to_string()), path, view)
+    }
+
+    pub fn query_embedded_base(
+        &self,
+        note: &str,
+        base: EmbeddedBaseView,
+        view: Option<String>,
+    ) -> Result<BaseTableView, ErrorView> {
+        let source = match base {
+            EmbeddedBaseView::File(path) => BaseSource::File(path),
+            EmbeddedBaseView::Code(code) => BaseSource::Block(code),
+        };
+        self.run_base(source, note, view)
+    }
+
+    fn run_base(
+        &self,
+        source: BaseSource,
+        this: &str,
+        view: Option<String>,
+    ) -> Result<BaseTableView, ErrorView> {
         let response = QueryBase::new(FsNoteRepository, YamlDataFormat, NotesClock).execute(
             QueryBaseRequest {
                 vault_root: self.vault()?,
-                path: path.to_string(),
+                source,
+                this: this.to_string(),
                 view,
             },
         )?;

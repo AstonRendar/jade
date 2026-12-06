@@ -36,6 +36,13 @@ Feature: Notes and history through the app
     Then "Ideas.md" on "laptop" reads "---\nstatus: done\ntags:\n  - idea\n---\nsee [[a]]"
     And the app on "laptop" lists the tag "idea" in 1 note
 
+  Scenario: Bases embedded in a note
+    Given the folder "notes" has the file "Links.base" with "filters: file.hasLink(this.file)\nviews:\n  - order: [file.name]"
+    And the folder "notes" has the file "Ideas.md" with "see [[Plans]]"
+    And the folder "notes" has the file "Plans.md" with "![[Links.base]]"
+    Then the base "Links.base" embedded in "Plans.md" on "laptop" shows "Ideas.md" with "Ideas.md"
+    And the base block "views:\n  - order: [file.name]\n    filters: file.name == this.file.name" in "Plans.md" on "laptop" shows "Plans.md" with "Plans.md"
+
   Scenario: A malformed base is reported with its code
     Given the folder "notes" has the file "Broken.base" with "views: ["
     When the app on "laptop" queries the base "Broken.base"
