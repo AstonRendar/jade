@@ -32,7 +32,8 @@
     "newFolder": "Nueva carpeta",
     "rename": "Renombrar",
     "delete": "Eliminar",
-    "deleteConfirm": "¿Eliminar «{{name}}»? Podrás recuperarla del historial si ya se había sincronizado."
+    "deleteConfirm": "¿Eliminar «{{name}}»? Podrás recuperarla del historial si ya se había sincronizado.",
+    "newBase": "Nueva base"
   },
   "common": {
     "cancel": "Cancelar",

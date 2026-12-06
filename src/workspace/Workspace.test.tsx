@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { EntryView } from "../shared/bindings/EntryView";
 import type { PreferencesView } from "../shared/bindings/PreferencesView";
 import { createI18n } from "../shared/i18n";
+import { useVault } from "../notes/store/vaultStore";
 import { resetStores } from "../shared/testing/resetStores";
 import { Workspace } from "./Workspace";
 
@@ -107,6 +108,29 @@ describe("Workspace", () => {
     );
   });
 
+  it("creates a base inside the folder chosen in the tree and opens it", async () => {
+    // Arrange
+    await openWorkVault();
+    await userEvent.pointer({
+      keys: "[MouseRight]",
+      target: screen.getByRole("treeitem", { name: "projects" }),
+    });
+
+    // Act
+    await userEvent.click(screen.getByRole("menuitem", { name: "New base" }));
+    await userEvent.type(screen.getByRole("textbox"), "Tasks{Enter}");
+
+    // Assert
+    await waitFor(() =>
+      expect(called("notes_create_base")).toEqual([
+        { folder: "projects", name: "Tasks" },
+      ]),
+    );
+    await waitFor(() =>
+      expect(useVault.getState().selected).toBe("projects/Tasks.base"),
+    );
+  });
+
   it("asks before deleting and then deletes", async () => {
     // Arrange
     await openWorkVault();
@@ -195,6 +219,8 @@ describe("Workspace", () => {
         return entries;
       case "notes_create_note":
         return `${args.folder}/${args.title}.md`;
+      case "notes_create_base":
+        return `${args.folder}/${args.name}.base`;
       case "notes_read_properties":
         return { properties: [], bodyStart: 0, valid: true };
       case "notes_list_bookmarks":
