@@ -8,6 +8,7 @@ mod follow_link;
 mod links_and_search;
 mod open_vault;
 mod properties;
+mod properties_display;
 mod query_base;
 mod read_and_save;
 mod rename_entry;

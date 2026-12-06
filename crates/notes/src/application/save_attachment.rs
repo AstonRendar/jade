@@ -1,12 +1,12 @@
 use jade_shared::application::use_case::UseCase;
 
+use super::app_settings;
 use super::error::{vault_root, NotesError};
 use crate::domain::model::EntryKind;
 use crate::domain::port::{DataFormat, NoteRepository};
 use crate::domain::service::FileResolver;
 use crate::domain::value_object::{AttachmentFolder, Data, VaultPath, VaultRoot};
 
-const SETTINGS_FILE: &str = ".obsidian/app.json";
 const FOLDER_SETTING: &str = "attachmentFolderPath";
 
 pub struct SaveAttachmentRequest {
@@ -33,16 +33,8 @@ impl<R: NoteRepository, F: DataFormat> SaveAttachment<R, F> {
     }
 
     fn attachment_folder(&self, root: &VaultRoot) -> AttachmentFolder {
-        let setting = VaultPath::parse(SETTINGS_FILE)
-            .ok()
-            .and_then(|path| self.repository.read_text(root, &path).ok())
-            .and_then(|text| self.format.parse(&text).ok());
-        AttachmentFolder::from_setting(
-            setting
-                .as_ref()
-                .and_then(|data| data.get(FOLDER_SETTING))
-                .and_then(Data::as_text),
-        )
+        let settings = app_settings::read(&self.repository, &self.format, root);
+        AttachmentFolder::from_setting(settings.get(FOLDER_SETTING).and_then(Data::as_text))
     }
 
     fn available_path(
