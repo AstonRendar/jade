@@ -2,7 +2,7 @@ use cucumber::gherkin::Step;
 use cucumber::{given, then, when};
 use jade_notes::application::create_base::{CreateBase, CreateBaseRequest};
 use jade_notes::application::error::NotesError;
-use jade_notes::application::query_base::{QueryBase, QueryBaseRequest};
+use jade_notes::application::query_base::{BaseSource, QueryBase, QueryBaseRequest};
 use jade_notes::domain::model::Cell;
 use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
 use jade_shared::application::use_case::UseCase;
@@ -32,6 +32,25 @@ fn the_base_is_queried(world: &mut NotesWorld, path: String) {
 #[when(expr = "the view {string} of the base {string} is queried")]
 fn the_view_is_queried(world: &mut NotesWorld, view: String, path: String) {
     query(world, path, Some(view));
+}
+
+#[when(expr = "the base {string} embedded in {string} is queried")]
+fn the_embedded_base_is_queried(world: &mut NotesWorld, path: String, note: String) {
+    run(world, BaseSource::File(path), note, None);
+}
+
+#[when(expr = "this base in a code block of {string} is queried:")]
+fn the_code_block_is_queried(world: &mut NotesWorld, note: String, step: &Step) {
+    let code = step
+        .docstring
+        .as_deref()
+        .expect("the step has a text block");
+    run(
+        world,
+        BaseSource::Block(code.trim_start().to_string()),
+        note,
+        None,
+    );
 }
 
 #[then(expr = "the base table has the columns {string}")]
@@ -72,10 +91,15 @@ fn fails_because_the_base_is_invalid(world: &mut NotesWorld) {
 }
 
 fn query(world: &mut NotesWorld, path: String, view: Option<String>) {
+    run(world, BaseSource::File(path.clone()), path, view);
+}
+
+fn run(world: &mut NotesWorld, source: BaseSource, this: String, view: Option<String>) {
     let result = QueryBase::new(FsNoteRepository, YamlDataFormat, FixedClock(NOW)).execute(
         QueryBaseRequest {
             vault_root: world.root(),
-            path,
+            source,
+            this,
             view,
         },
     );

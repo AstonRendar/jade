@@ -8,9 +8,16 @@ use crate::domain::value_object::{VaultPath, VaultRoot};
 
 const BASE_EXTENSION: &str = ".base";
 
+pub enum BaseSource {
+    File(String),
+    Block(String),
+}
+
+/// `this` is the file the base is shown in: the `.base` file itself or the note embedding it.
 pub struct QueryBaseRequest {
     pub vault_root: String,
-    pub path: String,
+    pub source: BaseSource,
+    pub this: String,
     pub view: Option<String>,
 }
 
@@ -39,6 +46,19 @@ impl<R: NoteRepository, F: DataFormat, C: Clock> QueryBase<R, F, C> {
             repository,
             format,
             clock,
+        }
+    }
+
+    fn text(&self, root: &VaultRoot, source: BaseSource) -> Result<String, NotesError> {
+        match source {
+            BaseSource::Block(code) => Ok(code),
+            BaseSource::File(path) => {
+                let base = VaultPath::parse(&path)?;
+                if !base.file_name().to_lowercase().ends_with(BASE_EXTENSION) {
+                    return Err(NotesError::InvalidPath(path));
+                }
+                Ok(self.repository.read_text(root, &base)?)
+            }
         }
     }
 
@@ -71,11 +91,8 @@ impl<R: NoteRepository, F: DataFormat, C: Clock> UseCase for QueryBase<R, F, C> 
 
     fn execute(&self, request: Self::Request) -> Result<Self::Response, Self::Error> {
         let root = vault_root(&request.vault_root)?;
-        let path = VaultPath::parse(&request.path)?;
-        if !path.file_name().to_lowercase().ends_with(BASE_EXTENSION) {
-            return Err(NotesError::InvalidPath(request.path));
-        }
-        let text = self.repository.read_text(&root, &path)?;
+        let host = VaultPath::parse(&request.this)?;
+        let text = self.text(&root, request.source)?;
         let data = self
             .format
             .parse(&text)
@@ -89,9 +106,9 @@ impl<R: NoteRepository, F: DataFormat, C: Clock> UseCase for QueryBase<R, F, C> 
         let records = self.records(&root)?;
         let this = records
             .iter()
-            .find(|record| *record.path() == path)
+            .find(|record| *record.path() == host)
             .cloned()
-            .ok_or(NotesError::NotFound(path))?;
+            .ok_or(NotesError::NotFound(host))?;
         let table = BaseQuery.run(&base, &base.views[index], &records, &this, self.clock.now());
         Ok(QueryBaseResponse {
             views: base

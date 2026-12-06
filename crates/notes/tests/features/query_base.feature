@@ -77,3 +77,30 @@ Feature: Query a base
     When a base named "Everything" is created in "Places"
     And the base "Places/Everything.base" is queried
     Then the base table has the columns "file.name"
+
+  Scenario: A base embedded in a note filters by that note
+    Given the file "Linked.base" contains:
+      """
+      filters: file.hasLink(this.file)
+      views:
+        - type: table
+          order:
+            - file.basename
+      """
+    When the base "Linked.base" embedded in "Places/Tower.md" is queried
+    Then the base rows are:
+      | path              | cells |
+      | Characters/Ana.md | Ana   |
+
+  Scenario: A base written in a code block of a note
+    When this base in a code block of "Characters/Ana.md" is queried:
+      """
+      filters: file.name == this.file.name
+      views:
+        - type: table
+          order:
+            - tipo
+      """
+    Then the base rows are:
+      | path              | cells     |
+      | Characters/Ana.md | personaje |
