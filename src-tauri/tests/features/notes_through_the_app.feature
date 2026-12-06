@@ -51,6 +51,12 @@ Feature: Notes and history through the app
     When the app on "laptop" attaches "Pasted image.png" to "a.md"
     Then the image is linked as "Pasted image.png" and "Pasted image.png" resolves to "Pasted image.png" on "laptop"
 
+  Scenario: Bookmarking a note and removing the bookmark
+    When the app on "laptop" bookmarks "a.md"
+    Then the app on "laptop" lists 1 bookmark to "a.md"
+    When the app on "laptop" removes the first bookmark
+    Then the app on "laptop" lists 0 bookmark to "a.md"
+
   Scenario: Deleting a note
     When the app on "laptop" deletes "a.md"
     Then the vault on "laptop" does not list "a.md"

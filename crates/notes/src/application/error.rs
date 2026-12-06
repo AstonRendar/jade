@@ -1,3 +1,4 @@
+use crate::domain::model::InvalidBookmarksError;
 use crate::domain::port::NoteRepositoryError;
 use crate::domain::value_object::{
     EmptySearchQueryError, InvalidNotePathError, InvalidVaultPathError, InvalidVaultRootError,
@@ -26,6 +27,8 @@ pub enum NotesError {
     InvalidDate(String),
     #[error("invalid base: {0}")]
     InvalidBase(String),
+    #[error("invalid bookmarks: {0}")]
+    InvalidBookmarks(String),
     #[error("storage failure: {0}")]
     Storage(String),
 }
@@ -51,6 +54,12 @@ impl From<InvalidNotePathError> for NotesError {
 impl From<EmptySearchQueryError> for NotesError {
     fn from(_: EmptySearchQueryError) -> Self {
         Self::EmptyQuery
+    }
+}
+
+impl From<InvalidBookmarksError> for NotesError {
+    fn from(error: InvalidBookmarksError) -> Self {
+        Self::InvalidBookmarks(error.to_string())
     }
 }
 

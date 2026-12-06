@@ -1,4 +1,5 @@
 mod attachments;
+mod bookmarks;
 mod create_entries;
 mod create_vault;
 mod delete_entry;

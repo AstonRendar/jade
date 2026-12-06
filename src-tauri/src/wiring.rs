@@ -1,6 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
 
+use jade_notes::application::add_bookmark::{AddBookmark, AddBookmarkRequest};
 use jade_notes::application::create_folder::{CreateFolder, CreateFolderRequest};
 use jade_notes::application::create_note::{CreateNote, CreateNoteRequest};
 use jade_notes::application::create_vault::{CreateVault, CreateVaultRequest};
@@ -9,14 +10,17 @@ use jade_notes::application::delete_vault::{DeleteVault, DeleteVaultRequest};
 use jade_notes::application::error::NotesError;
 use jade_notes::application::find_backlinks::{FindBacklinks, FindBacklinksRequest};
 use jade_notes::application::follow_link::{FollowLink, FollowLinkRequest};
+use jade_notes::application::list_bookmarks::{ListBookmarks, ListBookmarksRequest};
 use jade_notes::application::list_properties::{ListProperties, ListPropertiesRequest};
 use jade_notes::application::list_tags::{ListTags, ListTagsRequest};
 use jade_notes::application::list_vault_entries::{ListVaultEntries, ListVaultEntriesRequest};
+use jade_notes::application::move_bookmark::{MoveBookmark, MoveBookmarkRequest};
 use jade_notes::application::open_daily_note::{OpenDailyNote, OpenDailyNoteRequest};
 use jade_notes::application::open_vault::{OpenVault, OpenVaultRequest};
 use jade_notes::application::query_base::{QueryBase, QueryBaseRequest};
 use jade_notes::application::read_note::{ReadNote, ReadNoteRequest};
 use jade_notes::application::read_properties::{ReadProperties, ReadPropertiesRequest};
+use jade_notes::application::remove_bookmark::{RemoveBookmark, RemoveBookmarkRequest};
 use jade_notes::application::rename_entry::{RenameEntry, RenameEntryRequest};
 use jade_notes::application::rename_property::{RenameProperty, RenamePropertyRequest};
 use jade_notes::application::resolve_files::{ResolveFiles, ResolveFilesRequest};
@@ -55,10 +59,10 @@ use jade_sync::infrastructure::Git2VersionControl;
 
 use crate::errors::{ErrorCode, ErrorView};
 use crate::view_models::{
-    AttachmentView, BacklinkView, BaseTableView, BranchListView, EntryView, FollowedLinkView,
-    NotePropertiesView, PreferencesView, PropertySummaryView, PropertyValueView, PropertyView,
-    RepositoryStatusView, ResolvedLinkView, RevisionView, SearchHitView, SyncReportView, TagView,
-    VaultView,
+    AttachmentView, BacklinkView, BaseTableView, BookmarkView, BranchListView, EntryView,
+    FollowedLinkView, NewBookmarkView, NotePropertiesView, PreferencesView, PropertySummaryView,
+    PropertyValueView, PropertyView, RepositoryStatusView, ResolvedLinkView, RevisionView,
+    SearchHitView, SyncReportView, TagView, VaultView,
 };
 
 const HISTORY_LIMIT: usize = 100;
@@ -226,6 +230,51 @@ where
             vault_root: self.vault()?,
         })?;
         Ok(tags.into_iter().map(TagView::from).collect())
+    }
+
+    pub fn list_bookmarks(&self) -> Result<Vec<BookmarkView>, ErrorView> {
+        let items =
+            ListBookmarks::new(FsNoteRepository, YamlDataFormat).execute(ListBookmarksRequest {
+                vault_root: self.vault()?,
+            })?;
+        Ok(items.into_iter().map(BookmarkView::from).collect())
+    }
+
+    pub fn add_bookmark(&self, bookmark: NewBookmarkView) -> Result<(), ErrorView> {
+        let _exclusive = self.exclusive()?;
+        Ok(
+            AddBookmark::new(FsNoteRepository, YamlDataFormat).execute(AddBookmarkRequest {
+                vault_root: self.vault()?,
+                group: positions(&bookmark.group),
+                kind: bookmark.kind,
+                target: bookmark.target,
+                subpath: bookmark.subpath,
+                ctime: now_in_milliseconds(),
+            })?,
+        )
+    }
+
+    pub fn remove_bookmark(&self, position: &[u32]) -> Result<(), ErrorView> {
+        let _exclusive = self.exclusive()?;
+        Ok(
+            RemoveBookmark::new(FsNoteRepository, YamlDataFormat).execute(
+                RemoveBookmarkRequest {
+                    vault_root: self.vault()?,
+                    position: positions(position),
+                },
+            )?,
+        )
+    }
+
+    pub fn move_bookmark(&self, from: &[u32], to: &[u32]) -> Result<(), ErrorView> {
+        let _exclusive = self.exclusive()?;
+        Ok(
+            MoveBookmark::new(FsNoteRepository, YamlDataFormat).execute(MoveBookmarkRequest {
+                vault_root: self.vault()?,
+                from: positions(from),
+                to: positions(to),
+            })?,
+        )
     }
 
     pub fn list_properties(&self) -> Result<Vec<PropertySummaryView>, ErrorView> {
@@ -526,4 +575,17 @@ where
 
 fn poisoned<T>(_: std::sync::PoisonError<T>) -> ErrorView {
     ErrorView::unexpected("lock poisoned")
+}
+
+fn positions(raw: &[u32]) -> Vec<usize> {
+    raw.iter()
+        .map(|index| usize::try_from(*index).unwrap_or(usize::MAX))
+        .collect()
+}
+
+fn now_in_milliseconds() -> f64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_millis() as f64)
+        .unwrap_or_default()
 }

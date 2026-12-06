@@ -6,9 +6,9 @@ use tauri::{AppHandle, State};
 use super::{blocking, expose_vault_files, percent_decode, AppJade};
 use crate::errors::ErrorView;
 use crate::view_models::{
-    AttachmentView, BacklinkView, BaseTableView, EntryView, FollowedLinkView, NotePropertiesView,
-    PreferencesView, PropertySummaryView, PropertyValueView, PropertyView, ResolvedLinkView,
-    SearchHitView, TagView, VaultView,
+    AttachmentView, BacklinkView, BaseTableView, BookmarkView, EntryView, FollowedLinkView,
+    NewBookmarkView, NotePropertiesView, PreferencesView, PropertySummaryView, PropertyValueView,
+    PropertyView, ResolvedLinkView, SearchHitView, TagView, VaultView,
 };
 use crate::watcher::VaultWatcher;
 
@@ -129,6 +129,38 @@ pub async fn notes_write_properties(
 #[tauri::command]
 pub async fn notes_list_tags(jade: State<'_, Arc<AppJade>>) -> Result<Vec<TagView>, ErrorView> {
     blocking(&jade, |jade| jade.list_tags()).await
+}
+
+#[tauri::command]
+pub async fn notes_list_bookmarks(
+    jade: State<'_, Arc<AppJade>>,
+) -> Result<Vec<BookmarkView>, ErrorView> {
+    blocking(&jade, |jade| jade.list_bookmarks()).await
+}
+
+#[tauri::command]
+pub async fn notes_add_bookmark(
+    jade: State<'_, Arc<AppJade>>,
+    bookmark: NewBookmarkView,
+) -> Result<(), ErrorView> {
+    blocking(&jade, move |jade| jade.add_bookmark(bookmark)).await
+}
+
+#[tauri::command]
+pub async fn notes_remove_bookmark(
+    jade: State<'_, Arc<AppJade>>,
+    position: Vec<u32>,
+) -> Result<(), ErrorView> {
+    blocking(&jade, move |jade| jade.remove_bookmark(&position)).await
+}
+
+#[tauri::command]
+pub async fn notes_move_bookmark(
+    jade: State<'_, Arc<AppJade>>,
+    from: Vec<u32>,
+    to: Vec<u32>,
+) -> Result<(), ErrorView> {
+    blocking(&jade, move |jade| jade.move_bookmark(&from, &to)).await
 }
 
 #[tauri::command]
