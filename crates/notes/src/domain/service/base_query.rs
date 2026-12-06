@@ -74,6 +74,7 @@ impl BaseQuery {
             group_by: view.group_by.as_ref().map(|key| key.column.key.clone()),
             rows: rows.into_iter().map(|(_, row)| row).collect(),
             summaries,
+            cards: view.cards,
             total,
         }
     }
@@ -101,6 +102,9 @@ fn row<'a>(view: &BaseView, scope: &Scope<'a>) -> (SortValues<'a>, TableRow) {
         TableRow {
             path: scope.file.path().clone(),
             group: group.map(cell).unwrap_or(Cell::Null),
+            image: view.image.as_ref().map_or(Cell::Null, |image| {
+                cell(ExpressionEvaluator.evaluate(&image.expression, scope))
+            }),
             cells,
         },
     )

@@ -1,3 +1,4 @@
+use super::CardLayout;
 use crate::domain::value_object::{Data, Expression, InvalidExpressionError};
 
 const DEFAULT_VIEW_KIND: &str = "table";
@@ -93,6 +94,8 @@ pub struct BaseView {
     pub limit: Option<usize>,
     pub column_sizes: Vec<(String, u32)>,
     pub summaries: Vec<(String, Summary)>,
+    pub image: Option<Column>,
+    pub cards: CardLayout,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -159,6 +162,8 @@ fn default_view() -> Result<BaseView, InvalidBaseError> {
         limit: None,
         column_sizes: Vec::new(),
         summaries: Vec::new(),
+        image: None,
+        cards: CardLayout::default(),
     })
 }
 
@@ -207,7 +212,21 @@ fn view(data: &Data) -> Result<BaseView, InvalidBaseError> {
                     .map(|summary| (key.clone(), summary))
             })
             .collect(),
+        image: text("image")
+            .filter(|key| !key.is_empty())
+            .map(|key| column(&key))
+            .transpose()?,
+        cards: CardLayout {
+            size: positive(data.get("cardSize")).map(|size| size as u32),
+            fit_contain: text("imageFit").is_some_and(|fit| fit == "contain"),
+            aspect_ratio: positive(data.get("imageAspectRatio")),
+        },
     })
+}
+
+fn positive(data: Option<&Data>) -> Option<f64> {
+    data.and_then(Data::as_number)
+        .filter(|number| *number > 0.0)
 }
 
 fn column(key: &str) -> Result<Column, InvalidBaseError> {

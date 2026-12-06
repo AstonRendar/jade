@@ -1,4 +1,4 @@
-import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
+import { clearMocks, mockConvertFileSrc, mockIPC } from "@tauri-apps/api/mocks";
 import { emit } from "@tauri-apps/api/event";
 import {
   cleanup,
@@ -38,6 +38,7 @@ const TABLE: BaseTableView = {
     {
       path: "Characters/Ana.md",
       group: { type: "null" },
+      image: { type: "null" },
       cells: [
         { type: "text", value: "Ana.md" },
         { type: "text", value: "personaje" },
@@ -52,6 +53,7 @@ const TABLE: BaseTableView = {
     {
       path: "Places/Tower.md",
       group: { type: "null" },
+      image: { type: "null" },
       cells: [
         { type: "text", value: "Tower.md" },
         { type: "text", value: "lugar" },
@@ -65,6 +67,7 @@ const TABLE: BaseTableView = {
     },
   ],
   groupBy: null,
+  cards: { size: null, fitContain: false, aspectRatio: null },
   summaries: [
     null,
     null,
@@ -91,9 +94,37 @@ const GROUPED: BaseTableView = {
   ].map(([path, group]) => ({
     path: path as string,
     group: group ? { type: "text", value: group } : { type: "null" },
+    image: { type: "null" },
     cells: [{ type: "text", value: (path as string).split("/").pop() ?? "" }],
   })),
   total: 4,
+};
+
+const LAYOUT: BaseTableView = {
+  ...TABLE,
+  columns: [
+    { key: "file.name", displayName: null, width: null },
+    { key: "tipo", displayName: "Type", width: null },
+  ],
+  summaries: [null, null],
+  cards: { size: 240, fitContain: true, aspectRatio: 0.75 },
+  rows: [
+    {
+      path: "Characters/Ana.md",
+      group: { type: "null" },
+      image: { type: "link", target: "ana.png", label: null },
+      cells: [
+        { type: "text", value: "Ana.md" },
+        { type: "text", value: "personaje" },
+      ],
+    },
+    {
+      path: "Places/Tower.md",
+      group: { type: "null" },
+      image: { type: "null" },
+      cells: [{ type: "text", value: "Tower.md" }, { type: "null" }],
+    },
+  ],
 };
 
 describe("BaseView", () => {
@@ -108,6 +139,7 @@ describe("BaseView", () => {
     followed = [];
     failing = false;
     response = TABLE;
+    mockConvertFileSrc("macos");
     mockIPC(
       (command, args) => {
         const values = (args ?? {}) as Record<string, unknown>;
@@ -117,6 +149,12 @@ describe("BaseView", () => {
             throw { code: "invalid_base", params: { detail: "views" } };
           }
           return { ...response, view: values.view === "Everything" ? 1 : 0 };
+        }
+        if (command === "notes_resolve_files") {
+          return (values.targets as string[]).map((target) => ({
+            target,
+            path: `Recursos/${target}`,
+          }));
         }
         if (command === "notes_follow_link") {
           followed.push(values.target as string);
@@ -232,6 +270,50 @@ describe("BaseView", () => {
       "Draft.md",
     ]);
     expect(collapsed).toEqual(["Tower.md", "Draft.md"]);
+  });
+
+  it("shows a cards view with cover images and labelled properties", async () => {
+    // Arrange
+    response = {
+      ...LAYOUT,
+      views: [{ name: "Gallery", kind: "cards" }],
+    };
+    await renderBase();
+
+    // Act
+    const cards = await screen.findAllByRole("article");
+
+    // Assert
+    expect(cards).toHaveLength(2);
+    const [ana, tower] = cards as [HTMLElement, HTMLElement];
+    await waitFor(() =>
+      expect(within(ana).getByRole("img")).toHaveAttribute(
+        "src",
+        expect.stringContaining("ana.png"),
+      ),
+    );
+    expect(within(ana).getByText("Type")).toBeInTheDocument();
+    expect(within(ana).getByText("personaje")).toBeInTheDocument();
+    expect(within(tower).queryByRole("img")).not.toBeInTheDocument();
+    await userEvent.click(
+      within(tower).getByRole("button", { name: "Tower.md" }),
+    );
+    expect(useVault.getState().selected).toBe("Places/Tower.md");
+  });
+
+  it("shows a list view with the other properties beside each file", async () => {
+    // Arrange
+    response = { ...LAYOUT, views: [{ name: "Index", kind: "list" }] };
+    await renderBase();
+
+    // Act
+    const items = await screen.findAllByRole("listitem");
+
+    // Assert
+    expect(items.map((item) => item.textContent)).toEqual([
+      "Ana.mdpersonaje",
+      "Tower.md",
+    ]);
   });
 
   it("switches views and reloads when the vault changes", async () => {

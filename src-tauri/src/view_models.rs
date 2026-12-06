@@ -314,7 +314,17 @@ pub struct BaseColumnView {
 pub struct BaseRowView {
     pub path: String,
     pub group: CellView,
+    pub image: CellView,
     pub cells: Vec<CellView>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct BaseCardsView {
+    pub size: Option<u32>,
+    pub fit_contain: bool,
+    pub aspect_ratio: Option<f64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
@@ -335,6 +345,7 @@ pub struct BaseTableView {
     pub group_by: Option<String>,
     pub rows: Vec<BaseRowView>,
     pub summaries: Vec<Option<BaseSummaryView>>,
+    pub cards: BaseCardsView,
     pub total: u32,
 }
 
@@ -374,6 +385,7 @@ impl From<TableRow> for BaseRowView {
         Self {
             path: row.path.as_str().to_string(),
             group: CellView::from(row.group),
+            image: CellView::from(row.image),
             cells: row.cells.into_iter().map(CellView::from).collect(),
         }
     }
@@ -404,6 +416,11 @@ impl From<QueryBaseResponse> for BaseTableView {
                 .map(BaseRowView::from)
                 .collect(),
             group_by: response.table.group_by,
+            cards: BaseCardsView {
+                size: response.table.cards.size,
+                fit_contain: response.table.cards.fit_contain,
+                aspect_ratio: response.table.cards.aspect_ratio,
+            },
             summaries: response
                 .table
                 .summaries

@@ -1,4 +1,4 @@
-use jade_notes::domain::model::{Base, BaseTable, Cell, FileRecord, TableColumn};
+use jade_notes::domain::model::{Base, BaseTable, CardLayout, Cell, FileRecord, TableColumn};
 use jade_notes::domain::service::BaseQuery;
 use jade_notes::domain::value_object::Data;
 
@@ -341,5 +341,41 @@ fn summarises_the_columns_named_in_the_view() {
             Some(("Sum".to_string(), Cell::Number(3.0))),
             Some(("Unique".to_string(), Cell::Number(3.0)))
         ]
+    );
+}
+
+#[test]
+fn evaluates_the_card_image_and_keeps_the_card_layout() {
+    // Arrange
+    let base = map(vec![(
+        "views",
+        Data::List(vec![map(vec![
+            ("type", text("cards")),
+            ("image", text("note.mentor")),
+            ("cardSize", Data::Number(240.0)),
+            ("imageFit", text("contain")),
+            ("imageAspectRatio", Data::Number(0.75)),
+        ])]),
+    )]);
+
+    // Act
+    let table = run(base);
+
+    // Assert
+    assert_eq!(
+        table.rows[1].image,
+        Cell::Link {
+            target: "Bruno".to_string(),
+            label: None
+        }
+    );
+    assert_eq!(table.rows[0].image, Cell::Null);
+    assert_eq!(
+        table.cards,
+        CardLayout {
+            size: Some(240),
+            fit_contain: true,
+            aspect_ratio: Some(0.75)
+        }
     );
 }
