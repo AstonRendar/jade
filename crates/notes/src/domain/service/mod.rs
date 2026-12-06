@@ -11,6 +11,7 @@ mod link_resolver;
 mod link_rewriter;
 mod note_search;
 mod tag_parser;
+mod template_renderer;
 mod wiki_link_parser;
 
 pub use backlink_finder::{Backlink, BacklinkFinder};
@@ -26,4 +27,5 @@ pub use link_resolver::LinkResolver;
 pub use link_rewriter::{LinkRewriter, NoteMove};
 pub use note_search::{NoteSearch, SearchHit};
 pub use tag_parser::TagParser;
+pub use template_renderer::TemplateRenderer;
 pub use wiki_link_parser::{LocatedLink, WikiLinkParser};

@@ -3,7 +3,7 @@ use std::fmt;
 use std::path::PathBuf;
 
 use jade_lib::errors::ErrorView;
-use jade_lib::view_models::{SyncReportView, VaultView};
+use jade_lib::view_models::{FollowedLinkView, SyncReportView, VaultView};
 use jade_lib::wiring::Jade;
 use jade_sync::infrastructure::InMemoryCredentialStore;
 use tempfile::TempDir;
@@ -16,6 +16,7 @@ pub type TestApp = Jade<InMemoryCredentialStore, FixedClock, NamedDevice>;
 #[world(init = Self::new)]
 pub struct AppWorld {
     pub attachment_link: Option<String>,
+    pub followed: Option<FollowedLinkView>,
     sandbox: TempDir,
     apps: HashMap<String, TestApp>,
     pub remote: Option<PathBuf>,
@@ -38,6 +39,7 @@ impl AppWorld {
     fn new() -> Self {
         Self {
             attachment_link: None,
+            followed: None,
             sandbox: tempfile::tempdir().expect("sandbox is created"),
             apps: HashMap::new(),
             remote: None,

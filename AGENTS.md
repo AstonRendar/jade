@@ -246,7 +246,8 @@ jade/
   `FrontmatterWriter` (writes properties back as YAML Obsidian reads, quoting text that
   YAML would read as something else; an empty list of properties removes the block),
   `FileResolver` (any vault file by exact path, name or partial path, shortest path
-  first, notes also without `.md`: embeds and images), `TagParser` (inline `#tags`,
+  first, notes also without `.md`: embeds and images), `TemplateRenderer` (`{{title}}`, `{{date}}` and `{{time}}`, with optional
+  moment formats), `TagParser` (inline `#tags`,
   nested, outside code), `FileCatalog` (builds
   `FileRecord`s), `ExpressionEvaluator` (`file.*`, `note.*`, bare properties, `this`,
   `formula.*`, global functions and methods per type), `BaseQuery` (filters, `groupBy` with
@@ -265,7 +266,8 @@ jade/
   is reported and left in the body), `WriteProperties` (rejects blank or repeated
   names), `ListProperties` (every property in the vault with its type, count and the
   values used, for suggestions), `ListTags` (every tag of the vault with the notes that use it; case variants count
-  as one), `RenameProperty` (in every note that has it and not the new name yet), `SetNoteProperty` (one property of a note, from a base view; computed `file.*` and
+  as one), `OpenDailyNote` (today's note from Obsidian's `.obsidian/daily-notes.json` folder,
+  date format and template; created once), `RenameProperty` (in every note that has it and not the new name yet), `SetNoteProperty` (one property of a note, from a base view; computed `file.*` and
   `formula.*` keys are refused), `ResolveFiles`, `SaveAttachment` (writes pasted or
   dropped files into the attachment folder read from `.obsidian/app.json`, adding ` 1`,
   ` 2`… to taken names, and returns the shortest link). `.obsidian/types.json` is only read.

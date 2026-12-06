@@ -32,6 +32,7 @@ pub enum ErrorCode {
     InvalidPreference,
     InvalidBase,
     InvalidProperty,
+    InvalidDate,
     NotARepository,
     AlreadyARepository,
     AuthRequired,
@@ -87,6 +88,7 @@ impl From<NotesError> for ErrorView {
             NotesError::InvalidProperty(value) => {
                 Self::with(ErrorCode::InvalidProperty, "value", value)
             }
+            NotesError::InvalidDate(value) => Self::with(ErrorCode::InvalidDate, "value", value),
             NotesError::InvalidBase(detail) => Self::with(ErrorCode::InvalidBase, "detail", detail),
             NotesError::Storage(detail) => Self::with(ErrorCode::Io, "detail", detail),
         }

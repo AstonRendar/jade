@@ -11,6 +11,7 @@ import { useImages } from "../notes/store/imageStore";
 import { useVault } from "../notes/store/vaultStore";
 import { QuickSwitcher } from "../notes/ui/QuickSwitcher";
 import { useSearch } from "../notes/store/searchStore";
+import { openDailyNote } from "../notes/ui/dailyNote";
 import { SearchPanel } from "../notes/ui/SearchPanel";
 import { TreeDialog, VaultTree } from "../notes/ui/VaultTree";
 import {
@@ -160,6 +161,14 @@ export function AppShell() {
             }
           >
             ⌕
+          </button>
+          <button
+            type="button"
+            title={t("daily.open")}
+            aria-label={t("daily.open")}
+            onClick={() => void openDailyNote()}
+          >
+            📅
           </button>
           <button
             type="button"

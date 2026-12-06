@@ -62,7 +62,8 @@
     "io": "No se han podido leer o escribir los archivos.",
     "unexpected": "Algo ha ido mal.",
     "invalid_base": "Esta base no es válida: {{detail}}",
-    "invalid_property": "Ese nombre de propiedad está vacío o ya existe: {{value}}"
+    "invalid_property": "Ese nombre de propiedad está vacío o ya existe: {{value}}",
+    "invalid_date": "Esa fecha no existe: {{value}}"
   },
   "editor": {
     "edit": "Editar",
@@ -200,5 +201,8 @@
   "tags": {
     "title": "Etiquetas",
     "empty": "Ninguna nota tiene etiquetas todavía."
+  },
+  "daily": {
+    "open": "Abrir la nota de hoy"
   }
 }

@@ -195,6 +195,16 @@ pub async fn notes_resolve_links(
 }
 
 #[tauri::command]
+pub async fn notes_open_daily_note(
+    jade: State<'_, Arc<AppJade>>,
+    date: String,
+    hour: u32,
+    minute: u32,
+) -> Result<FollowedLinkView, ErrorView> {
+    blocking(&jade, move |jade| jade.open_daily_note(&date, hour, minute)).await
+}
+
+#[tauri::command]
 pub async fn notes_follow_link(
     jade: State<'_, Arc<AppJade>>,
     target: String,

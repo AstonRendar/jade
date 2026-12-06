@@ -68,6 +68,8 @@ export const notesGateway = {
     call<BacklinkView[]>("notes_find_backlinks", { path }),
   saveNote: (path: string, content: string) =>
     call<null>("notes_save_note", { path, content }),
+  openDailyNote: (date: string, hour: number, minute: number) =>
+    call<FollowedLinkView>("notes_open_daily_note", { date, hour, minute }),
   followLink: (target: string) =>
     call<FollowedLinkView>("notes_follow_link", { target }),
   acknowledgeFlush: (id: number) =>

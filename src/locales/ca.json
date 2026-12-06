@@ -62,7 +62,8 @@
     "io": "No s'han pogut llegir o escriure els fitxers.",
     "unexpected": "Alguna cosa ha anat malament.",
     "invalid_base": "Aquesta base no és vàlida: {{detail}}",
-    "invalid_property": "Aquest nom de propietat és buit o ja existeix: {{value}}"
+    "invalid_property": "Aquest nom de propietat és buit o ja existeix: {{value}}",
+    "invalid_date": "Aquesta data no existeix: {{value}}"
   },
   "editor": {
     "edit": "Editar",
@@ -200,5 +201,8 @@
   "tags": {
     "title": "Etiquetes",
     "empty": "Cap nota no té etiquetes encara."
+  },
+  "daily": {
+    "open": "Obre la nota d'avui"
   }
 }

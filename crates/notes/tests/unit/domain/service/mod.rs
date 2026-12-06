@@ -11,4 +11,5 @@ mod link_resolver;
 mod link_rewriter;
 mod note_search;
 mod tag_parser;
+mod template_renderer;
 mod wiki_link_parser;
