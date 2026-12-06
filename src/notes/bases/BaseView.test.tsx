@@ -79,6 +79,15 @@ const TABLE: BaseTableView = {
     null,
   ],
   total: 2,
+  settings: {
+    kind: "table",
+    name: "Characters",
+    order: ["file.name", "tipo"],
+    sort: [],
+    filters: { type: "all", conditions: ['tipo == "personaje"'] },
+    groupBy: null,
+    limit: null,
+  },
 };
 
 const GROUPED: BaseTableView = {
@@ -133,6 +142,7 @@ describe("BaseView", () => {
   let failing: boolean;
   let response: BaseTableView;
   let moved: Record<string, unknown>[];
+  let edits: Record<string, unknown>[];
 
   beforeEach(() => {
     resetStores();
@@ -141,6 +151,7 @@ describe("BaseView", () => {
     failing = false;
     response = TABLE;
     moved = [];
+    edits = [];
     mockConvertFileSrc("macos");
     mockIPC(
       (command, args) => {
@@ -151,6 +162,13 @@ describe("BaseView", () => {
             throw { code: "invalid_base", params: { detail: "views" } };
           }
           return { ...response, view: values.view === "Everything" ? 1 : 0 };
+        }
+        if (command === "notes_edit_base_view") {
+          edits.push(values);
+          return 0;
+        }
+        if (command === "notes_list_properties") {
+          return [{ name: "edad", kind: "number", count: 1, values: [] }];
         }
         if (command === "notes_set_note_property") {
           moved.push(values);
@@ -441,6 +459,158 @@ describe("BaseView", () => {
     await waitFor(() =>
       expect(queries).toEqual([null, "Everything", "Everything"]),
     );
+  });
+
+  it("configures the current view and shows it under its new name", async () => {
+    // Arrange
+    await renderBase();
+    await screen.findByRole("table");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Configure view" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+
+    // Act
+    const name = within(dialog).getByRole("textbox", { name: "Name" });
+    await userEvent.clear(name);
+    await userEvent.type(name, "Cast");
+    await userEvent.selectOptions(
+      within(dialog).getByRole("combobox", { name: "Type" }),
+      "cards",
+    );
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Move Type up" }),
+    );
+    await userEvent.selectOptions(
+      await within(dialog).findByRole("combobox", { name: "Add column" }),
+      "edad",
+    );
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Add sort" }),
+    );
+    await userEvent.selectOptions(
+      within(dialog).getByRole("combobox", { name: "Direction" }),
+      "desc",
+    );
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Add condition" }),
+    );
+    await userEvent.type(
+      within(dialog).getByRole("textbox", { name: "Condition 2" }),
+      "edad > 18",
+    );
+    await userEvent.selectOptions(
+      within(dialog).getByRole("combobox", { name: "Match" }),
+      "any",
+    );
+    await userEvent.type(
+      within(dialog).getByRole("spinbutton", { name: "Result limit" }),
+      "10",
+    );
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    // Assert
+    expect(edits).toEqual([
+      {
+        path: "Index.base",
+        view: 0,
+        edit: {
+          type: "configure",
+          settings: {
+            kind: "cards",
+            name: "Cast",
+            order: ["tipo", "file.name", "edad"],
+            sort: [{ property: "tipo", descending: true }],
+            filters: {
+              type: "any",
+              conditions: ['tipo == "personaje"', "edad > 18"],
+            },
+            groupBy: null,
+            limit: 10,
+          },
+        },
+      },
+    ]);
+    await waitFor(() => expect(queries).toEqual([null, "Cast"]));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("adds, duplicates and deletes views", async () => {
+    // Arrange
+    await renderBase();
+    await screen.findByRole("table");
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "New view" }));
+    await userEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: "Save",
+      }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Configure view" }),
+    );
+    await userEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: "Duplicate",
+      }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Configure view" }),
+    );
+    await userEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: "Delete view",
+      }),
+    );
+
+    // Assert
+    expect(edits.map((item) => item.edit)).toEqual([
+      {
+        type: "add",
+        settings: {
+          kind: "table",
+          name: "New view",
+          order: ["file.name", "tipo"],
+          sort: [],
+          filters: { type: "none" },
+          groupBy: null,
+          limit: null,
+        },
+      },
+      { type: "duplicate", name: "Characters (copy)" },
+      { type: "delete" },
+    ]);
+    await waitFor(() =>
+      expect(queries).toEqual([
+        null,
+        "New view",
+        "Characters (copy)",
+        "Everything",
+      ]),
+    );
+  });
+
+  it("leaves nested filters to the base file", async () => {
+    // Arrange
+    response = {
+      ...TABLE,
+      settings: { ...TABLE.settings, filters: { type: "complex" } },
+    };
+    await renderBase();
+    await screen.findByRole("table");
+
+    // Act
+    await userEvent.click(
+      screen.getByRole("button", { name: "Configure view" }),
+    );
+
+    // Assert
+    expect(
+      await within(await screen.findByRole("dialog")).findByText(
+        "This view's filters are nested; edit them in the .base file.",
+      ),
+    ).toBeInTheDocument();
   });
 
   it("explains why a base cannot be shown", async () => {

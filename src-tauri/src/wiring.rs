@@ -8,6 +8,7 @@ use jade_notes::application::create_note::{CreateNote, CreateNoteRequest};
 use jade_notes::application::create_vault::{CreateVault, CreateVaultRequest};
 use jade_notes::application::delete_entry::{DeleteEntry, DeleteEntryRequest};
 use jade_notes::application::delete_vault::{DeleteVault, DeleteVaultRequest};
+use jade_notes::application::edit_base_view::{EditBaseView, EditBaseViewRequest};
 use jade_notes::application::error::NotesError;
 use jade_notes::application::find_backlinks::{FindBacklinks, FindBacklinksRequest};
 use jade_notes::application::follow_link::{FollowLink, FollowLinkRequest};
@@ -72,7 +73,7 @@ use crate::view_models::{
     EntryView, FollowedLinkView, InsertedTemplateView, NewBookmarkView, NotePropertiesView,
     PreferencesView, PropertySummaryView, PropertyValueView, PropertyView, RepositoryStatusView,
     ResolvedLinkView, RevisionView, SearchHitView, SyncReportView, TagView, TemplateInsertionView,
-    VaultView,
+    VaultView, ViewEditView,
 };
 
 const HISTORY_LIMIT: usize = 100;
@@ -229,6 +230,23 @@ where
             EmbeddedBaseView::Code(code) => BaseSource::Block(code),
         };
         self.run_base(source, note, view)
+    }
+
+    pub fn edit_base_view(
+        &self,
+        path: &str,
+        view: u32,
+        edit: ViewEditView,
+    ) -> Result<u32, ErrorView> {
+        let _exclusive = self.exclusive()?;
+        let shown =
+            EditBaseView::new(FsNoteRepository, YamlDataFormat).execute(EditBaseViewRequest {
+                vault_root: self.vault()?,
+                path: path.to_string(),
+                view: view as usize,
+                edit: edit.into(),
+            })?;
+        Ok(u32::try_from(shown).unwrap_or(u32::MAX))
     }
 
     fn run_base(

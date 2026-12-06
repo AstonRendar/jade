@@ -8,7 +8,10 @@ use jade_notes::application::resolve_files::ResolvedFile;
 use jade_notes::application::resolve_links::ResolvedLink;
 use jade_notes::application::save_attachment::SavedAttachment;
 use jade_notes::domain::model::Bookmark;
-use jade_notes::domain::model::{Cell, EntryKind, TableColumn, TableRow, VaultEntry};
+use jade_notes::domain::model::{
+    Cell, EntryKind, FilterSettings, SortSetting, TableColumn, TableRow, VaultEntry, ViewEdit,
+    ViewSettings,
+};
 use jade_notes::domain::service::{Backlink, SearchHit};
 use jade_notes::domain::value_object::{Data, PropertyType};
 use jade_preferences::domain::model::Preferences;
@@ -364,12 +367,127 @@ pub struct BaseSummaryView {
 pub struct BaseTableView {
     pub views: Vec<BaseViewSummaryView>,
     pub view: u32,
+    pub settings: ViewSettingsView,
     pub columns: Vec<BaseColumnView>,
     pub group_by: Option<String>,
     pub rows: Vec<BaseRowView>,
     pub summaries: Vec<Option<BaseSummaryView>>,
     pub cards: BaseCardsView,
     pub total: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct SortSettingView {
+    pub property: String,
+    pub descending: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", tag = "type")]
+#[ts(export)]
+pub enum FilterSettingsView {
+    None,
+    All { conditions: Vec<String> },
+    Any { conditions: Vec<String> },
+    Complex,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct ViewSettingsView {
+    pub kind: String,
+    pub name: String,
+    pub order: Vec<String>,
+    pub sort: Vec<SortSettingView>,
+    pub filters: FilterSettingsView,
+    pub group_by: Option<SortSettingView>,
+    pub limit: Option<u32>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
+#[serde(rename_all = "camelCase", tag = "type")]
+#[ts(export)]
+pub enum ViewEditView {
+    Configure { settings: ViewSettingsView },
+    Add { settings: ViewSettingsView },
+    Duplicate { name: String },
+    Delete,
+}
+
+impl From<SortSetting> for SortSettingView {
+    fn from(setting: SortSetting) -> Self {
+        Self {
+            property: setting.property,
+            descending: setting.descending,
+        }
+    }
+}
+
+impl From<SortSettingView> for SortSetting {
+    fn from(setting: SortSettingView) -> Self {
+        Self {
+            property: setting.property,
+            descending: setting.descending,
+        }
+    }
+}
+
+impl From<ViewSettings> for ViewSettingsView {
+    fn from(settings: ViewSettings) -> Self {
+        Self {
+            kind: settings.kind,
+            name: settings.name,
+            order: settings.order,
+            sort: settings
+                .sort
+                .into_iter()
+                .map(SortSettingView::from)
+                .collect(),
+            filters: match settings.filters {
+                FilterSettings::None => FilterSettingsView::None,
+                FilterSettings::All(conditions) => FilterSettingsView::All { conditions },
+                FilterSettings::Any(conditions) => FilterSettingsView::Any { conditions },
+                FilterSettings::Complex => FilterSettingsView::Complex,
+            },
+            group_by: settings.group_by.map(SortSettingView::from),
+            limit: settings
+                .limit
+                .map(|limit| u32::try_from(limit).unwrap_or(u32::MAX)),
+        }
+    }
+}
+
+impl From<ViewSettingsView> for ViewSettings {
+    fn from(settings: ViewSettingsView) -> Self {
+        Self {
+            kind: settings.kind,
+            name: settings.name,
+            order: settings.order,
+            sort: settings.sort.into_iter().map(SortSetting::from).collect(),
+            filters: match settings.filters {
+                FilterSettingsView::None => FilterSettings::None,
+                FilterSettingsView::All { conditions } => FilterSettings::All(conditions),
+                FilterSettingsView::Any { conditions } => FilterSettings::Any(conditions),
+                FilterSettingsView::Complex => FilterSettings::Complex,
+            },
+            group_by: settings.group_by.map(SortSetting::from),
+            limit: settings.limit.map(|limit| limit as usize),
+        }
+    }
+}
+
+impl From<ViewEditView> for ViewEdit {
+    fn from(edit: ViewEditView) -> Self {
+        match edit {
+            ViewEditView::Configure { settings } => Self::Configure(settings.into()),
+            ViewEditView::Add { settings } => Self::Add(settings.into()),
+            ViewEditView::Duplicate { name } => Self::Duplicate(name),
+            ViewEditView::Delete => Self::Delete,
+        }
+    }
 }
 
 impl From<Cell> for CellView {
@@ -426,6 +544,7 @@ impl From<QueryBaseResponse> for BaseTableView {
                 })
                 .collect(),
             view: u32::try_from(response.view).unwrap_or(u32::MAX),
+            settings: ViewSettingsView::from(response.settings),
             columns: response
                 .table
                 .columns

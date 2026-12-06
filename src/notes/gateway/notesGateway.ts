@@ -9,6 +9,7 @@ import type { ChangedPathsView } from "../../shared/bindings/ChangedPathsView";
 import type { EntryView } from "../../shared/bindings/EntryView";
 import type { FlushRequestView } from "../../shared/bindings/FlushRequestView";
 import type { BacklinkView } from "../../shared/bindings/BacklinkView";
+import type { ViewEditView } from "../../shared/bindings/ViewEditView";
 import type { EmbeddedBaseView } from "../../shared/bindings/EmbeddedBaseView";
 import type { BaseTableView } from "../../shared/bindings/BaseTableView";
 import type { FollowedLinkView } from "../../shared/bindings/FollowedLinkView";
@@ -89,6 +90,8 @@ export const notesGateway = {
   getPropertiesDisplay: () => call<string>("notes_get_properties_display"),
   setPropertiesDisplay: (mode: string) =>
     call<null>("notes_set_properties_display", { mode }),
+  editBaseView: (path: string, view: number, edit: ViewEditView) =>
+    call<number>("notes_edit_base_view", { path, view, edit }),
   findBacklinks: (path: string) =>
     call<BacklinkView[]>("notes_find_backlinks", { path }),
   saveNote: (path: string, content: string) =>

@@ -80,7 +80,7 @@ export function ConfirmDialog({
   );
 }
 
-function DialogFrame({
+export function DialogFrame({
   title,
   onCancel,
   children,

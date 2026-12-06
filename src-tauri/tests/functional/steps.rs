@@ -1,7 +1,7 @@
 use cucumber::{given, then, when};
 use jade_lib::view_models::{
-    BaseTableView, CellView, ConflictCopyView, EmbeddedBaseView, PropertyTypeView,
-    PropertyValueView, PropertyView,
+    BaseTableView, CellView, ConflictCopyView, EmbeddedBaseView, FilterSettingsView,
+    PropertyTypeView, PropertyValueView, PropertyView, ViewEditView, ViewSettingsView,
 };
 
 use crate::world::AppWorld;
@@ -415,6 +415,34 @@ fn the_base_block_shows(
         )
         .expect("the base is queried");
     assert_shows(&table, &row, &cells);
+}
+
+#[when(expr = "the app on {string} adds the view {string} to the base {string}")]
+fn the_app_adds_a_view(world: &mut AppWorld, device: String, name: String, path: String) {
+    let settings = ViewSettingsView {
+        kind: "table".to_string(),
+        name,
+        order: vec!["file.name".to_string()],
+        sort: Vec::new(),
+        filters: FilterSettingsView::None,
+        group_by: None,
+        limit: None,
+    };
+    let shown = world
+        .app(&device)
+        .edit_base_view(&path, 0, ViewEditView::Add { settings });
+    assert_eq!(shown, Ok(1));
+}
+
+#[then(expr = "the base {string} on {string} has the views {string}")]
+fn the_base_has_views(world: &mut AppWorld, path: String, device: String, names: String) {
+    let table = world
+        .app(&device)
+        .query_base(&path, Some("Recent".to_string()))
+        .expect("the base is queried");
+    let actual: Vec<String> = table.views.into_iter().map(|view| view.name).collect();
+    assert_eq!(actual.join(", "), names);
+    assert_eq!(table.settings.name, "Recent");
 }
 
 fn assert_shows(table: &BaseTableView, row: &str, cells: &str) {

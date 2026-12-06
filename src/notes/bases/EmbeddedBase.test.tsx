@@ -27,6 +27,15 @@ function table(name: string): BaseTableView {
     cards: { size: null, fitContain: false, aspectRatio: null },
     summaries: [null],
     total: 1,
+    settings: {
+      kind: "table",
+      name: "Read",
+      order: ["file.name"],
+      sort: [],
+      filters: { type: "none" },
+      groupBy: null,
+      limit: null,
+    },
   };
 }
 

@@ -53,6 +53,19 @@
   font-size: 0.85rem;
 }
 
+.viewActions {
+  display: flex;
+  gap: 4px;
+}
+
+.viewActions button {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  padding: 2px 8px;
+}
+
 .error {
   padding: 16px;
   color: var(--danger-text);
