@@ -1,9 +1,13 @@
 use std::cmp::Ordering;
 
+use super::date_arithmetic::{civil_from_days, days_from_civil, relative, shift, Duration};
 use crate::domain::model::FileRecord;
-use crate::domain::value_object::{fold, BinaryOperator, Data, Expression};
+use crate::domain::value_object::{
+    fold, BinaryOperator, CalendarDate, Data, Expression, MomentFormat,
+};
 
 const MAX_FORMULA_DEPTH: usize = 16;
+const DAY_MS: i64 = 86_400_000;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Value<'a> {
@@ -12,6 +16,7 @@ pub enum Value<'a> {
     Number(f64),
     Text(String),
     Date(i64),
+    Duration(Duration),
     List(Vec<Value<'a>>),
     Object(Vec<(String, Value<'a>)>),
     Link {
@@ -31,6 +36,7 @@ impl Value<'_> {
             Self::List(items) => !items.is_empty(),
             Self::Object(entries) => !entries.is_empty(),
             Self::Date(_) | Self::Link { .. } | Self::File(_) => true,
+            Self::Duration(duration) => duration.in_milliseconds() != 0,
         }
     }
 
@@ -41,6 +47,7 @@ impl Value<'_> {
             Self::Number(number) => format_number(*number),
             Self::Text(text) => text.clone(),
             Self::Date(milliseconds) => milliseconds.to_string(),
+            Self::Duration(duration) => format_number(duration.in_milliseconds() as f64),
             Self::List(items) => items
                 .iter()
                 .map(Value::display)
@@ -61,6 +68,8 @@ pub struct Scope<'a> {
     pub file: &'a FileRecord,
     pub this: &'a FileRecord,
     pub formulas: &'a [(String, Expression)],
+    /// Local wall-clock time, in the same milliseconds as dates read from notes.
+    pub now: i64,
 }
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -229,6 +238,12 @@ impl<'a> Evaluation<'_, 'a> {
                 },
                 [] => Value::Null,
             },
+            "now" => Value::Date(self.scope.now),
+            "today" => Value::Date(self.scope.now - self.scope.now.rem_euclid(DAY_MS)),
+            "duration" => values
+                .first()
+                .and_then(|value| Duration::parse(&value.display()))
+                .map_or(Value::Null, Value::Duration),
             "date" => values
                 .first()
                 .and_then(|value| parse_date(&value.display()))
@@ -242,7 +257,20 @@ impl<'a> Evaluation<'_, 'a> {
             "isTruthy" => return Value::Boolean(receiver.is_truthy()),
             "toString" => return Value::Text(receiver.display()),
             "isEmpty" => return Value::Boolean(is_empty(&receiver)),
+            "isType" => {
+                let wanted = self.arguments(arguments);
+                return Value::Boolean(
+                    wanted
+                        .first()
+                        .is_some_and(|kind| kind.display() == type_name(&receiver)),
+                );
+            }
             _ => {}
+        }
+        if let Value::List(items) = &receiver {
+            if name == "reduce" {
+                return self.reduce(items, arguments);
+            }
         }
         if let Value::List(items) = &receiver {
             if matches!(name, "filter" | "map") {
@@ -262,6 +290,7 @@ impl<'a> Evaluation<'_, 'a> {
                 _ => text_method(&target, name, &values),
             },
             Value::Number(number) => number_method(number, name, &values),
+            Value::Date(milliseconds) => date_method(milliseconds, self.scope.now, name, &values),
             Value::List(items) => list_method(items, name, &values),
             Value::Object(entries) => match name {
                 "keys" => Value::List(
@@ -295,6 +324,23 @@ impl<'a> Evaluation<'_, 'a> {
             }
         }
         Value::List(results)
+    }
+
+    fn reduce(&mut self, items: &[Value<'a>], arguments: &[Expression]) -> Value<'a> {
+        let (Some(body), Some(initial)) = (arguments.first(), arguments.get(1)) else {
+            return Value::Null;
+        };
+        let mut accumulator = self.evaluate(initial);
+        for (index, item) in items.iter().enumerate() {
+            self.locals.push(("acc".to_string(), accumulator));
+            self.locals.push(("value".to_string(), item.clone()));
+            self.locals
+                .push(("index".to_string(), Value::Number(index as f64)));
+            let outcome = self.evaluate(body);
+            self.locals.truncate(self.locals.len() - 3);
+            accumulator = outcome;
+        }
+        accumulator
     }
 
     fn binary(
@@ -343,6 +389,11 @@ fn apply<'a>(operator: BinaryOperator, left: &Value<'a>, right: &Value<'a>) -> V
 }
 
 fn add<'a>(left: &Value<'a>, right: &Value<'a>) -> Value<'a> {
+    if let Value::Date(milliseconds) = left {
+        return duration_of(right).map_or(Value::Null, |duration| {
+            Value::Date(shift(*milliseconds, duration))
+        });
+    }
     match (left, right) {
         (Value::Number(a), Value::Number(b)) => Value::Number(a + b),
         (Value::List(a), Value::List(b)) => Value::List(a.iter().chain(b).cloned().collect()),
@@ -354,6 +405,14 @@ fn add<'a>(left: &Value<'a>, right: &Value<'a>) -> Value<'a> {
 }
 
 fn arithmetic<'a>(operator: BinaryOperator, left: &Value<'a>, right: &Value<'a>) -> Value<'a> {
+    if let (BinaryOperator::Subtract, Value::Date(milliseconds)) = (operator, left) {
+        return match right {
+            Value::Date(other) => Value::Number((milliseconds - other) as f64),
+            _ => duration_of(right).map_or(Value::Null, |duration| {
+                Value::Date(shift(*milliseconds, duration.negated()))
+            }),
+        };
+    }
     let (Value::Number(a), Value::Number(b)) = (left, right) else {
         return Value::Null;
     };
@@ -432,7 +491,77 @@ fn field<'a>(object: &Value<'a>, name: &str) -> Value<'a> {
         Value::Text(text) if name == "length" => Value::Number(text.chars().count() as f64),
         Value::List(items) if name == "length" => Value::Number(items.len() as f64),
         Value::Date(milliseconds) => date_field(*milliseconds, name),
+        Value::Duration(duration) => duration_field(*duration, name),
         _ => Value::Null,
+    }
+}
+
+fn duration_field<'a>(duration: Duration, name: &str) -> Value<'a> {
+    let milliseconds = duration.in_milliseconds() as f64;
+    let length = match name {
+        "years" => 365.0 * DAY_MS as f64,
+        "months" => 30.0 * DAY_MS as f64,
+        "weeks" => 7.0 * DAY_MS as f64,
+        "days" => DAY_MS as f64,
+        "hours" => 3_600_000.0,
+        "minutes" => 60_000.0,
+        "seconds" => 1000.0,
+        "milliseconds" => 1.0,
+        _ => return Value::Null,
+    };
+    Value::Number(milliseconds / length)
+}
+
+fn duration_of(value: &Value<'_>) -> Option<Duration> {
+    match value {
+        Value::Duration(duration) => Some(*duration),
+        Value::Text(text) => Duration::parse(text),
+        Value::Number(milliseconds) => Some(Duration {
+            months: 0,
+            milliseconds: *milliseconds as i64,
+        }),
+        _ => None,
+    }
+}
+
+fn date_method<'a>(milliseconds: i64, now: i64, name: &str, arguments: &[Value<'a>]) -> Value<'a> {
+    let of_day = milliseconds.rem_euclid(DAY_MS);
+    match name {
+        "date" => Value::Date(milliseconds - of_day),
+        "time" => Value::Text(format!(
+            "{:02}:{:02}:{:02}",
+            of_day / 3_600_000,
+            of_day / 60_000 % 60,
+            of_day / 1000 % 60
+        )),
+        "relative" => Value::Text(relative(milliseconds, now)),
+        "format" => {
+            let (year, month, day) = civil_from_days(milliseconds.div_euclid(DAY_MS));
+            let pattern = arguments.first().map(Value::display);
+            CalendarDate::parse(&format!("{year:04}-{month:02}-{day:02}")).map_or(
+                Value::Null,
+                |date| {
+                    let time = ((of_day / 3_600_000) as u32, (of_day / 60_000 % 60) as u32);
+                    Value::Text(MomentFormat::new(pattern.as_deref()).format(date, time))
+                },
+            )
+        }
+        _ => Value::Null,
+    }
+}
+
+fn type_name(value: &Value<'_>) -> &'static str {
+    match value {
+        Value::Null => "null",
+        Value::Boolean(_) => "boolean",
+        Value::Number(_) => "number",
+        Value::Text(_) => "string",
+        Value::Date(_) => "date",
+        Value::Duration(_) => "duration",
+        Value::List(_) => "list",
+        Value::Object(_) => "object",
+        Value::Link { .. } => "link",
+        Value::File(_) => "file",
     }
 }
 
@@ -748,31 +877,4 @@ pub fn parse_date(text: &str) -> Option<i64> {
     let second = clock.next().transpose().ok()?.unwrap_or(0);
     let days = days_from_civil(year, month, day);
     Some(((days * 24 + hour) * 60 + minute) * 60_000 + second * 1000)
-}
-
-fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
-    let year = if month <= 2 { year - 1 } else { year };
-    let era = year.div_euclid(400);
-    let year_of_era = year - era * 400;
-    let day_of_year = (153 * ((month + 9) % 12) + 2) / 5 + day - 1;
-    let day_of_era = year_of_era * 365 + year_of_era / 4 - year_of_era / 100 + day_of_year;
-    era * 146_097 + day_of_era - 719_468
-}
-
-fn civil_from_days(days: i64) -> (i64, i64, i64) {
-    let shifted = days + 719_468;
-    let era = shifted.div_euclid(146_097);
-    let day_of_era = shifted - era * 146_097;
-    let year_of_era =
-        (day_of_era - day_of_era / 1460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
-    let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
-    let month_index = (5 * day_of_year + 2) / 153;
-    let day = day_of_year - (153 * month_index + 2) / 5 + 1;
-    let month = if month_index < 10 {
-        month_index + 3
-    } else {
-        month_index - 9
-    };
-    let year = year_of_era + era * 400 + i64::from(month <= 2);
-    (year, month, day)
 }

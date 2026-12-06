@@ -1,7 +1,8 @@
 use jade_notes::domain::model::FileRecord;
-use jade_notes::domain::service::{ExpressionEvaluator, Scope, Value};
+use jade_notes::domain::service::{parse_date, ExpressionEvaluator, Scope, Value};
 use jade_notes::domain::value_object::{Data, Expression};
 
+use crate::support::mocks::NOW;
 use crate::support::mothers::{FileRecordMother, MODIFIED_MS};
 
 fn note() -> FileRecord {
@@ -52,6 +53,7 @@ fn evaluate(source: &str) -> Value<'static> {
         file,
         this,
         formulas,
+        now: NOW,
     };
     ExpressionEvaluator.evaluate(&parse(source), &scope)
 }
@@ -598,6 +600,131 @@ fn exposes_the_file_itself_and_its_date_as_numbers() {
             text("Ana Torres.md"),
             Value::Number(MODIFIED_MS as f64),
             Value::Null,
+            Value::Null,
+        ]
+    );
+}
+
+#[test]
+fn knows_now_today_and_shifts_dates_by_durations() {
+    // Arrange
+    let sources = [
+        "now()",
+        "today()",
+        "today() + \"1d\"",
+        "date(\"2026-01-31\") + \"1 month\"",
+        "date(\"2026-03-01\") - \"2 weeks\"",
+        "date(\"2026-12-06 10:00\") + duration(\"90m\")",
+        "date(\"2026-12-06\") + \"1y 2M 3d 4h\"",
+        "date(\"2026-12-07\") - date(\"2026-12-06\")",
+        "date(\"2026-12-06\") > now() - \"1 week\"",
+        "date(\"2026-12-06\") + \"soon\"",
+        "duration(\"2h\").hours",
+        "duration(\"3 days\").days",
+        "duration(\"1 hour, 30 minutes 15s\").seconds",
+        "duration(\"2 mins 3 secs\").milliseconds",
+        "duration(\"\")",
+        "duration(\"3 parsecs\")",
+    ];
+
+    // Act
+    let values: Vec<_> = sources.iter().map(|source| evaluate(source)).collect();
+
+    // Assert
+    let date = |text: &str| Value::Date(parse_date(text).expect("valid date"));
+    assert_eq!(
+        values,
+        vec![
+            Value::Date(NOW),
+            date("2026-12-06"),
+            date("2026-12-07"),
+            date("2026-02-28"),
+            date("2026-02-15"),
+            date("2026-12-06 11:30"),
+            date("2028-02-09 04:00"),
+            Value::Number(86_400_000.0),
+            Value::Boolean(true),
+            Value::Null,
+            Value::Number(2.0),
+            Value::Number(3.0),
+            Value::Number(5415.0),
+            Value::Number(123_000.0),
+            Value::Null,
+            Value::Null,
+        ]
+    );
+}
+
+#[test]
+fn formats_dates_and_tells_types_apart() {
+    // Arrange
+    let sources = [
+        "date(\"2026-12-06 09:05\").format(\"dddd D MMMM YYYY, HH:mm\")",
+        "date(\"2026-12-06 09:05:07\").time()",
+        "date(\"2026-12-06 09:05\").date()",
+        "date(\"2026-12-04 15:30\").relative()",
+        "date(\"2026-12-06 17:30\").relative()",
+        "date(\"2025-11-01\").relative()",
+        "tipo.isType(\"string\")",
+        "edad.isType(\"number\")",
+        "aliases.isType(\"list\")",
+        "mentor.isType(\"link\")",
+        "file.isType(\"file\")",
+        "now().isType(\"date\")",
+        "duration(\"1d\").isType(\"duration\")",
+        "datos.isType(\"object\")",
+        "vacío.isType(\"null\")",
+        "activo.isType(\"string\")",
+    ];
+
+    // Act
+    let values: Vec<_> = sources.iter().map(|source| evaluate(source)).collect();
+
+    // Assert
+    let date = |text: &str| Value::Date(parse_date(text).expect("valid date"));
+    assert_eq!(
+        values,
+        vec![
+            text("Sunday 6 December 2026, 09:05"),
+            text("09:05:07"),
+            date("2026-12-06"),
+            text("2 days ago"),
+            text("in 2 hours"),
+            text("a year ago"),
+            Value::Boolean(true),
+            Value::Boolean(true),
+            Value::Boolean(true),
+            Value::Boolean(true),
+            Value::Boolean(true),
+            Value::Boolean(true),
+            Value::Boolean(true),
+            Value::Boolean(true),
+            Value::Boolean(true),
+            Value::Boolean(false),
+        ]
+    );
+}
+
+#[test]
+fn reduces_lists_with_an_accumulator() {
+    // Arrange
+    let sources = [
+        "[1, 2, 3].reduce(acc + value, 0)",
+        "aliases.reduce(acc + value.length + index, 0)",
+        "[].reduce(acc + value, 10)",
+        "[1].reduce()",
+    ];
+
+    // Act
+    let values: Vec<_> = sources.iter().map(|source| evaluate(source)).collect();
+
+    // Assert
+    assert_eq!(
+        values,
+        vec![
+            Value::Number(6.0),
+            Value::Number(12.0),
+            Value::Number(10.0),
             Value::Null,
         ]
     );
