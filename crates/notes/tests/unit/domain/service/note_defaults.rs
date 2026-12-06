@@ -15,7 +15,7 @@ fn base(filters: Data, view_filters: Data) -> Base {
         ("filters".to_string(), filters),
         ("views".to_string(), Data::List(vec![view])),
     ]))
-    .unwrap()
+    .expect("the base is valid")
 }
 
 fn and(conditions: &[&str]) -> Data {
