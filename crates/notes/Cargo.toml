@@ -8,6 +8,7 @@ repository.workspace = true
 [dependencies]
 chrono.workspace = true
 jade-shared.workspace = true
+regex.workspace = true
 thiserror.workspace = true
 unicode-normalization.workspace = true
 yaml-rust2.workspace = true

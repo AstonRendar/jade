@@ -1,5 +1,7 @@
 use std::cmp::Ordering;
 
+use regex::{Regex, RegexBuilder};
+
 use super::column_summary::ColumnSummary;
 use super::date_arithmetic::{civil_from_days, days_from_civil, relative, shift, Duration};
 use crate::domain::model::{Cell, FileRecord, Summary};
@@ -16,6 +18,10 @@ pub enum Value<'a> {
     Boolean(bool),
     Number(f64),
     Text(String),
+    Regex {
+        pattern: String,
+        flags: String,
+    },
     Date(i64),
     Duration(Duration),
     List(Vec<Value<'a>>),
@@ -36,7 +42,7 @@ impl Value<'_> {
             Self::Text(text) => !text.is_empty(),
             Self::List(items) => !items.is_empty(),
             Self::Object(entries) => !entries.is_empty(),
-            Self::Date(_) | Self::Link { .. } | Self::File(_) => true,
+            Self::Date(_) | Self::Link { .. } | Self::File(_) | Self::Regex { .. } => true,
             Self::Duration(duration) => duration.in_milliseconds() != 0,
         }
     }
@@ -47,6 +53,7 @@ impl Value<'_> {
             Self::Boolean(flag) => flag.to_string(),
             Self::Number(number) => format_number(*number),
             Self::Text(text) => text.clone(),
+            Self::Regex { pattern, flags } => format!("/{pattern}/{flags}"),
             Self::Date(milliseconds) => milliseconds.to_string(),
             Self::Duration(duration) => format_number(duration.in_milliseconds() as f64),
             Self::List(items) => items
@@ -137,6 +144,10 @@ impl<'a> Evaluation<'_, 'a> {
             Expression::Boolean(flag) => Value::Boolean(*flag),
             Expression::Number(number) => Value::Number(*number),
             Expression::Text(text) => Value::Text(text.clone()),
+            Expression::Regex { pattern, flags } => Value::Regex {
+                pattern: pattern.clone(),
+                flags: flags.clone(),
+            },
             Expression::List(items) => {
                 Value::List(items.iter().map(|item| self.evaluate(item)).collect())
             }
@@ -291,6 +302,13 @@ impl<'a> Evaluation<'_, 'a> {
         match receiver {
             Value::File(record) => file_method(record, name, &values),
             Value::Text(text) => text_method(&text, name, &values),
+            Value::Regex { pattern, flags } => match (name, values.first()) {
+                ("matches", Some(value)) => compile(&pattern, &flags)
+                    .map_or(Value::Null, |regex| {
+                        Value::Boolean(regex.is_match(&value.display()))
+                    }),
+                _ => Value::Null,
+            },
             Value::Link { target, .. } => match name {
                 "linksTo" => Value::Boolean(
                     values
@@ -566,6 +584,7 @@ fn type_name(value: &Value<'_>) -> &'static str {
         Value::Boolean(_) => "boolean",
         Value::Number(_) => "number",
         Value::Text(_) => "string",
+        Value::Regex { .. } => "regexp",
         Value::Date(_) => "date",
         Value::Duration(_) => "duration",
         Value::List(_) => "list",
@@ -659,7 +678,45 @@ fn has_tag(record: &FileRecord, wanted: &str) -> bool {
     })
 }
 
+fn compile(pattern: &str, flags: &str) -> Option<Regex> {
+    RegexBuilder::new(pattern)
+        .case_insensitive(flags.contains('i'))
+        .multi_line(flags.contains('m'))
+        .dot_matches_new_line(flags.contains('s'))
+        .build()
+        .ok()
+}
+
+fn regex_text_method<'a>(
+    text: &str,
+    name: &str,
+    pattern: &str,
+    flags: &str,
+    replacement: &str,
+) -> Value<'a> {
+    let Some(regex) = compile(pattern, flags) else {
+        return Value::Null;
+    };
+    match name {
+        "replace" if flags.contains('g') => {
+            Value::Text(regex.replace_all(text, replacement).into_owned())
+        }
+        "replace" => Value::Text(regex.replace(text, replacement).into_owned()),
+        "split" => Value::List(
+            regex
+                .split(text)
+                .map(|part| Value::Text(part.to_string()))
+                .collect(),
+        ),
+        _ => Value::Null,
+    }
+}
+
 fn text_method<'a>(text: &str, name: &str, arguments: &[Value<'a>]) -> Value<'a> {
+    if let Some(Value::Regex { pattern, flags }) = arguments.first() {
+        let replacement = arguments.get(1).map(Value::display).unwrap_or_default();
+        return regex_text_method(text, name, pattern, flags, &replacement);
+    }
     let texts: Vec<String> = arguments.iter().map(Value::display).collect();
     let first = texts.first().map_or("", String::as_str);
     match name {

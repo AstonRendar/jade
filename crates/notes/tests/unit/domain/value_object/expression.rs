@@ -122,6 +122,46 @@ fn parses_calls_without_arguments_and_unicode_identifiers() {
 }
 
 #[test]
+fn reads_a_slash_as_a_regular_expression_where_a_value_is_expected() {
+    // Arrange
+    let sources = [r"/^a\/b/gi.matches(x)", "a / 2", "(a) / /b/"];
+
+    // Act
+    let expressions: Vec<_> = sources
+        .iter()
+        .map(|source| Expression::parse(source))
+        .collect();
+
+    // Assert
+    let regex = |pattern: &str, flags: &str| Expression::Regex {
+        pattern: pattern.to_string(),
+        flags: flags.to_string(),
+    };
+    assert_eq!(
+        expressions,
+        vec![
+            Ok(Expression::Call(
+                Box::new(Expression::Member(
+                    Box::new(regex(r"^a\/b", "gi")),
+                    "matches".to_string()
+                )),
+                vec![Expression::Identifier("x".to_string())]
+            )),
+            Ok(Expression::Binary(
+                BinaryOperator::Divide,
+                identifier("a"),
+                Box::new(Expression::Number(2.0))
+            )),
+            Ok(Expression::Binary(
+                BinaryOperator::Divide,
+                identifier("a"),
+                Box::new(regex("b", ""))
+            )),
+        ]
+    );
+}
+
+#[test]
 fn rejects_malformed_expressions() {
     // Arrange
     let sources = [

@@ -184,6 +184,6 @@ fn cell(value: Value<'_>) -> Cell {
         Value::List(items) => Cell::List(items.into_iter().map(cell).collect()),
         Value::Link { target, label } => Cell::Link { target, label },
         Value::File(record) => Cell::File(record.path().clone()),
-        object @ Value::Object(_) => Cell::Text(object.display()),
+        other @ (Value::Object(_) | Value::Regex { .. }) => Cell::Text(other.display()),
     }
 }

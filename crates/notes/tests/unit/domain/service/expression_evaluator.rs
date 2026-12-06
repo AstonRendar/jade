@@ -413,6 +413,39 @@ fn summarises_the_numbers_of_a_list() {
 }
 
 #[test]
+fn matches_replaces_and_splits_with_regular_expressions() {
+    // Arrange
+    let sources = [
+        r#"/^an/i.matches("Ana")"#,
+        r#"/^an/.matches("Ana")"#,
+        r#""a-b-c".replace(/-/g, "+")"#,
+        r#""a-b-c".replace(/-/, "+")"#,
+        r#""2026-12-06".replace(/(\d+)-(\d+)-(\d+)/, "$3/$2/$1")"#,
+        r#""a1b22c".split(/\d+/)"#,
+        r#"/(/.matches("x")"#,
+        r#"/x/.isType("regexp")"#,
+    ];
+
+    // Act
+    let values: Vec<_> = sources.iter().map(|source| evaluate(source)).collect();
+
+    // Assert
+    assert_eq!(
+        values,
+        vec![
+            Value::Boolean(true),
+            Value::Boolean(false),
+            text("a+b+c"),
+            text("a+b-c"),
+            text("06/12/2026"),
+            Value::List(vec![text("a"), text("b"), text("c")]),
+            Value::Null,
+            Value::Boolean(true),
+        ]
+    );
+}
+
+#[test]
 fn applies_list_methods() {
     // Arrange
     let sources = [

@@ -124,3 +124,24 @@ Feature: Query a base
       """
     When the base "Heights.base" is queried
     Then the base summaries are "Filled: 3, Spread: 1"
+
+  Scenario: Regular expressions filter and rewrite text
+    Given the file "Initials.base" contains:
+      """
+      filters: /^(ana|tower)$/i.matches(file.basename)
+      formulas:
+        initial: file.basename.replace(/^(.).*$/, "$1.")
+      views:
+        - type: table
+          order:
+            - file.basename
+            - formula.initial
+          sort:
+            - property: file.basename
+              direction: ASC
+      """
+    When the base "Initials.base" is queried
+    Then the base rows are:
+      | path              | cells       |
+      | Characters/Ana.md | Ana \| A.   |
+      | Places/Tower.md   | Tower \| T. |
