@@ -14,6 +14,7 @@ mod note_search;
 mod tag_parser;
 mod template_renderer;
 mod wiki_link_parser;
+mod yaml_writer;
 
 pub use backlink_finder::{Backlink, BacklinkFinder};
 pub use base_query::BaseQuery;
@@ -31,3 +32,4 @@ pub use note_search::{NoteSearch, SearchHit};
 pub use tag_parser::TagParser;
 pub use template_renderer::TemplateRenderer;
 pub use wiki_link_parser::{LocatedLink, WikiLinkParser};
+pub use yaml_writer::YamlWriter;

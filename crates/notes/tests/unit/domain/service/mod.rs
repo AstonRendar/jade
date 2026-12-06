@@ -13,3 +13,4 @@ mod note_search;
 mod tag_parser;
 mod template_renderer;
 mod wiki_link_parser;
+mod yaml_writer;
