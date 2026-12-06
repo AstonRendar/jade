@@ -6,8 +6,8 @@ use tauri::{AppHandle, State};
 use super::{blocking, expose_vault_files, percent_decode, AppJade};
 use crate::errors::ErrorView;
 use crate::view_models::{
-    AttachmentView, BacklinkView, BaseTableView, BookmarkView, EntryView, FollowedLinkView,
-    InsertedTemplateView, NewBookmarkView, NotePropertiesView, PreferencesView,
+    AttachmentView, BacklinkView, BaseTableView, BookmarkView, EmbeddedBaseView, EntryView,
+    FollowedLinkView, InsertedTemplateView, NewBookmarkView, NotePropertiesView, PreferencesView,
     PropertySummaryView, PropertyValueView, PropertyView, ResolvedLinkView, SearchHitView, TagView,
     TemplateInsertionView, VaultView,
 };
@@ -218,6 +218,19 @@ pub async fn notes_query_base(
     view: Option<String>,
 ) -> Result<BaseTableView, ErrorView> {
     blocking(&jade, move |jade| jade.query_base(&path, view)).await
+}
+
+#[tauri::command]
+pub async fn notes_query_embedded_base(
+    jade: State<'_, Arc<AppJade>>,
+    note: String,
+    base: EmbeddedBaseView,
+    view: Option<String>,
+) -> Result<BaseTableView, ErrorView> {
+    blocking(&jade, move |jade| {
+        jade.query_embedded_base(&note, base, view)
+    })
+    .await
 }
 
 #[tauri::command]

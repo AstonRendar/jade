@@ -531,6 +531,14 @@ impl From<Bookmark> for BookmarkView {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
+pub enum EmbeddedBaseView {
+    File(String),
+    Code(String),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
 pub struct NewBookmarkView {
     pub group: Vec<u32>,
     pub kind: String,

@@ -1,6 +1,15 @@
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
+import { createPortal } from "react-dom";
 import { reportingErrors } from "../../shared/ui/notificationStore";
+import { EmbeddedBase } from "../bases/EmbeddedBase";
 import { imageEmbedsIn } from "../images/imageFiles";
 import { ImageLightbox } from "../images/ImageLightbox";
 import { useImages } from "../store/imageStore";
@@ -11,12 +20,15 @@ import { renderMarkdown } from "./renderMarkdown";
 const HEADINGS =
   ":scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > h5, :scope > h6";
 
+const EMBEDDED_BASES = "[data-base-file], [data-base-code]";
+
 type PreviewProps = {
+  path: string;
   source: string;
   onFollow: (target: string) => void;
 };
 
-export function Preview({ source, onFollow }: PreviewProps) {
+export function Preview({ path, source, onFollow }: PreviewProps) {
   const urls = useImages((state) => state.urls);
   const [enlarged, setEnlarged] = useState<{ src: string; alt: string } | null>(
     null,
@@ -24,6 +36,15 @@ export function Preview({ source, onFollow }: PreviewProps) {
   const html = useMemo(() => renderMarkdown(source, urls), [source, urls]);
   const article = useRef<HTMLElement>(null);
   const reveal = useReveal((state) => state.request);
+  const [bases, setBases] = useState<HTMLElement[]>([]);
+
+  useLayoutEffect(() => {
+    setBases(
+      Array.from(
+        article.current?.querySelectorAll<HTMLElement>(EMBEDDED_BASES) ?? [],
+      ),
+    );
+  }, [html]);
 
   useEffect(() => {
     if (reveal === null || !article.current) {
@@ -68,6 +89,18 @@ export function Preview({ source, onFollow }: PreviewProps) {
         onClick={handleClick}
         dangerouslySetInnerHTML={{ __html: html }}
       />
+      {bases.map((element, index) =>
+        createPortal(
+          <EmbeddedBase
+            note={path}
+            file={element.dataset.baseFile}
+            code={element.dataset.baseCode}
+            view={element.dataset.baseView}
+          />,
+          element,
+          index,
+        ),
+      )}
       {enlarged && (
         <ImageLightbox
           src={enlarged.src}

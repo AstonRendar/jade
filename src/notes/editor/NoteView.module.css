@@ -72,6 +72,10 @@
   overflow-wrap: anywhere;
 }
 
+.preview :global(.embedded-base) {
+  display: block;
+}
+
 .preview > * {
   max-width: 760px;
   margin-inline: auto;

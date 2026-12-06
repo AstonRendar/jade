@@ -75,6 +75,7 @@ describe("images", () => {
     // Arrange
     await renderWithI18n(
       <Preview
+        path="Note.md"
         source={"![[mapa.png|300]]\n\n![[missing.png]]"}
         onFollow={() => {}}
       />,

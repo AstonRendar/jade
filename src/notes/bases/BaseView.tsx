@@ -4,6 +4,7 @@ import type { BaseColumnView } from "../../shared/bindings/BaseColumnView";
 import type { BaseRowView } from "../../shared/bindings/BaseRowView";
 import type { BaseTableView } from "../../shared/bindings/BaseTableView";
 import type { CellView } from "../../shared/bindings/CellView";
+import type { EmbeddedBaseView } from "../../shared/bindings/EmbeddedBaseView";
 import type { ErrorView } from "../../shared/bindings/ErrorView";
 import { notesGateway } from "../gateway/notesGateway";
 import styles from "./BaseView.module.css";
@@ -19,9 +20,15 @@ const DEFAULT_COLUMN_WIDTH = 160;
 
 type Sorting = { column: number; descending: boolean } | null;
 
-export function BaseView({ path }: { path: string }) {
+type BaseViewProps = {
+  path: string;
+  embed?: EmbeddedBaseView;
+  initialView?: string;
+};
+
+export function BaseView({ path, embed, initialView }: BaseViewProps) {
   const { t } = useTranslation();
-  const [view, setView] = useState<string | null>(null);
+  const [view, setView] = useState<string | null>(initialView ?? null);
   const [table, setTable] = useState<BaseTableView | null>(null);
   const [error, setError] = useState<ErrorView | null>(null);
   const [sorting, setSorting] = useState<Sorting>(null);
@@ -37,7 +44,10 @@ export function BaseView({ path }: { path: string }) {
 
   useEffect(() => {
     let current = true;
-    notesGateway.queryBase(path, view).then(
+    const query = embed
+      ? notesGateway.queryEmbeddedBase(path, embed, view)
+      : notesGateway.queryBase(path, view);
+    query.then(
       (result) => {
         if (current) {
           setTable(result);
@@ -53,7 +63,7 @@ export function BaseView({ path }: { path: string }) {
     return () => {
       current = false;
     };
-  }, [path, view, revision]);
+  }, [path, embed, view, revision]);
 
   const title = path
     .slice(path.lastIndexOf("/") + 1)
@@ -68,9 +78,9 @@ export function BaseView({ path }: { path: string }) {
   };
 
   return (
-    <section className={styles.base}>
+    <section className={embed ? styles.embedded : styles.base}>
       <header className={styles.header}>
-        <h1>{title}</h1>
+        {!embed && <h1>{title}</h1>}
         {table && table.views.length > 1 && (
           <div role="tablist" className={styles.views}>
             {table.views.map((summary, index) => (

@@ -1,6 +1,7 @@
 use cucumber::{given, then, when};
 use jade_lib::view_models::{
-    CellView, ConflictCopyView, PropertyTypeView, PropertyValueView, PropertyView,
+    BaseTableView, CellView, ConflictCopyView, EmbeddedBaseView, PropertyTypeView,
+    PropertyValueView, PropertyView,
 };
 
 use crate::world::AppWorld;
@@ -377,6 +378,46 @@ fn the_base_shows(world: &mut AppWorld, path: String, device: String, row: Strin
         .app(&device)
         .query_base(&path, None)
         .expect("the base is queried");
+    assert_shows(&table, &row, &cells);
+}
+
+#[then(expr = "the base {string} embedded in {string} on {string} shows {string} with {string}")]
+fn the_embedded_base_shows(
+    world: &mut AppWorld,
+    path: String,
+    note: String,
+    device: String,
+    row: String,
+    cells: String,
+) {
+    let table = world
+        .app(&device)
+        .query_embedded_base(&note, EmbeddedBaseView::File(path), None)
+        .expect("the base is queried");
+    assert_shows(&table, &row, &cells);
+}
+
+#[then(expr = "the base block {string} in {string} on {string} shows {string} with {string}")]
+fn the_base_block_shows(
+    world: &mut AppWorld,
+    code: String,
+    note: String,
+    device: String,
+    row: String,
+    cells: String,
+) {
+    let table = world
+        .app(&device)
+        .query_embedded_base(
+            &note,
+            EmbeddedBaseView::Code(code.replace("\\n", "\n")),
+            None,
+        )
+        .expect("the base is queried");
+    assert_shows(&table, &row, &cells);
+}
+
+fn assert_shows(table: &BaseTableView, row: &str, cells: &str) {
     let found = table
         .rows
         .iter()

@@ -106,6 +106,9 @@ export function installRules(markdown: MarkdownIt): void {
   const fence = markdown.renderer.rules.fence;
   markdown.renderer.rules.fence = (tokens, index, options, env, self) => {
     const language = tokens[index]?.info.trim().split(/\s+/)[0] ?? "";
+    if (language === "base") {
+      return `<div class="embedded-base" data-base-code="${escape(tokens[index]?.content ?? "")}"></div>`;
+    }
     const code = fence ? fence(tokens, index, options, env, self) : "";
     if (!language) {
       return code;
