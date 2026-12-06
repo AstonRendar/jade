@@ -67,6 +67,7 @@ pub fn run() {
             notes::notes_find_backlinks,
             notes::notes_resolve_links,
             notes::notes_follow_link,
+            notes::notes_open_daily_note,
             sync::sync_synchronize,
             sync::sync_get_status,
             sync::sync_list_branches,

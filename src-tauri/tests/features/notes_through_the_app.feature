@@ -14,6 +14,12 @@ Feature: Notes and history through the app
     And the backlinks of "a.md" on "laptop" come from "projects/Ideas.md"
     And the link "a" on "laptop" resolves to "a.md"
 
+  Scenario: Opening today's note twice creates it once
+    When the app on "laptop" opens the daily note of "2026-12-06"
+    Then the daily note "2026-12-06.md" was created
+    When the app on "laptop" opens the daily note of "2026-12-06"
+    Then the daily note "2026-12-06.md" already existed
+
   Scenario: Following a missing link creates the note
     When the app on "laptop" follows the link "Someday"
     Then the vault on "laptop" lists "Someday.md"

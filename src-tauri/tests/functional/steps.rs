@@ -453,6 +453,30 @@ fn the_app_lists_a_tag(world: &mut AppWorld, device: String, name: String, count
         .any(|tag| tag.name == name && tag.count == count));
 }
 
+#[when(expr = "the app on {string} opens the daily note of {string}")]
+fn the_app_opens_a_daily_note(world: &mut AppWorld, device: String, date: String) {
+    let daily = world.app(&device).open_daily_note(&date, 9, 0);
+    world.followed = Some(daily.expect("the daily note opens"));
+}
+
+#[then(expr = "the daily note {string} was created")]
+fn the_daily_note_was_created(world: &mut AppWorld, path: String) {
+    let followed = world.followed.as_ref().expect("a daily note was opened");
+    assert_eq!(
+        (followed.path.as_str(), followed.created),
+        (path.as_str(), true)
+    );
+}
+
+#[then(expr = "the daily note {string} already existed")]
+fn the_daily_note_existed(world: &mut AppWorld, path: String) {
+    let followed = world.followed.as_ref().expect("a daily note was opened");
+    assert_eq!(
+        (followed.path.as_str(), followed.created),
+        (path.as_str(), false)
+    );
+}
+
 #[when(expr = "the app on {string} makes {string} a list")]
 fn the_app_makes_a_list(world: &mut AppWorld, device: String, name: String) {
     world

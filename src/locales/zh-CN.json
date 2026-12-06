@@ -62,7 +62,8 @@
     "io": "无法读取或写入文件。",
     "unexpected": "出现了问题。",
     "invalid_base": "此数据库无效：{{detail}}",
-    "invalid_property": "该属性名称为空或已存在：{{value}}"
+    "invalid_property": "该属性名称为空或已存在：{{value}}",
+    "invalid_date": "该日期不存在：{{value}}"
   },
   "editor": {
     "edit": "编辑",
@@ -200,5 +201,8 @@
   "tags": {
     "title": "标签",
     "empty": "还没有笔记使用标签。"
+  },
+  "daily": {
+    "open": "打开今天的笔记"
   }
 }

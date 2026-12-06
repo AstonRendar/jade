@@ -12,6 +12,7 @@ use jade_notes::application::follow_link::{FollowLink, FollowLinkRequest};
 use jade_notes::application::list_properties::{ListProperties, ListPropertiesRequest};
 use jade_notes::application::list_tags::{ListTags, ListTagsRequest};
 use jade_notes::application::list_vault_entries::{ListVaultEntries, ListVaultEntriesRequest};
+use jade_notes::application::open_daily_note::{OpenDailyNote, OpenDailyNoteRequest};
 use jade_notes::application::open_vault::{OpenVault, OpenVaultRequest};
 use jade_notes::application::query_base::{QueryBase, QueryBaseRequest};
 use jade_notes::application::read_note::{ReadNote, ReadNoteRequest};
@@ -315,6 +316,25 @@ where
             },
         )?;
         Ok(saved.into())
+    }
+
+    pub fn open_daily_note(
+        &self,
+        date: &str,
+        hour: u32,
+        minute: u32,
+    ) -> Result<FollowedLinkView, ErrorView> {
+        let _exclusive = self.exclusive()?;
+        let daily =
+            OpenDailyNote::new(FsNoteRepository, YamlDataFormat).execute(OpenDailyNoteRequest {
+                vault_root: self.vault()?,
+                date: date.to_string(),
+                time: (hour, minute),
+            })?;
+        Ok(FollowedLinkView {
+            path: daily.path.as_str().to_string(),
+            created: daily.created,
+        })
     }
 
     pub fn follow_link(&self, target: &str) -> Result<FollowedLinkView, ErrorView> {

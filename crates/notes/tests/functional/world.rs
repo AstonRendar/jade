@@ -2,6 +2,7 @@ use jade_notes::application::error::NotesError;
 use jade_notes::application::follow_link::FollowedLink;
 use jade_notes::application::list_properties::PropertySummary;
 use jade_notes::application::list_tags::TagSummary;
+use jade_notes::application::open_daily_note::DailyNote;
 use jade_notes::application::open_vault::VaultInfo;
 use jade_notes::application::query_base::QueryBaseResponse;
 use jade_notes::application::resolve_links::ResolvedLink;
@@ -27,6 +28,7 @@ pub struct NotesWorld {
     pub summaries: Vec<PropertySummary>,
     pub changed: usize,
     pub tags: Vec<TagSummary>,
+    pub daily: Option<DailyNote>,
 }
 
 impl NotesWorld {
@@ -47,6 +49,7 @@ impl NotesWorld {
             summaries: Vec::new(),
             changed: 0,
             tags: Vec::new(),
+            daily: None,
         }
     }
 

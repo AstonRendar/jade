@@ -1,7 +1,9 @@
 mod attachment_folder;
+mod calendar_date;
 mod data;
 mod expression;
 mod folding;
+mod moment_format;
 mod note_path;
 mod property_type;
 mod search_query;
@@ -10,9 +12,11 @@ mod vault_root;
 mod wiki_link;
 
 pub use attachment_folder::AttachmentFolder;
+pub use calendar_date::{CalendarDate, InvalidDateError};
 pub use data::Data;
 pub use expression::{BinaryOperator, Expression, InvalidExpressionError};
 pub(crate) use folding::fold;
+pub use moment_format::MomentFormat;
 pub use note_path::{InvalidNotePathError, NotePath};
 pub use property_type::PropertyType;
 pub use search_query::{EmptySearchQueryError, SearchQuery};

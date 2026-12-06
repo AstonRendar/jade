@@ -62,7 +62,8 @@
     "io": "The files could not be read or written.",
     "unexpected": "Something went wrong.",
     "invalid_base": "This base is not valid: {{detail}}",
-    "invalid_property": "That property name is empty or already used: {{value}}"
+    "invalid_property": "That property name is empty or already used: {{value}}",
+    "invalid_date": "That date does not exist: {{value}}"
   },
   "editor": {
     "edit": "Edit",
@@ -200,5 +201,8 @@
   "tags": {
     "title": "Tags",
     "empty": "No note has tags yet."
+  },
+  "daily": {
+    "open": "Open today's note"
   }
 }

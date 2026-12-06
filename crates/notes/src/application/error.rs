@@ -22,6 +22,8 @@ pub enum NotesError {
     InvalidMove,
     #[error("invalid property `{0}`")]
     InvalidProperty(String),
+    #[error("invalid date `{0}`")]
+    InvalidDate(String),
     #[error("invalid base: {0}")]
     InvalidBase(String),
     #[error("storage failure: {0}")]
