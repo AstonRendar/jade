@@ -148,7 +148,8 @@
       "dateTime": "Date & time",
       "tags": "Tags",
       "aliases": "Aliases"
-    }
+    },
+    "renameHint": "Double-click to rename it in every note"
   },
   "tabs": {
     "label": "Open notes",

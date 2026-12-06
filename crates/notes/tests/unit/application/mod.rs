@@ -10,4 +10,5 @@ mod properties;
 mod query_base;
 mod read_and_save;
 mod rename_entry;
+mod rename_property;
 mod set_property_type;

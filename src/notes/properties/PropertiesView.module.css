@@ -1,0 +1,45 @@
+.list {
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 4px;
+  border-radius: 4px;
+}
+
+.row:hover {
+  background: var(--hover);
+}
+
+.icon {
+  width: 1.2em;
+  text-align: center;
+  color: var(--muted);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: inherit;
+}
+
+input.name {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  padding: 1px 4px;
+}
+
+.count {
+  color: var(--muted);
+  font-size: 0.85em;
+}

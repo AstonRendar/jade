@@ -148,7 +148,8 @@
       "dateTime": "Data i hora",
       "tags": "Etiquetes",
       "aliases": "Àlies"
-    }
+    },
+    "renameHint": "Doble clic per canviar-ne el nom a totes les notes"
   },
   "tabs": {
     "label": "Notes obertes",

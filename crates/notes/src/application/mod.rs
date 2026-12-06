@@ -13,6 +13,7 @@ pub mod query_base;
 pub mod read_note;
 pub mod read_properties;
 pub mod rename_entry;
+pub mod rename_property;
 pub mod resolve_files;
 pub mod resolve_links;
 pub mod save_attachment;
