@@ -137,7 +137,18 @@
     "removeValue": "Quitar {{value}}",
     "addValue": "Añadir un valor a {{name}}",
     "addValuePlaceholder": "Añadir…",
-    "invalid": "El bloque de propiedades no es YAML válido; edítalo como texto."
+    "invalid": "El bloque de propiedades no es YAML válido; edítalo como texto.",
+    "typeOf": "Tipo de {{name}}: {{type}}",
+    "types": {
+      "text": "Texto",
+      "list": "Lista",
+      "number": "Número",
+      "checkbox": "Casilla",
+      "date": "Fecha",
+      "dateTime": "Fecha y hora",
+      "tags": "Etiquetas",
+      "aliases": "Alias"
+    }
   },
   "tabs": {
     "label": "Notas abiertas",

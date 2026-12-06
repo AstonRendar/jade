@@ -137,7 +137,18 @@
     "removeValue": "移除 {{value}}",
     "addValue": "为 {{name}} 添加值",
     "addValuePlaceholder": "添加…",
-    "invalid": "属性块不是有效的 YAML，请以文本方式编辑。"
+    "invalid": "属性块不是有效的 YAML，请以文本方式编辑。",
+    "typeOf": "{{name}} 的类型：{{type}}",
+    "types": {
+      "text": "文本",
+      "list": "列表",
+      "number": "数字",
+      "checkbox": "复选框",
+      "date": "日期",
+      "dateTime": "日期和时间",
+      "tags": "标签",
+      "aliases": "别名"
+    }
   },
   "tabs": {
     "label": "打开的笔记",

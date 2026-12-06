@@ -1,6 +1,7 @@
 import { useId, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { PropertySummaryView } from "../../shared/bindings/PropertySummaryView";
+import type { PropertyTypeView } from "../../shared/bindings/PropertyTypeView";
 import type { PropertyValueView } from "../../shared/bindings/PropertyValueView";
 import type { PropertyView } from "../../shared/bindings/PropertyView";
 import styles from "./PropertiesPanel.module.css";
@@ -20,6 +21,7 @@ type PropertiesPanelProps = {
   catalog: PropertySummaryView[];
   editable: boolean;
   onChange: (properties: PropertyView[]) => void;
+  onChangeType: (key: string, kind: PropertyTypeView) => void;
   onFollow: (target: string) => void;
 };
 
@@ -28,6 +30,7 @@ export function PropertiesPanel({
   catalog,
   editable,
   onChange,
+  onChangeType,
   onFollow,
 }: PropertiesPanelProps) {
   const { t } = useTranslation();
@@ -81,6 +84,7 @@ export function PropertiesPanel({
             }}
             onValue={(value) => replace(index, { ...property, value })}
             onRemove={() => remove(index)}
+            onChangeType={(kind) => onChangeType(property.key, kind)}
             onFollow={onFollow}
           />
         ))}
@@ -130,6 +134,7 @@ type PropertyRowProps = {
   onRename: (key: string) => void;
   onValue: (value: PropertyValueView) => void;
   onRemove: () => void;
+  onChangeType: (kind: PropertyTypeView) => void;
   onFollow: (target: string) => void;
 };
 
@@ -141,15 +146,20 @@ function PropertyRow({
   onRename,
   onValue,
   onRemove,
+  onChangeType,
   onFollow,
 }: PropertyRowProps) {
   const { t } = useTranslation();
   return (
     <div className={styles.row} data-kind={kind}>
       <dt>
-        <span className={styles.icon} aria-hidden="true">
-          {ICONS[kind]}
-        </span>
+        {editable && isAssignable(kind) ? (
+          <TypeMenu name={property.key} kind={kind} onChoose={onChangeType} />
+        ) : (
+          <span className={styles.icon} aria-hidden="true">
+            {ICONS[kind]}
+          </span>
+        )}
         {editable ? (
           <input
             className={styles.key}
@@ -191,6 +201,85 @@ function PropertyRow({
       </dd>
     </div>
   );
+}
+
+function TypeMenu({
+  name,
+  kind,
+  onChoose,
+}: {
+  name: string;
+  kind: PropertyTypeView;
+  onChoose: (kind: PropertyTypeView) => void;
+}) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  return (
+    <span
+      className={styles.typeMenu}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setOpen(false);
+        }
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          setOpen(false);
+        }
+      }}
+    >
+      <button
+        type="button"
+        className={`${styles.icon} ${styles.typeButton}`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={t("properties.typeOf", {
+          name,
+          type: t(`properties.types.${kind}`),
+        })}
+        title={t(`properties.types.${kind}`)}
+        onClick={() => setOpen(!open)}
+      >
+        {ICONS[kind]}
+      </button>
+      {open && (
+        <span role="menu" className={styles.types}>
+          {ASSIGNABLE_TYPES.map((type) => (
+            <button
+              key={type}
+              type="button"
+              role="menuitemradio"
+              aria-checked={type === kind}
+              onClick={() => {
+                setOpen(false);
+                if (type !== kind) {
+                  onChoose(type);
+                }
+              }}
+            >
+              <span className={styles.icon} aria-hidden="true">
+                {ICONS[type]}
+              </span>
+              {t(`properties.types.${type}`)}
+            </button>
+          ))}
+        </span>
+      )}
+    </span>
+  );
+}
+
+const ASSIGNABLE_TYPES: PropertyTypeView[] = [
+  "text",
+  "list",
+  "number",
+  "checkbox",
+  "date",
+  "dateTime",
+];
+
+function isAssignable(kind: PropertyKind): kind is PropertyTypeView {
+  return (ASSIGNABLE_TYPES as PropertyKind[]).includes(kind);
 }
 
 function ValueDisplay({

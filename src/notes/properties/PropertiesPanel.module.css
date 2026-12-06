@@ -150,3 +150,56 @@
     grid-template-columns: minmax(80px, 110px) 1fr;
   }
 }
+
+.typeMenu {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.typeButton {
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+
+.typeButton:hover,
+.typeButton[aria-expanded="true"] {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.types {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 10;
+  display: grid;
+  min-width: 160px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.types button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--text);
+  padding: 4px 8px;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.types button:hover,
+.types button[aria-checked="true"] {
+  background: var(--hover);
+}
