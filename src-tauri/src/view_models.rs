@@ -413,7 +413,7 @@ pub struct ViewSettingsView {
 pub enum ViewEditView {
     Configure { settings: ViewSettingsView },
     Add { settings: ViewSettingsView },
-    Duplicate,
+    Duplicate { name: String },
     Delete,
 }
 
@@ -484,7 +484,7 @@ impl From<ViewEditView> for ViewEdit {
         match edit {
             ViewEditView::Configure { settings } => Self::Configure(settings.into()),
             ViewEditView::Add { settings } => Self::Add(settings.into()),
-            ViewEditView::Duplicate => Self::Duplicate,
+            ViewEditView::Duplicate { name } => Self::Duplicate(name),
             ViewEditView::Delete => Self::Delete,
         }
     }

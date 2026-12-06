@@ -35,7 +35,8 @@ pub struct ViewSettings {
 pub enum ViewEdit {
     Configure(ViewSettings),
     Add(ViewSettings),
-    Duplicate,
+    /// Copies the view, keeping every key, under a new name.
+    Duplicate(String),
     Delete,
 }
 
@@ -106,8 +107,12 @@ fn apply(views: &mut Vec<Data>, index: usize, edit: ViewEdit) -> Result<usize, I
             views.push(view);
             Ok(views.len() - 1)
         }
-        ViewEdit::Duplicate => {
-            views.insert(index + 1, views[index].clone());
+        ViewEdit::Duplicate(name) => {
+            let mut copy = views[index].clone();
+            if let Data::Map(entries) = &mut copy {
+                set(entries, "name", Some(Data::Text(name)));
+            }
+            views.insert(index + 1, copy);
             Ok(index + 1)
         }
         ViewEdit::Delete if views.len() == 1 => Err(InvalidBaseError::Section(VIEWS.to_string())),

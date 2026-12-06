@@ -43,9 +43,21 @@ fn refuses_files_that_are_not_bases_and_invalid_edits() {
 
     // Act
     let results = [
-        not_a_base.execute(request("Notes.md", 0, ViewEdit::Duplicate)),
-        malformed.execute(request("Index.base", 0, ViewEdit::Duplicate)),
-        missing_view.execute(request("Index.base", 4, ViewEdit::Duplicate)),
+        not_a_base.execute(request(
+            "Notes.md",
+            0,
+            ViewEdit::Duplicate("Copy".to_string()),
+        )),
+        malformed.execute(request(
+            "Index.base",
+            0,
+            ViewEdit::Duplicate("Copy".to_string()),
+        )),
+        missing_view.execute(request(
+            "Index.base",
+            4,
+            ViewEdit::Duplicate("Copy".to_string()),
+        )),
     ];
 
     // Assert

@@ -154,16 +154,32 @@ fn adds_duplicates_and_deletes_views() {
 
     // Act
     let added = document.edit(0, ViewEdit::Add(settings("table", "New")));
-    let duplicated = document.edit(0, ViewEdit::Duplicate);
+    let duplicated = document.edit(0, ViewEdit::Duplicate("Copy".to_string()));
+    let copy = document.settings(1).map(|view| (view.name, view.order));
     let deleted = document.edit(1, ViewEdit::Delete);
 
     // Assert
     assert_eq!((added, duplicated, deleted), (Ok(2), Ok(1), Ok(0)));
+    assert_eq!(
+        copy,
+        Some((
+            "Copy".to_string(),
+            vec!["file.name".to_string(), "tipo".to_string()]
+        ))
+    );
     let names: Vec<String> = (0..4)
         .filter_map(|index| document.settings(index))
         .map(|view| view.name)
         .collect();
     assert_eq!(names, vec!["Characters", "Nested", "New"]);
+    assert_eq!(
+        document
+            .to_data()
+            .get("views")
+            .and_then(Data::as_list)
+            .map(<[Data]>::len),
+        Some(3)
+    );
 }
 
 #[test]
@@ -173,7 +189,7 @@ fn keeps_at_least_one_view_and_refuses_unknown_views() {
 
     // Act
     let last = single.edit(0, ViewEdit::Delete);
-    let unknown = single.edit(3, ViewEdit::Duplicate);
+    let unknown = single.edit(3, ViewEdit::Duplicate("Copy".to_string()));
 
     // Assert
     assert!(last.is_err());

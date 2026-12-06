@@ -180,7 +180,12 @@ fn the_view_is_configured(world: &mut NotesWorld, view: usize, path: String, ste
 
 #[when(expr = "the view {int} of the base {string} is duplicated")]
 fn the_view_is_duplicated(world: &mut NotesWorld, view: usize, path: String) {
-    edit(world, path, view - 1, ViewEdit::Duplicate);
+    edit(
+        world,
+        path,
+        view - 1,
+        ViewEdit::Duplicate("Copy".to_string()),
+    );
 }
 
 #[when(expr = "the view {int} of the base {string} is deleted")]
