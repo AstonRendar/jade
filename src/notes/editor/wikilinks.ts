@@ -21,15 +21,17 @@ export function wikilinkAt(text: string, offset: number): string | null {
 export function completeNote(
   context: CompletionContext,
   notes: string[],
+  files: string[] = notes,
 ): CompletionResult | null {
   const match = context.matchBefore(OPEN_WIKILINK);
   if (!match) {
     return null;
   }
+  const embed = context.state.sliceDoc(match.from - 1, match.from) === "!";
   return {
     from: match.from + 2,
     validFor: /^[^\]\n|#]*$/,
-    options: notes.map(noteOption),
+    options: (embed ? files : notes).map(noteOption),
   };
 }
 

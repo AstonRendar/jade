@@ -71,7 +71,10 @@
   "editor": {
     "edit": "编辑",
     "preview": "预览",
-    "words": "{{words}} 个词 · {{characters}} 个字符"
+    "words": "{{words}} 个词 · {{characters}} 个字符",
+    "cut": "剪切",
+    "copy": "复制",
+    "paste": "粘贴"
   },
   "navigation": {
     "quickSwitcher": "打开笔记",
@@ -234,7 +237,11 @@
   },
   "images": {
     "attach": "插入图片",
-    "viewer": "图片"
+    "viewer": "图片",
+    "open": "打开图片",
+    "copyLink": "复制链接",
+    "rename": "重命名图片",
+    "delete": "删除图片"
   },
   "outline": {
     "title": "大纲",

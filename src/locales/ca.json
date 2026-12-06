@@ -71,7 +71,10 @@
   "editor": {
     "edit": "Editar",
     "preview": "Previsualització",
-    "words": "{{words}} paraules · {{characters}} caràcters"
+    "words": "{{words}} paraules · {{characters}} caràcters",
+    "cut": "Retalla",
+    "copy": "Copia",
+    "paste": "Enganxa"
   },
   "navigation": {
     "quickSwitcher": "Obrir nota",
@@ -234,7 +237,11 @@
   },
   "images": {
     "attach": "Insereix una imatge",
-    "viewer": "Imatge"
+    "viewer": "Imatge",
+    "open": "Obre la imatge",
+    "copyLink": "Copia l'enllaç",
+    "rename": "Canvia el nom de la imatge",
+    "delete": "Elimina la imatge"
   },
   "outline": {
     "title": "Esquema",

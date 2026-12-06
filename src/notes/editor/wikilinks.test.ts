@@ -39,6 +39,24 @@ describe("completeNote", () => {
     ]);
   });
 
+  it("offers every file, with its extension, after an opening ![[", () => {
+    // Arrange
+    const context = contextAt("see ![[Pl");
+
+    // Act
+    const result = completeNote(
+      context,
+      ["Plan.md"],
+      ["Plan.md", "assets/plano.png"],
+    );
+
+    // Assert
+    expect(result?.options.map((option) => option.label)).toEqual([
+      "Plan",
+      "plano.png",
+    ]);
+  });
+
   it("offers nothing outside a wikilink", () => {
     // Arrange
     const context = contextAt("plain text");

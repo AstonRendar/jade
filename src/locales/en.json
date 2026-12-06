@@ -71,7 +71,10 @@
   "editor": {
     "edit": "Edit",
     "preview": "Preview",
-    "words": "{{words}} words · {{characters}} characters"
+    "words": "{{words}} words · {{characters}} characters",
+    "cut": "Cut",
+    "copy": "Copy",
+    "paste": "Paste"
   },
   "navigation": {
     "quickSwitcher": "Open note",
@@ -234,7 +237,11 @@
   },
   "images": {
     "attach": "Insert image",
-    "viewer": "Image"
+    "viewer": "Image",
+    "open": "Open image",
+    "copyLink": "Copy link",
+    "rename": "Rename image",
+    "delete": "Delete image"
   },
   "outline": {
     "title": "Outline",

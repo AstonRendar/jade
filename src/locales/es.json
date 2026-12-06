@@ -71,7 +71,10 @@
   "editor": {
     "edit": "Editar",
     "preview": "Vista previa",
-    "words": "{{words}} palabras · {{characters}} caracteres"
+    "words": "{{words}} palabras · {{characters}} caracteres",
+    "cut": "Cortar",
+    "copy": "Copiar",
+    "paste": "Pegar"
   },
   "navigation": {
     "quickSwitcher": "Abrir nota",
@@ -234,7 +237,11 @@
   },
   "images": {
     "attach": "Insertar imagen",
-    "viewer": "Imagen"
+    "viewer": "Imagen",
+    "open": "Abrir imagen",
+    "copyLink": "Copiar enlace",
+    "rename": "Renombrar imagen",
+    "delete": "Eliminar imagen"
   },
   "outline": {
     "title": "Esquema",

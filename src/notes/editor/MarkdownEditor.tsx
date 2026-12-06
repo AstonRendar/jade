@@ -29,9 +29,19 @@ import { imagePreview, setImageUrls } from "./imageWidgets";
 import styles from "./NoteView.module.css";
 import { completeNote, WIKILINK, wikilinkAt } from "./wikilinks";
 
+export type EditorMenuRequest = {
+  x: number;
+  y: number;
+  image: string | null;
+  selection: string;
+  replaceSelection: (text: string) => void;
+  insertFiles: (files: File[]) => void;
+};
+
 type MarkdownEditorProps = {
   value: string;
   notes: string[];
+  files: string[];
   imageUrls: Record<string, string | null>;
   filePicker: RefObject<HTMLInputElement | null>;
   onChange: (text: string) => void;
@@ -39,11 +49,13 @@ type MarkdownEditorProps = {
   onImageTargets: (targets: string[]) => void;
   onAttach: (file: File) => Promise<string | null>;
   onCursor?: (at: number) => void;
+  onMenu?: (request: EditorMenuRequest) => void;
 };
 
 export function MarkdownEditor({
   value,
   notes,
+  files,
   imageUrls,
   filePicker,
   onChange,
@@ -51,27 +63,32 @@ export function MarkdownEditor({
   onImageTargets,
   onAttach,
   onCursor,
+  onMenu,
 }: MarkdownEditorProps) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const initialValue = useRef(value);
   const latest = useRef({
     notes,
+    files,
     onChange,
     onFollow,
     onImageTargets,
     onAttach,
     onCursor,
+    onMenu,
   });
 
   useEffect(() => {
     latest.current = {
       notes,
+      files,
       onChange,
       onFollow,
       onImageTargets,
       onAttach,
       onCursor,
+      onMenu,
     };
   });
 
@@ -97,7 +114,12 @@ export function MarkdownEditor({
           syntaxHighlighting(markdownStyle),
           autocompletion({
             override: [
-              (context) => completeNote(context, latest.current.notes),
+              (context) =>
+                completeNote(
+                  context,
+                  latest.current.notes,
+                  latest.current.files,
+                ),
             ],
           }),
           keymap.of([
@@ -122,6 +144,8 @@ export function MarkdownEditor({
           EditorView.domEventHandlers({
             mousedown: (event, editor) =>
               followOnModifierClick(event, editor, latest.current.onFollow),
+            contextmenu: (event, editor) =>
+              openMenu(event, editor, latest.current),
             paste: (event, editor) =>
               attachFiles(
                 [...(event.clipboardData?.files ?? [])],
@@ -233,6 +257,44 @@ function attachFiles(
       }
     }
   })();
+  return true;
+}
+
+function openMenu(
+  event: MouseEvent,
+  editor: EditorView,
+  handlers: {
+    onMenu?: (request: EditorMenuRequest) => void;
+    onAttach: (file: File) => Promise<string | null>;
+  },
+): boolean {
+  const { onMenu } = handlers;
+  if (!onMenu || window.matchMedia?.("(pointer: coarse)").matches) {
+    return false;
+  }
+  event.preventDefault();
+  const image =
+    event.target instanceof Element
+      ? (event.target.closest<HTMLElement>(".cm-image")?.dataset.target ?? null)
+      : null;
+  const { from, to } = editor.state.selection.main;
+  onMenu({
+    x: event.clientX,
+    y: event.clientY,
+    image,
+    selection: editor.state.sliceDoc(from, to),
+    replaceSelection: (text) => {
+      editor.dispatch(editor.state.replaceSelection(text));
+      editor.focus();
+    },
+    insertFiles: (files) =>
+      void attachFiles(
+        files,
+        editor,
+        editor.state.selection.main.head,
+        handlers.onAttach,
+      ),
+  });
   return true;
 }
 

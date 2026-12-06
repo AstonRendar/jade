@@ -22,6 +22,7 @@ const imageUrls = StateField.define<Urls>({
 
 class ImageWidget extends WidgetType {
   constructor(
+    readonly target: string,
     readonly url: string,
     readonly width: number | undefined,
   ) {
@@ -29,12 +30,21 @@ class ImageWidget extends WidgetType {
   }
 
   eq(other: ImageWidget): boolean {
-    return other.url === this.url && other.width === this.width;
+    return (
+      other.target === this.target &&
+      other.url === this.url &&
+      other.width === this.width
+    );
+  }
+
+  ignoreEvent(event: Event): boolean {
+    return event.type !== "contextmenu";
   }
 
   toDOM(): HTMLElement {
     const wrapper = document.createElement("div");
     wrapper.className = "cm-image";
+    wrapper.dataset.target = this.target;
     const image = document.createElement("img");
     image.src = this.url;
     image.alt = "";
@@ -56,7 +66,7 @@ function widgets(state: EditorState): DecorationSet {
       if (url) {
         ranges.push(
           Decoration.widget({
-            widget: new ImageWidget(url, embed.width),
+            widget: new ImageWidget(embed.target, url, embed.width),
             block: true,
             side: 1,
           }).range(line.to),
