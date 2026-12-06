@@ -1,3 +1,4 @@
+import { useBookmarks } from "../store/bookmarkStore";
 import { useMemo, useState, type CSSProperties, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog, PromptDialog } from "../../shared/ui/Dialog";
@@ -95,6 +96,17 @@ export function VaultTree() {
       {
         label: t("tree.newFolder"),
         action: () => setDialog({ kind: "newFolder", folder }),
+      },
+      {
+        label: t("bookmarks.add"),
+        action: () =>
+          void reportingErrors(() =>
+            useBookmarks.getState().add({
+              kind: node.kind === "folder" ? "folder" : "file",
+              target: node.path,
+              subpath: null,
+            }),
+          ),
       },
       {
         label: t("tree.rename"),

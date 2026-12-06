@@ -233,7 +233,9 @@ jade/
   property types, read from `.obsidian/types.json` or inferred from the value),
   `AttachmentFolder` (Obsidian's `attachmentFolderPath`: vault root, the note's folder,
   a subfolder of it or a fixed folder).
-- Model: `Note` (path + content), `FileRecord` (a vault file with its metadata and, for
+- Model: `Note` (path + content), `Bookmarks` (Obsidian's `.obsidian/bookmarks.json`: files,
+  headings, folders, searches and groups, addressed by position; unknown kinds and fields are
+  kept), `FileRecord` (a vault file with its metadata and, for
   notes, properties, tags and link targets), `Base` (global filters, formulas, display
   names and views; an empty base gets one table of file names), `BaseTable` (columns
   and rows of typed `Cell`s).
@@ -256,7 +258,8 @@ jade/
   `ColumnSummary` (Obsidian's built-in summaries over the cells of a column).
 - Ports: `NoteRepository`, `DataFormat` (adapter `YamlDataFormat`). Watching the vault for external changes is a shell concern
   (`src-tauri/src/watcher.rs`), not part of the domain.
-- Use cases: `OpenVault`, `CreateVault` (a new folder inside a parent), `DeleteVault` (only a
+- Use cases: `ListBookmarks`, `AddBookmark`, `RemoveBookmark`, `MoveBookmark` (before a
+  position or at the end of a group), `OpenVault`, `CreateVault` (a new folder inside a parent), `DeleteVault` (only a
   vault directly inside a given container: the app storage on mobile), `ListVaultEntries`, `ReadNote`, `SaveNote`, `CreateNote`,
   `CreateFolder`, `RenameEntry` (always updates links to the moved notes in the whole
   vault — decision of 2026-11-22), `DeleteEntry`, `SearchNotes`, `FindBacklinks`,
@@ -270,7 +273,7 @@ jade/
   date format and template; created once), `RenameProperty` (in every note that has it and not the new name yet), `SetNoteProperty` (one property of a note, from a base view; computed `file.*` and
   `formula.*` keys are refused), `ResolveFiles`, `SaveAttachment` (writes pasted or
   dropped files into the attachment folder read from `.obsidian/app.json`, adding ` 1`,
-  ` 2`… to taken names, and returns the shortest link). `.obsidian/types.json` is only read.
+  ` 2`… to taken names, and returns the shortest link). `.obsidian/` is only written in `types.json` and `bookmarks.json`.
 
 Wikilink parsing and resolution exist **only in Rust**. The frontend asks the core
 (`ResolveLinks`) instead of reimplementing them.
@@ -315,7 +318,8 @@ Tauri commands are named `<context>_<action>` in snake_case:
   vault kept in the app storage, closes it if open and forgets it), `notes_list_entries`, `notes_read_note`, `notes_save_note`,
   `notes_create_note`, `notes_create_folder`, `notes_rename_entry`,
   `notes_delete_entry`, `notes_search`, `notes_find_backlinks`, `notes_resolve_links`,
-  `notes_follow_link`, `notes_query_base` (`BaseTableView`), `notes_set_note_property`, `notes_rename_property`, `notes_list_tags`, `notes_read_properties`
+  `notes_follow_link`, `notes_query_base` (`BaseTableView`), `notes_set_note_property`, `notes_rename_property`, `notes_list_tags`, `notes_list_bookmarks`, `notes_add_bookmark`, `notes_remove_bookmark`,
+  `notes_move_bookmark`, `notes_read_properties`
   (`bodyStart` in UTF-16 units, as JavaScript slices strings), `notes_write_properties`,
   `notes_list_properties`, `notes_resolve_files`, `notes_save_attachment` (raw bytes in the
   body, note and file name percent-encoded in the `x-note` and `x-file-name` headers);
@@ -337,7 +341,7 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
 `invalid_path`, `already_exists`, `not_found`, `invalid_move`, `empty_query`,
 `invalid_url`, `invalid_token`, `invalid_preference`, `not_a_repository`,
 `already_a_repository`, `auth_required`, `auth_failed`, `network`, `file_too_large`,
-`push_rejected`, `credentials_unavailable`, `invalid_base`, `invalid_property`, `io`,
+`push_rejected`, `credentials_unavailable`, `invalid_base`, `invalid_property`, `invalid_date`, `invalid_bookmarks`, `io`,
 `unexpected`.
 
 ### 4.8 Frontend conventions
@@ -419,7 +423,8 @@ Auto-save to disk 600 ms after the last keystroke.
 
 ## 6. Vault and Git details
 
-- Hidden entries (name starting with `.`) are not listed. `.obsidian/` is never modified;
+- Hidden entries (name starting with `.`) are not listed. `.obsidian/` is only modified in
+  `types.json` and `bookmarks.json`, in the format Obsidian writes;
   `.jade/` is reserved for future per-vault data.
 - Repositories opened or created by Jade get `core.precomposeunicode=true` and
   `core.autocrlf=false`. File contents are never rewritten.

@@ -1,5 +1,7 @@
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import type { BookmarkView } from "../../shared/bindings/BookmarkView";
+import type { NewBookmarkView } from "../../shared/bindings/NewBookmarkView";
 import type { AttachmentView } from "../../shared/bindings/AttachmentView";
 import type { ChangedPathsView } from "../../shared/bindings/ChangedPathsView";
 import type { EntryView } from "../../shared/bindings/EntryView";
@@ -40,6 +42,13 @@ export const notesGateway = {
   writeProperties: (content: string, properties: PropertyView[]) =>
     call<string>("notes_write_properties", { content, properties }),
   listTags: () => call<TagView[]>("notes_list_tags"),
+  listBookmarks: () => call<BookmarkView[]>("notes_list_bookmarks"),
+  addBookmark: (bookmark: NewBookmarkView) =>
+    call<null>("notes_add_bookmark", { bookmark }),
+  removeBookmark: (position: number[]) =>
+    call<null>("notes_remove_bookmark", { position }),
+  moveBookmark: (from: number[], to: number[]) =>
+    call<null>("notes_move_bookmark", { from, to }),
   listProperties: () => call<PropertySummaryView[]>("notes_list_properties"),
   setNoteProperty: (path: string, key: string, value: PropertyValueView) =>
     call<null>("notes_set_note_property", { path, key, value }),

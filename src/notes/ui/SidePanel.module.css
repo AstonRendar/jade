@@ -74,3 +74,35 @@
   font-size: 0.85em;
   padding-inline-end: 8px;
 }
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 4px 8px;
+}
+
+.bookmarkRow {
+  display: flex;
+  align-items: center;
+}
+
+.list .bookmark {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list .remove {
+  width: auto;
+  visibility: hidden;
+  color: var(--muted);
+}
+
+.bookmarkRow:hover .remove,
+.remove:focus-visible {
+  visibility: visible;
+}

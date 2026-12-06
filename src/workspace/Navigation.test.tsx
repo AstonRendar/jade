@@ -458,6 +458,7 @@ describe("navigation, history, sync and settings", () => {
         return { current: "main", branches: ["develop", "main"] };
       case "notes_read_properties":
         return { properties: [], bodyStart: 0, valid: true };
+      case "notes_list_bookmarks":
       case "notes_list_properties":
         return [];
       case "notes_read_note":

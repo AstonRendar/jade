@@ -7,6 +7,7 @@ import { reportingErrors } from "../../shared/ui/notificationStore";
 import { notesGateway } from "../gateway/notesGateway";
 import { pastedImageName } from "../images/imageFiles";
 import { PropertiesPanel } from "../properties/PropertiesPanel";
+import { findFileBookmark, useBookmarks } from "../store/bookmarkStore";
 import { useImages } from "../store/imageStore";
 import { useEditor } from "../store/editorStore";
 import { usePropertyCatalog } from "../store/propertyStore";
@@ -28,6 +29,7 @@ export function NoteView() {
   const entries = useVault((state) => state.entries);
   const catalog = usePropertyCatalog((state) => state.catalog);
   const imageUrls = useImages((state) => state.urls);
+  const bookmarks = useBookmarks((state) => state.items);
   const filePicker = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<Mode>("edit");
   const [head, setHead] = useState<Head | null>(null);
@@ -102,6 +104,10 @@ export function NoteView() {
         <span className={styles.words}>
           {t("editor.words", countWords(body))}
         </span>
+        <BookmarkToggle
+          path={path}
+          position={findFileBookmark(bookmarks, path)}
+        />
         {mode === "edit" && (
           <button
             type="button"
@@ -174,5 +180,36 @@ export function NoteView() {
         </div>
       )}
     </section>
+  );
+}
+
+function BookmarkToggle({
+  path,
+  position,
+}: {
+  path: string;
+  position: number[] | null;
+}) {
+  const { t } = useTranslation();
+  const label = position ? t("bookmarks.removeThis") : t("bookmarks.add");
+  return (
+    <button
+      type="button"
+      className={styles.attach}
+      title={label}
+      aria-label={label}
+      aria-pressed={position !== null}
+      onClick={() =>
+        void reportingErrors(() =>
+          position
+            ? useBookmarks.getState().remove(position)
+            : useBookmarks
+                .getState()
+                .add({ kind: "file", target: path, subpath: null }),
+        )
+      }
+    >
+      {position ? "★" : "☆"}
+    </button>
   );
 }

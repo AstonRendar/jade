@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { PropertiesView } from "../notes/properties/PropertiesView";
+import { BookmarksPanel } from "../notes/ui/BookmarksPanel";
 import { BacklinksPanel } from "../notes/ui/BacklinksPanel";
 import { OutgoingLinksPanel } from "../notes/ui/OutgoingLinksPanel";
 import { OutlinePanel } from "../notes/ui/OutlinePanel";
@@ -9,13 +10,20 @@ import { HistoryPanel } from "../sync/ui/HistoryPanel";
 import styles from "./SidePanel.module.css";
 
 type Tab =
-  "backlinks" | "outgoing" | "outline" | "tags" | "properties" | "history";
+  | "backlinks"
+  | "outgoing"
+  | "outline"
+  | "tags"
+  | "bookmarks"
+  | "properties"
+  | "history";
 
 const TABS: Array<{ tab: Tab; icon: string }> = [
   { tab: "backlinks", icon: "↩" },
   { tab: "outgoing", icon: "↪" },
   { tab: "outline", icon: "☰" },
   { tab: "tags", icon: "#" },
+  { tab: "bookmarks", icon: "🔖" },
   { tab: "properties", icon: "≡" },
   { tab: "history", icon: "◷" },
 ];
@@ -28,6 +36,7 @@ export function SidePanel({ path }: { path: string }) {
     outgoing: t("outgoing.title"),
     outline: t("outline.title"),
     tags: t("tags.title"),
+    bookmarks: t("bookmarks.title"),
     properties: t("properties.title"),
     history: t("history.title"),
   };
@@ -36,6 +45,7 @@ export function SidePanel({ path }: { path: string }) {
     outgoing: <OutgoingLinksPanel />,
     outline: <OutlinePanel />,
     tags: <TagsPanel />,
+    bookmarks: <BookmarksPanel />,
     properties: <PropertiesView />,
     history: <HistoryPanel path={path} />,
   };

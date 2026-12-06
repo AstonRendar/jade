@@ -19,6 +19,24 @@
   font: inherit;
 }
 
+.searchBar {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.searchBar .input {
+  flex: 1;
+  width: auto;
+}
+
+.bookmark {
+  margin-inline-end: 8px;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
 .input:focus {
   border-color: var(--accent);
   outline: none;

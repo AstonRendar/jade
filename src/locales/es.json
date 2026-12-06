@@ -63,7 +63,8 @@
     "unexpected": "Algo ha ido mal.",
     "invalid_base": "Esta base no es válida: {{detail}}",
     "invalid_property": "Ese nombre de propiedad está vacío o ya existe: {{value}}",
-    "invalid_date": "Esa fecha no existe: {{value}}"
+    "invalid_date": "Esa fecha no existe: {{value}}",
+    "invalid_bookmarks": "No se pudo leer o cambiar el fichero de marcadores ({{detail}})."
   },
   "editor": {
     "edit": "Editar",
@@ -204,5 +205,16 @@
   },
   "daily": {
     "open": "Abrir la nota de hoy"
+  },
+  "bookmarks": {
+    "title": "Marcadores",
+    "empty": "Aún no hay marcadores.",
+    "add": "Añadir a marcadores",
+    "addHeading": "Añadir encabezado a marcadores",
+    "addSearch": "Guardar esta búsqueda en marcadores",
+    "removeThis": "Quitar de marcadores",
+    "remove": "Quitar el marcador {{name}}",
+    "newGroup": "Nuevo grupo",
+    "create": "Crear"
   }
 }
