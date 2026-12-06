@@ -5,6 +5,7 @@ use jade_lib::view_models::{
 
 use crate::world::AppWorld;
 use jade_lib::view_models::NewBookmarkView;
+use jade_lib::view_models::TemplateInsertionView;
 
 #[given(expr = "a folder {string} with the note {string}")]
 fn a_folder_with_a_note(world: &mut AppWorld, folder: String, note: String) {
@@ -358,6 +359,9 @@ fn the_folder_still_exists(world: &mut AppWorld, folder: String) {
 #[given(expr = "the folder {string} has the file {string} with {string}")]
 fn the_folder_has_a_file(world: &mut AppWorld, folder: String, file: String, content: String) {
     let path = world.path(&folder).join(file);
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).expect("folder is created");
+    }
     std::fs::write(path, content.replace("\\n", "\n")).expect("file is written");
 }
 
@@ -584,4 +588,43 @@ fn the_image_resolves(
         .resolve_files(vec![target])
         .expect("files resolve");
     assert_eq!(resolved[0].path.as_deref(), Some(path.as_str()));
+}
+
+#[then(expr = "the app on {string} lists the template {string}")]
+fn the_app_lists_a_template(world: &mut AppWorld, device: String, path: String) {
+    let templates = world
+        .app(&device)
+        .list_templates()
+        .expect("templates are listed");
+    assert_eq!(templates, [path]);
+}
+
+#[when(expr = "the app on {string} inserts {string} at the start of {string}")]
+fn the_app_inserts_a_template(
+    world: &mut AppWorld,
+    device: String,
+    template: String,
+    note: String,
+) {
+    let inserted = world
+        .app(&device)
+        .insert_template(TemplateInsertionView {
+            template,
+            note,
+            content: String::new(),
+            at: 0,
+            date: "2026-12-06".to_string(),
+            hour: 9,
+            minute: 0,
+        })
+        .expect("the template is inserted");
+    world.inserted = Some(inserted.content);
+}
+
+#[then(expr = "the inserted text reads {string}")]
+fn the_inserted_text_reads(world: &mut AppWorld, expected: String) {
+    assert_eq!(
+        world.inserted.as_deref(),
+        Some(expected.replace("\\n", "\n").as_str())
+    );
 }

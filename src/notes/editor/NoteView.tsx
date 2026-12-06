@@ -8,6 +8,9 @@ import { notesGateway } from "../gateway/notesGateway";
 import { pastedImageName } from "../images/imageFiles";
 import { PropertiesPanel } from "../properties/PropertiesPanel";
 import { findFileBookmark, useBookmarks } from "../store/bookmarkStore";
+import { useReveal } from "../store/revealStore";
+import { localDate } from "../ui/dailyNote";
+import { TemplatePicker } from "./TemplatePicker";
 import { useImages } from "../store/imageStore";
 import { useEditor } from "../store/editorStore";
 import { usePropertyCatalog } from "../store/propertyStore";
@@ -31,6 +34,8 @@ export function NoteView() {
   const imageUrls = useImages((state) => state.urls);
   const bookmarks = useBookmarks((state) => state.items);
   const filePicker = useRef<HTMLInputElement>(null);
+  const cursor = useRef(0);
+  const [pickingTemplate, setPickingTemplate] = useState(false);
   const [mode, setMode] = useState<Mode>("edit");
   const [head, setHead] = useState<Head | null>(null);
 
@@ -84,6 +89,24 @@ export function NoteView() {
     return saved.link;
   };
 
+  const insertTemplate = (template: string) =>
+    void reportingErrors(async () => {
+      const current = useEditor.getState().draft;
+      const now = new Date();
+      const inserted = await notesGateway.insertTemplate({
+        template,
+        note: path,
+        content: current,
+        at: bodyStart + cursor.current,
+        date: localDate(now),
+        hour: now.getHours(),
+        minute: now.getMinutes(),
+      });
+      const read = await notesGateway.readProperties(inserted.content);
+      setHead({ ...read, content: inserted.content });
+      edit(inserted.content);
+      useReveal.getState().place(inserted.cursor - read.bodyStart);
+    });
   const changeType = (name: string, kind: PropertyTypeView) =>
     void reportingErrors(async () => {
       await notesGateway.setPropertyType(name, kind);
@@ -108,6 +131,17 @@ export function NoteView() {
           path={path}
           position={findFileBookmark(bookmarks, path)}
         />
+        {mode === "edit" && (
+          <button
+            type="button"
+            className={styles.attach}
+            title={t("templates.insert")}
+            aria-label={t("templates.insert")}
+            onClick={() => setPickingTemplate(true)}
+          >
+            📋
+          </button>
+        )}
         {mode === "edit" && (
           <button
             type="button"
@@ -173,11 +207,23 @@ export function NoteView() {
                 )
               }
               onAttach={attach}
+              onCursor={(at) => {
+                cursor.current = at;
+              }}
             />
           ) : (
             <Preview source={body} onFollow={followLink} />
           )}
         </div>
+      )}
+      {pickingTemplate && (
+        <TemplatePicker
+          onPick={(template) => {
+            setPickingTemplate(false);
+            insertTemplate(template);
+          }}
+          onClose={() => setPickingTemplate(false)}
+        />
       )}
     </section>
   );

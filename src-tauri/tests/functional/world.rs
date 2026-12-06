@@ -17,6 +17,7 @@ pub type TestApp = Jade<InMemoryCredentialStore, FixedClock, NamedDevice>;
 pub struct AppWorld {
     pub attachment_link: Option<String>,
     pub followed: Option<FollowedLinkView>,
+    pub inserted: Option<String>,
     sandbox: TempDir,
     apps: HashMap<String, TestApp>,
     pub remote: Option<PathBuf>,
@@ -40,6 +41,7 @@ impl AppWorld {
         Self {
             attachment_link: None,
             followed: None,
+            inserted: None,
             sandbox: tempfile::tempdir().expect("sandbox is created"),
             apps: HashMap::new(),
             remote: None,

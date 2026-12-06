@@ -216,5 +216,10 @@
     "remove": "Treu el marcador {{name}}",
     "newGroup": "Grup nou",
     "create": "Crea"
+  },
+  "templates": {
+    "insert": "Insereix una plantilla",
+    "placeholder": "Tria una plantilla…",
+    "none": "No hi ha plantilles: configura la carpeta de plantilles als ajustos de Plantilles d'Obsidian."
   }
 }

@@ -216,5 +216,10 @@
     "remove": "移除书签 {{name}}",
     "newGroup": "新建分组",
     "create": "创建"
+  },
+  "templates": {
+    "insert": "插入模板",
+    "placeholder": "选择模板…",
+    "none": "没有模板：请在 Obsidian 的模板设置中指定模板文件夹。"
   }
 }

@@ -10,9 +10,11 @@ use jade_notes::application::delete_vault::{DeleteVault, DeleteVaultRequest};
 use jade_notes::application::error::NotesError;
 use jade_notes::application::find_backlinks::{FindBacklinks, FindBacklinksRequest};
 use jade_notes::application::follow_link::{FollowLink, FollowLinkRequest};
+use jade_notes::application::insert_template::{InsertTemplate, InsertTemplateRequest};
 use jade_notes::application::list_bookmarks::{ListBookmarks, ListBookmarksRequest};
 use jade_notes::application::list_properties::{ListProperties, ListPropertiesRequest};
 use jade_notes::application::list_tags::{ListTags, ListTagsRequest};
+use jade_notes::application::list_templates::{ListTemplates, ListTemplatesRequest};
 use jade_notes::application::list_vault_entries::{ListVaultEntries, ListVaultEntriesRequest};
 use jade_notes::application::move_bookmark::{MoveBookmark, MoveBookmarkRequest};
 use jade_notes::application::open_daily_note::{OpenDailyNote, OpenDailyNoteRequest};
@@ -60,9 +62,9 @@ use jade_sync::infrastructure::Git2VersionControl;
 use crate::errors::{ErrorCode, ErrorView};
 use crate::view_models::{
     AttachmentView, BacklinkView, BaseTableView, BookmarkView, BranchListView, EntryView,
-    FollowedLinkView, NewBookmarkView, NotePropertiesView, PreferencesView, PropertySummaryView,
-    PropertyValueView, PropertyView, RepositoryStatusView, ResolvedLinkView, RevisionView,
-    SearchHitView, SyncReportView, TagView, VaultView,
+    FollowedLinkView, InsertedTemplateView, NewBookmarkView, NotePropertiesView, PreferencesView,
+    PropertySummaryView, PropertyValueView, PropertyView, RepositoryStatusView, ResolvedLinkView,
+    RevisionView, SearchHitView, SyncReportView, TagView, TemplateInsertionView, VaultView,
 };
 
 const HISTORY_LIMIT: usize = 100;
@@ -383,6 +385,38 @@ where
         Ok(FollowedLinkView {
             path: daily.path.as_str().to_string(),
             created: daily.created,
+        })
+    }
+
+    pub fn list_templates(&self) -> Result<Vec<String>, ErrorView> {
+        let templates =
+            ListTemplates::new(FsNoteRepository, YamlDataFormat).execute(ListTemplatesRequest {
+                vault_root: self.vault()?,
+            })?;
+        Ok(templates
+            .into_iter()
+            .map(|path| path.as_str().to_string())
+            .collect())
+    }
+
+    pub fn insert_template(
+        &self,
+        insertion: TemplateInsertionView,
+    ) -> Result<InsertedTemplateView, ErrorView> {
+        let inserted = InsertTemplate::new(FsNoteRepository, YamlDataFormat).execute(
+            InsertTemplateRequest {
+                vault_root: self.vault()?,
+                template: insertion.template,
+                note: insertion.note,
+                content: insertion.content,
+                at: usize::try_from(insertion.at).unwrap_or(usize::MAX),
+                date: insertion.date,
+                time: (insertion.hour, insertion.minute),
+            },
+        )?;
+        Ok(InsertedTemplateView {
+            content: inserted.content,
+            cursor: u32::try_from(inserted.cursor).unwrap_or(u32::MAX),
         })
     }
 

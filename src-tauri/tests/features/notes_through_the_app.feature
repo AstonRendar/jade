@@ -57,6 +57,13 @@ Feature: Notes and history through the app
     When the app on "laptop" removes the first bookmark
     Then the app on "laptop" lists 0 bookmark to "a.md"
 
+  Scenario: Inserting a template into a note
+    Given the folder "notes" has the file "Templates/Meeting.md" with "## {{title}}\n"
+    And the folder "notes" has the file ".obsidian/templates.json" with "{folder: Templates}"
+    Then the app on "laptop" lists the template "Templates/Meeting.md"
+    When the app on "laptop" inserts "Templates/Meeting.md" at the start of "a.md"
+    Then the inserted text reads "## a\n"
+
   Scenario: Deleting a note
     When the app on "laptop" deletes "a.md"
     Then the vault on "laptop" does not list "a.md"

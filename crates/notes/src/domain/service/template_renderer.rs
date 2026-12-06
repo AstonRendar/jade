@@ -3,10 +3,33 @@ use crate::domain::value_object::{CalendarDate, MomentFormat};
 const DATE_FORMAT: &str = "YYYY-MM-DD";
 const TIME_FORMAT: &str = "HH:mm";
 
-#[derive(Debug, Clone, Copy, Default)]
-pub struct TemplateRenderer;
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TemplateRenderer {
+    date_format: String,
+    time_format: String,
+}
+
+impl Default for TemplateRenderer {
+    fn default() -> Self {
+        Self::new(None, None)
+    }
+}
 
 impl TemplateRenderer {
+    /// Formats used by `{{date}}` and `{{time}}` when the variable has none of its own.
+    pub fn new(date_format: Option<&str>, time_format: Option<&str>) -> Self {
+        let chosen = |format: Option<&str>, default: &str| {
+            format
+                .filter(|format| !format.trim().is_empty())
+                .unwrap_or(default)
+                .to_string()
+        };
+        Self {
+            date_format: chosen(date_format, DATE_FORMAT),
+            time_format: chosen(time_format, TIME_FORMAT),
+        }
+    }
+
     pub fn render(
         &self,
         template: &str,
@@ -29,10 +52,12 @@ impl TemplateRenderer {
             };
             match name.to_ascii_lowercase().as_str() {
                 "title" => output.push_str(title),
-                "date" => output
-                    .push_str(&MomentFormat::new(pattern.or(Some(DATE_FORMAT))).format(date, time)),
-                "time" => output
-                    .push_str(&MomentFormat::new(pattern.or(Some(TIME_FORMAT))).format(date, time)),
+                "date" => output.push_str(
+                    &MomentFormat::new(pattern.or(Some(&self.date_format))).format(date, time),
+                ),
+                "time" => output.push_str(
+                    &MomentFormat::new(pattern.or(Some(&self.time_format))).format(date, time),
+                ),
                 _ => output.push_str(&rest[start..start + length + 2]),
             }
             rest = &rest[start + length + 2..];

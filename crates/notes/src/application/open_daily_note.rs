@@ -80,8 +80,12 @@ impl<R: NoteRepository, F: DataFormat> UseCase for OpenDailyNote<R, F> {
             });
         }
         let name = title.rsplit('/').next().unwrap_or(&title);
-        let content =
-            TemplateRenderer.render(&self.template(&root, &settings), name, date, request.time);
+        let content = TemplateRenderer::default().render(
+            &self.template(&root, &settings),
+            name,
+            date,
+            request.time,
+        );
         self.repository.write(&root, &path, &content)?;
         Ok(DailyNote {
             path,

@@ -249,7 +249,7 @@ jade/
   YAML would read as something else; an empty list of properties removes the block),
   `FileResolver` (any vault file by exact path, name or partial path, shortest path
   first, notes also without `.md`: embeds and images), `TemplateRenderer` (`{{title}}`, `{{date}}` and `{{time}}`, with optional
-  moment formats), `TagParser` (inline `#tags`,
+  moment formats and configurable defaults), `TagParser` (inline `#tags`,
   nested, outside code), `FileCatalog` (builds
   `FileRecord`s), `ExpressionEvaluator` (`file.*`, `note.*`, bare properties, `this`,
   `formula.*`, global functions and methods per type), `BaseQuery` (filters, `groupBy` with
@@ -269,7 +269,9 @@ jade/
   is reported and left in the body), `WriteProperties` (rejects blank or repeated
   names), `ListProperties` (every property in the vault with its type, count and the
   values used, for suggestions), `ListTags` (every tag of the vault with the notes that use it; case variants count
-  as one), `OpenDailyNote` (today's note from Obsidian's `.obsidian/daily-notes.json` folder,
+  as one), `ListTemplates` (notes in the folder of Obsidian's `.obsidian/templates.json`),
+  `InsertTemplate` (renders a template with that file's date and time formats, inserts its
+  body at the cursor and adds its properties to the note's, joining lists), `OpenDailyNote` (today's note from Obsidian's `.obsidian/daily-notes.json` folder,
   date format and template; created once), `RenameProperty` (in every note that has it and not the new name yet), `SetNoteProperty` (one property of a note, from a base view; computed `file.*` and
   `formula.*` keys are refused), `ResolveFiles`, `SaveAttachment` (writes pasted or
   dropped files into the attachment folder read from `.obsidian/app.json`, adding ` 1`,
@@ -318,7 +320,8 @@ Tauri commands are named `<context>_<action>` in snake_case:
   vault kept in the app storage, closes it if open and forgets it), `notes_list_entries`, `notes_read_note`, `notes_save_note`,
   `notes_create_note`, `notes_create_folder`, `notes_rename_entry`,
   `notes_delete_entry`, `notes_search`, `notes_find_backlinks`, `notes_resolve_links`,
-  `notes_follow_link`, `notes_query_base` (`BaseTableView`), `notes_set_note_property`, `notes_rename_property`, `notes_list_tags`, `notes_list_bookmarks`, `notes_add_bookmark`, `notes_remove_bookmark`,
+  `notes_follow_link`, `notes_query_base` (`BaseTableView`), `notes_set_note_property`, `notes_rename_property`, `notes_list_tags`, `notes_list_templates`, `notes_insert_template` (cursor in UTF-16
+  units), `notes_list_bookmarks`, `notes_add_bookmark`, `notes_remove_bookmark`,
   `notes_move_bookmark`, `notes_read_properties`
   (`bodyStart` in UTF-16 units, as JavaScript slices strings), `notes_write_properties`,
   `notes_list_properties`, `notes_resolve_files`, `notes_save_attachment` (raw bytes in the

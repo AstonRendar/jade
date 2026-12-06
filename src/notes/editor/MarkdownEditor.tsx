@@ -23,7 +23,7 @@ import {
 import { tags } from "@lezer/highlight";
 import { useEffect, useRef, type RefObject } from "react";
 import { imageEmbedsIn } from "../images/imageFiles";
-import { useReveal } from "../store/revealStore";
+import { useReveal, type RevealRequest } from "../store/revealStore";
 import { imagePreview, setImageUrls } from "./imageWidgets";
 import styles from "./NoteView.module.css";
 import { completeNote, WIKILINK, wikilinkAt } from "./wikilinks";
@@ -37,6 +37,7 @@ type MarkdownEditorProps = {
   onFollow: (target: string) => void;
   onImageTargets: (targets: string[]) => void;
   onAttach: (file: File) => Promise<string | null>;
+  onCursor?: (at: number) => void;
 };
 
 export function MarkdownEditor({
@@ -48,6 +49,7 @@ export function MarkdownEditor({
   onFollow,
   onImageTargets,
   onAttach,
+  onCursor,
 }: MarkdownEditorProps) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
@@ -58,10 +60,18 @@ export function MarkdownEditor({
     onFollow,
     onImageTargets,
     onAttach,
+    onCursor,
   });
 
   useEffect(() => {
-    latest.current = { notes, onChange, onFollow, onImageTargets, onAttach };
+    latest.current = {
+      notes,
+      onChange,
+      onFollow,
+      onImageTargets,
+      onAttach,
+      onCursor,
+    };
   });
 
   useEffect(() => {
@@ -99,6 +109,9 @@ export function MarkdownEditor({
               latest.current.onChange(text);
               latest.current.onImageTargets(imageTargets(text));
             }
+            if (update.docChanged || update.selectionSet) {
+              latest.current.onCursor?.(update.state.selection.main.head);
+            }
           }),
           EditorView.domEventHandlers({
             mousedown: (event, editor) =>
@@ -130,20 +143,6 @@ export function MarkdownEditor({
     view.current?.dispatch({ effects: setImageUrls.of(imageUrls) });
   }, [imageUrls]);
 
-  const reveal = useReveal((state) => state.request);
-  useEffect(() => {
-    const editor = view.current;
-    if (!editor || reveal === null || reveal.line > editor.state.doc.lines) {
-      return;
-    }
-    const at = editor.state.doc.line(reveal.line).from;
-    editor.dispatch({
-      selection: { anchor: at },
-      effects: EditorView.scrollIntoView(at, { y: "start", yMargin: 16 }),
-    });
-    editor.focus();
-  }, [reveal]);
-
   useEffect(() => {
     const picker = filePicker.current;
     if (!picker) {
@@ -174,7 +173,32 @@ export function MarkdownEditor({
     }
   }, [value]);
 
+  const reveal = useReveal((state) => state.request);
+  useEffect(() => {
+    const editor = view.current;
+    if (!editor || reveal === null) {
+      return;
+    }
+    const at = revealedPosition(editor, reveal);
+    if (at === null) {
+      return;
+    }
+    editor.dispatch({
+      selection: { anchor: at },
+      effects: EditorView.scrollIntoView(at, { y: "start", yMargin: 16 }),
+    });
+    editor.focus();
+  }, [reveal]);
+
   return <div ref={host} className={styles.editor} />;
+}
+
+function revealedPosition(editor: EditorView, reveal: RevealRequest) {
+  const { doc } = editor.state;
+  if (reveal.offset !== null) {
+    return Math.min(reveal.offset, doc.length);
+  }
+  return reveal.line > doc.lines ? null : doc.line(reveal.line).from;
 }
 
 function imageTargets(text: string): string[] {
