@@ -352,7 +352,7 @@ describe("navigation, history, sync and settings", () => {
     await waitFor(() => expect(called("sync_init_repository")).toHaveLength(1));
   });
 
-  it("saves the chosen language, theme and sync interval", async () => {
+  it("saves the chosen language, theme, sync interval and properties display", async () => {
     // Arrange
     await openVault();
     await userEvent.click(screen.getByRole("button", { name: "Settings" }));
@@ -366,6 +366,10 @@ describe("navigation, history, sync and settings", () => {
     await userEvent.selectOptions(
       within(dialog).getByLabelText("Theme"),
       "dark",
+    );
+    await userEvent.selectOptions(
+      within(dialog).getByLabelText("Properties in document"),
+      "source",
     );
     const minutes = within(dialog).getByLabelText(
       "Sync every (minutes, 0 = off)",
@@ -385,6 +389,9 @@ describe("navigation, history, sync and settings", () => {
     await waitFor(() =>
       expect(document.documentElement.dataset.theme).toBe("dark"),
     );
+    expect(called("notes_set_properties_display")).toEqual([
+      { mode: "source" },
+    ]);
   });
 
   it("stores the access token and the remote", async () => {
@@ -458,6 +465,8 @@ describe("navigation, history, sync and settings", () => {
         return { current: "main", branches: ["develop", "main"] };
       case "notes_read_properties":
         return { properties: [], bodyStart: 0, valid: true };
+      case "notes_get_properties_display":
+        return "visible";
       case "notes_list_bookmarks":
       case "notes_list_properties":
         return [];

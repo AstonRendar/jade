@@ -8,6 +8,7 @@ import { notesGateway } from "../gateway/notesGateway";
 import { pastedImageName } from "../images/imageFiles";
 import { PropertiesPanel } from "../properties/PropertiesPanel";
 import { findFileBookmark, useBookmarks } from "../store/bookmarkStore";
+import { usePropertiesDisplay } from "../store/propertiesDisplayStore";
 import { useReveal } from "../store/revealStore";
 import { localDate } from "../ui/dailyNote";
 import { TemplatePicker } from "./TemplatePicker";
@@ -33,6 +34,7 @@ export function NoteView() {
   const catalog = usePropertyCatalog((state) => state.catalog);
   const imageUrls = useImages((state) => state.urls);
   const bookmarks = useBookmarks((state) => state.items);
+  const display = usePropertiesDisplay((state) => state.display);
   const filePicker = useRef<HTMLInputElement>(null);
   const cursor = useRef(0);
   const [pickingTemplate, setPickingTemplate] = useState(false);
@@ -63,7 +65,10 @@ export function NoteView() {
     .filter((entry) => entry.kind === "note")
     .map((entry) => entry.path);
   const title = path.slice(path.lastIndexOf("/") + 1).replace(/\.md$/i, "");
-  const bodyStart = head?.bodyStart ?? 0;
+  const source = display === "source" && mode === "edit";
+  const showsProperties =
+    display === "visible" || (display === "source" && mode === "preview");
+  const bodyStart = source ? 0 : (head?.bodyStart ?? 0);
   const body = draft.slice(bodyStart);
 
   const editBody = (text: string) => {
@@ -105,7 +110,9 @@ export function NoteView() {
       const read = await notesGateway.readProperties(inserted.content);
       setHead({ ...read, content: inserted.content });
       edit(inserted.content);
-      useReveal.getState().place(inserted.cursor - read.bodyStart);
+      useReveal
+        .getState()
+        .place(inserted.cursor - (source ? 0 : read.bodyStart));
     });
   const changeType = (name: string, kind: PropertyTypeView) =>
     void reportingErrors(async () => {
@@ -178,7 +185,7 @@ export function NoteView() {
         <div />
       ) : (
         <div className={styles.content}>
-          {head.valid ? (
+          {!showsProperties ? null : head.valid ? (
             <PropertiesPanel
               properties={head.properties}
               catalog={catalog}

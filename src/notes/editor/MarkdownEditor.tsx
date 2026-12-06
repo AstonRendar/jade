@@ -6,6 +6,7 @@ import {
   indentWithTab,
 } from "@codemirror/commands";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
+import { yamlFrontmatter } from "@codemirror/lang-yaml";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { languages } from "@codemirror/language-data";
 import { searchKeymap } from "@codemirror/search";
@@ -87,7 +88,12 @@ export function MarkdownEditor({
           drawSelection(),
           closeBrackets(),
           EditorView.lineWrapping,
-          markdown({ base: markdownLanguage, codeLanguages: languages }),
+          yamlFrontmatter({
+            content: markdown({
+              base: markdownLanguage,
+              codeLanguages: languages,
+            }),
+          }),
           syntaxHighlighting(markdownStyle),
           autocompletion({
             override: [

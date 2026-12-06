@@ -76,7 +76,7 @@ Pending work is tracked as GitHub issues, never as `TODO` comments in the code.
 | TS types from Rust | `ts-rs`, generated into `src/shared/bindings/` and committed |
 | Frontend | React 19 + TypeScript (strict) + Vite |
 | State | Zustand |
-| Editor | CodeMirror 6 (`@codemirror/lang-markdown`) |
+| Editor | CodeMirror 6 (`@codemirror/lang-markdown`; `@codemirror/lang-yaml` for the frontmatter in source mode) |
 | Preview | markdown-it (`html: false`) with custom rules for wikilinks and embeds, callouts (foldable, Obsidian kinds and aliases), task lists, `==highlights==`, `%%comments%%` and `#tags` |
 | i18n | i18next + react-i18next |
 | Styling | CSS Modules + CSS custom properties (light/dark) |
@@ -231,6 +231,7 @@ jade/
   YAML document: null, boolean, number, text, list, map), `Expression` (the Bases
   expression language, parsed with operator precedence), `PropertyType` (Obsidian's
   property types, read from `.obsidian/types.json` or inferred from the value),
+  `PropertiesDisplay` (Obsidian's `propertiesInDocument`: visible, hidden or source),
   `AttachmentFolder` (Obsidian's `attachmentFolderPath`: vault root, the note's folder,
   a subfolder of it or a fixed folder).
 - Model: `Note` (path + content), `Bookmarks` (Obsidian's `.obsidian/bookmarks.json`: files,
@@ -276,10 +277,12 @@ jade/
   as one), `ListTemplates` (notes in the folder of Obsidian's `.obsidian/templates.json`),
   `InsertTemplate` (renders a template with that file's date and time formats, inserts its
   body at the cursor and adds its properties to the note's, joining lists), `OpenDailyNote` (today's note from Obsidian's `.obsidian/daily-notes.json` folder,
-  date format and template; created once), `RenameProperty` (in every note that has it and not the new name yet), `SetNoteProperty` (one property of a note, from a base view; computed `file.*` and
+  date format and template; created once), `ReadPropertiesDisplay`, `SetPropertiesDisplay` (`propertiesInDocument` in
+  `.obsidian/app.json`, keeping its other settings), `RenameProperty` (in every note that has it and not the new name yet), `SetNoteProperty` (one property of a note, from a base view; computed `file.*` and
   `formula.*` keys are refused), `ResolveFiles`, `SaveAttachment` (writes pasted or
   dropped files into the attachment folder read from `.obsidian/app.json`, adding ` 1`,
-  ` 2`… to taken names, and returns the shortest link). `.obsidian/` is only written in `types.json` and `bookmarks.json`.
+  ` 2`… to taken names, and returns the shortest link). `.obsidian/` is only written in `types.json`, `bookmarks.json` and the
+  `propertiesInDocument` key of `app.json`.
 
 Wikilink parsing and resolution exist **only in Rust**. The frontend asks the core
 (`ResolveLinks`) instead of reimplementing them.
@@ -320,6 +323,7 @@ Wikilink parsing and resolution exist **only in Rust**. The frontend asks the co
 Tauri commands are named `<context>_<action>` in snake_case:
 - `app_capabilities` (`CapabilitiesView`: can the platform open any folder, where managed
   vaults live);
+- `notes_get_properties_display`, `notes_set_properties_display` (`visible`, `hidden` or `source`);
 - `notes_open_vault`, `notes_create_vault`, `notes_delete_vault` (mobile only: deletes a
   vault kept in the app storage, closes it if open and forgets it), `notes_list_entries`, `notes_read_note`, `notes_save_note`,
   `notes_create_note`, `notes_create_base`, `notes_create_folder`, `notes_rename_entry`,
@@ -349,7 +353,7 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
 `invalid_path`, `already_exists`, `not_found`, `invalid_move`, `empty_query`,
 `invalid_url`, `invalid_token`, `invalid_preference`, `not_a_repository`,
 `already_a_repository`, `auth_required`, `auth_failed`, `network`, `file_too_large`,
-`push_rejected`, `credentials_unavailable`, `invalid_base`, `invalid_property`, `invalid_date`, `invalid_bookmarks`, `io`,
+`push_rejected`, `credentials_unavailable`, `invalid_base`, `invalid_property`, `invalid_date`, `invalid_bookmarks`, `invalid_settings`, `io`,
 `unexpected`.
 
 ### 4.8 Frontend conventions
@@ -432,7 +436,8 @@ Auto-save to disk 600 ms after the last keystroke.
 ## 6. Vault and Git details
 
 - Hidden entries (name starting with `.`) are not listed. `.obsidian/` is only modified in
-  `types.json` and `bookmarks.json`, in the format Obsidian writes;
+  `types.json`, `bookmarks.json` and `app.json` (`propertiesInDocument` only), in the format
+  Obsidian writes;
   `.jade/` is reserved for future per-vault data.
 - Repositories opened or created by Jade get `core.precomposeunicode=true` and
   `core.autocrlf=false`. File contents are never rewritten.
