@@ -68,11 +68,13 @@ function readProperties(content: string): NotePropertiesView {
 describe("NoteView", () => {
   let followed: string[];
   let written: PropertyView[][];
+  let typed: Record<string, unknown>[];
 
   beforeEach(() => {
     resetStores();
     followed = [];
     written = [];
+    typed = [];
     mockIPC(
       (command, args) => {
         const values = (args ?? {}) as Record<string, unknown>;
@@ -88,6 +90,10 @@ describe("NoteView", () => {
         }
         if (command === "notes_list_properties") {
           return CATALOG;
+        }
+        if (command === "notes_set_property_type") {
+          typed.push(values);
+          return null;
         }
         if (command === "notes_follow_link") {
           followed.push(values.target as string);
@@ -255,6 +261,32 @@ describe("NoteView", () => {
       value: { type: "number", value: 43 },
     });
     expect(written[2]?.[4]).toEqual({ key: "nacido", value: { type: "null" } });
+  });
+
+  it("changes the type of a property for the whole vault from its icon", async () => {
+    // Arrange
+    await renderNote("ana.md");
+
+    // Act
+    await userEvent.click(
+      screen.getByRole("button", { name: "Type of tipo: Text" }),
+    );
+    await userEvent.click(screen.getByRole("menuitemradio", { name: "List" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Type of nacido: Date" }),
+    );
+    await userEvent.click(
+      screen.getByRole("menuitemradio", { name: "Date & time" }),
+    );
+
+    // Assert
+    expect(typed).toEqual([
+      { name: "tipo", kind: "multitext" },
+      { name: "nacido", kind: "datetime" },
+    ]);
+    expect(
+      screen.queryByRole("button", { name: /^Type of tags/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("warns about a malformed properties block and keeps it as text", async () => {

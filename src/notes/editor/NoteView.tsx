@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { NotePropertiesView } from "../../shared/bindings/NotePropertiesView";
+import type { PropertyTypeView } from "../../shared/bindings/PropertyTypeView";
 import type { PropertyView } from "../../shared/bindings/PropertyView";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { notesGateway } from "../gateway/notesGateway";
@@ -80,6 +81,11 @@ export function NoteView() {
     return saved.link;
   };
 
+  const changeType = (name: string, kind: PropertyTypeView) =>
+    void reportingErrors(async () => {
+      await notesGateway.setPropertyType(name, kind);
+      await usePropertyCatalog.getState().load();
+    });
   const changeProperties = (properties: PropertyView[]) => {
     void reportingErrors(async () => {
       const current = useEditor.getState().draft;
@@ -134,6 +140,7 @@ export function NoteView() {
               catalog={catalog}
               editable={mode === "edit"}
               onChange={changeProperties}
+              onChangeType={changeType}
               onFollow={followLink}
             />
           ) : (

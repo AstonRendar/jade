@@ -137,7 +137,18 @@
     "removeValue": "Treu {{value}}",
     "addValue": "Afegeix un valor a {{name}}",
     "addValuePlaceholder": "Afegeix…",
-    "invalid": "El bloc de propietats no és YAML vàlid; edita’l com a text."
+    "invalid": "El bloc de propietats no és YAML vàlid; edita’l com a text.",
+    "typeOf": "Tipus de {{name}}: {{type}}",
+    "types": {
+      "text": "Text",
+      "list": "Llista",
+      "number": "Nombre",
+      "checkbox": "Casella",
+      "date": "Data",
+      "dateTime": "Data i hora",
+      "tags": "Etiquetes",
+      "aliases": "Àlies"
+    }
   },
   "tabs": {
     "label": "Notes obertes",

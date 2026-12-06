@@ -137,7 +137,18 @@
     "removeValue": "Remove {{value}}",
     "addValue": "Add a value to {{name}}",
     "addValuePlaceholder": "Add…",
-    "invalid": "The properties block is not valid YAML; edit it as text."
+    "invalid": "The properties block is not valid YAML; edit it as text.",
+    "typeOf": "Type of {{name}}: {{type}}",
+    "types": {
+      "text": "Text",
+      "list": "List",
+      "number": "Number",
+      "checkbox": "Checkbox",
+      "date": "Date",
+      "dateTime": "Date & time",
+      "tags": "Tags",
+      "aliases": "Aliases"
+    }
   },
   "tabs": {
     "label": "Open notes",

@@ -11,6 +11,7 @@ import type { NotePropertiesView } from "../../shared/bindings/NotePropertiesVie
 import type { ResolvedLinkView } from "../../shared/bindings/ResolvedLinkView";
 import type { PreferencesView } from "../../shared/bindings/PreferencesView";
 import type { PropertySummaryView } from "../../shared/bindings/PropertySummaryView";
+import type { PropertyTypeView } from "../../shared/bindings/PropertyTypeView";
 import type { PropertyView } from "../../shared/bindings/PropertyView";
 import type { SearchHitView } from "../../shared/bindings/SearchHitView";
 import type { SyncReportView } from "../../shared/bindings/SyncReportView";
@@ -37,6 +38,11 @@ export const notesGateway = {
   writeProperties: (content: string, properties: PropertyView[]) =>
     call<string>("notes_write_properties", { content, properties }),
   listProperties: () => call<PropertySummaryView[]>("notes_list_properties"),
+  setPropertyType: (name: string, kind: PropertyTypeView) =>
+    call<null>("notes_set_property_type", {
+      name,
+      kind: OBSIDIAN_TYPE_NAMES[kind],
+    }),
   resolveFiles: (targets: string[]) =>
     call<ResolvedLinkView[]>("notes_resolve_files", { targets }),
   saveAttachment: (note: string, fileName: string, content: Uint8Array) =>
@@ -71,4 +77,15 @@ export const notesGateway = {
     listen<ChangedPathsView>("notes://changed", (event) =>
       handler(event.payload.paths),
     ),
+};
+
+const OBSIDIAN_TYPE_NAMES: Record<PropertyTypeView, string> = {
+  text: "text",
+  list: "multitext",
+  number: "number",
+  checkbox: "checkbox",
+  date: "date",
+  dateTime: "datetime",
+  tags: "tags",
+  aliases: "aliases",
 };
