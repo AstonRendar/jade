@@ -52,7 +52,11 @@ impl AppWorld {
     }
 
     pub fn path(&self, relative: &str) -> PathBuf {
-        self.sandbox.path().join(relative)
+        relative
+            .split('/')
+            .fold(self.sandbox.path().to_path_buf(), |path, part| {
+                path.join(part)
+            })
     }
 
     pub fn app(&mut self, device: &str) -> &TestApp {
@@ -74,10 +78,7 @@ impl AppWorld {
     }
 
     pub fn remote_url(&self) -> String {
-        format!(
-            "file://{}",
-            self.remote.as_ref().expect("remote exists").display()
-        )
+        file_url(self.remote.as_ref().expect("remote exists"))
     }
 
     pub fn record<T>(&mut self, device: &str, result: Result<T, ErrorView>) -> Option<T> {
@@ -88,5 +89,13 @@ impl AppWorld {
                 None
             }
         }
+    }
+}
+
+fn file_url(path: &std::path::Path) -> String {
+    let path = path.display().to_string().replace('\\', "/");
+    match path.strip_prefix('/') {
+        Some(absolute) => format!("file:///{absolute}"),
+        None => format!("file:///{path}"),
     }
 }
