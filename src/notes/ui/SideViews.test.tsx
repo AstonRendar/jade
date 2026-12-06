@@ -70,6 +70,7 @@ describe("side views", () => {
     expect(useReveal.getState().request).toEqual({
       line: 3,
       heading: 1,
+      offset: null,
       id: 1,
     });
   });

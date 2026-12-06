@@ -216,5 +216,10 @@
     "remove": "Remove bookmark {{name}}",
     "newGroup": "New group",
     "create": "Create"
+  },
+  "templates": {
+    "insert": "Insert template",
+    "placeholder": "Pick a template…",
+    "none": "No templates: set a templates folder in Obsidian's Templates settings."
   }
 }

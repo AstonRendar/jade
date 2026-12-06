@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createI18n } from "../../shared/i18n";
 import { resetStores } from "../../shared/testing/resetStores";
 import { useEditor } from "../store/editorStore";
+import { useReveal } from "../store/revealStore";
 import { useVault } from "../store/vaultStore";
 import type { NotePropertiesView } from "../../shared/bindings/NotePropertiesView";
 import type { PropertySummaryView } from "../../shared/bindings/PropertySummaryView";
@@ -69,12 +70,14 @@ describe("NoteView", () => {
   let followed: string[];
   let written: PropertyView[][];
   let typed: Record<string, unknown>[];
+  let insertions: Record<string, unknown>[];
 
   beforeEach(() => {
     resetStores();
     followed = [];
     written = [];
     typed = [];
+    insertions = [];
     mockIPC(
       (command, args) => {
         const values = (args ?? {}) as Record<string, unknown>;
@@ -101,6 +104,17 @@ describe("NoteView", () => {
         }
         if (command === "notes_list_entries") {
           return [];
+        }
+        if (command === "notes_list_templates") {
+          return ["Plantillas/Reunión.md", "Plantillas/Libro.md"];
+        }
+        if (command === "notes_insert_template") {
+          const insertion = values.insertion as Record<string, unknown>;
+          insertions.push(insertion);
+          return {
+            content: `Reunión\n${insertion.content as string}`,
+            cursor: 8,
+          };
         }
         return null;
       },
@@ -299,6 +313,44 @@ describe("NoteView", () => {
     // Assert
     expect(alert).toHaveTextContent("not valid YAML");
     expect(document.querySelector(".cm-content")?.textContent).toContain(": [");
+  });
+
+  it("inserts a template at the cursor and places the cursor after it", async () => {
+    // Arrange
+    await renderNote("ideas.md");
+
+    // Act
+    await userEvent.click(
+      screen.getByRole("button", { name: "Insert template" }),
+    );
+    await userEvent.type(
+      screen.getByRole("combobox", { name: "Insert template" }),
+      "reu",
+    );
+    const offered = screen
+      .getAllByRole("option")
+      .map((option) => option.textContent);
+    await userEvent.click(screen.getByRole("option", { name: /Reunión/ }));
+
+    // Assert
+    expect(offered).toEqual(["ReuniónPlantillas/Reunión.md"]);
+    await waitFor(() =>
+      expect(useEditor.getState().draft).toBe(
+        "Reunión\n# Ideas\n\nSee [[Plan]].",
+      ),
+    );
+    expect(insertions).toEqual([
+      expect.objectContaining({
+        template: "Plantillas/Reunión.md",
+        note: "ideas.md",
+        content: "# Ideas\n\nSee [[Plan]].",
+        at: 0,
+      }),
+    ]);
+    expect(useReveal.getState().request).toMatchObject({ offset: 8 });
+    expect(document.querySelector(".cm-content")?.textContent).toContain(
+      "Reunión",
+    );
   });
 
   async function renderNote(path: string) {
