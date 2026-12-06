@@ -2,6 +2,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
 
 use jade_notes::application::add_bookmark::{AddBookmark, AddBookmarkRequest};
+use jade_notes::application::create_base::{CreateBase, CreateBaseRequest};
 use jade_notes::application::create_folder::{CreateFolder, CreateFolderRequest};
 use jade_notes::application::create_note::{CreateNote, CreateNoteRequest};
 use jade_notes::application::create_vault::{CreateVault, CreateVaultRequest};
@@ -147,6 +148,16 @@ where
             vault_root: self.vault()?,
             folder,
             title: title.to_string(),
+        })?;
+        Ok(path.as_str().to_string())
+    }
+
+    pub fn create_base(&self, folder: Option<String>, name: &str) -> Result<String, ErrorView> {
+        let _exclusive = self.exclusive()?;
+        let path = CreateBase::new(FsNoteRepository).execute(CreateBaseRequest {
+            vault_root: self.vault()?,
+            folder,
+            name: name.to_string(),
         })?;
         Ok(path.as_str().to_string())
     }

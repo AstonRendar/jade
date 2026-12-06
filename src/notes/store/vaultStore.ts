@@ -19,6 +19,7 @@ type VaultState = {
   closeTab: (path: string) => void;
   cycleTab: (step: number) => void;
   createNote: (folder: string | null, title: string) => Promise<void>;
+  createBase: (folder: string | null, name: string) => Promise<void>;
   createFolder: (path: string) => Promise<void>;
   rename: (from: string, to: string) => Promise<void>;
   remove: (path: string) => Promise<void>;
@@ -95,6 +96,11 @@ export const useVault = create<VaultState>((set, get) => ({
   },
   createNote: async (folder, title) => {
     const path = await notesGateway.createNote(folder, title);
+    await get().refresh();
+    get().select(path);
+  },
+  createBase: async (folder, name) => {
+    const path = await notesGateway.createBase(folder, name);
     await get().refresh();
     get().select(path);
   },

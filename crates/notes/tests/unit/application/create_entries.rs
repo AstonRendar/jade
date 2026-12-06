@@ -1,3 +1,4 @@
+use jade_notes::application::create_base::{CreateBase, CreateBaseRequest};
 use jade_notes::application::create_folder::{CreateFolder, CreateFolderRequest};
 use jade_notes::application::create_note::{CreateNote, CreateNoteRequest};
 use jade_notes::application::error::NotesError;
@@ -49,6 +50,60 @@ fn rejects_titles_with_separators() {
 
     // Assert
     assert!(matches!(result, Err(NotesError::InvalidPath(_))));
+}
+
+#[test]
+fn creates_a_base_with_one_table_view() {
+    // Arrange
+    let mut repository = MockNoteRepository::new();
+    given_entry_exists(&mut repository, false);
+    repository
+        .expect_write_bytes()
+        .withf(|_, path, content| {
+            path.as_str() == "projects/Tasks.base"
+                && content == b"views:\n  - type: table\n    name: Table\n"
+        })
+        .times(1)
+        .returning(|_, _, _| Ok(()));
+
+    // Act
+    let created = CreateBase::new(repository).execute(base_request(Some("projects"), "Tasks.base"));
+
+    // Assert
+    assert_eq!(created, Ok(NoteMother::vault_path("projects/Tasks.base")));
+}
+
+#[test]
+fn refuses_existing_bases_and_names_that_are_blank_or_nested() {
+    // Arrange
+    let mut existing = MockNoteRepository::new();
+    given_entry_exists(&mut existing, true);
+
+    // Act
+    let taken = CreateBase::new(existing).execute(base_request(None, "Tasks"));
+    let invalid: Vec<_> = [" ", ".base", "a/b"]
+        .into_iter()
+        .map(|name| CreateBase::new(MockNoteRepository::new()).execute(base_request(None, name)))
+        .collect();
+
+    // Assert
+    assert_eq!(
+        taken,
+        Err(NotesError::AlreadyExists(NoteMother::vault_path(
+            "Tasks.base"
+        )))
+    );
+    assert!(invalid
+        .iter()
+        .all(|result| matches!(result, Err(NotesError::InvalidPath(_)))));
+}
+
+fn base_request(folder: Option<&str>, name: &str) -> CreateBaseRequest {
+    CreateBaseRequest {
+        vault_root: VAULT.to_string(),
+        folder: folder.map(str::to_string),
+        name: name.to_string(),
+    }
 }
 
 #[test]

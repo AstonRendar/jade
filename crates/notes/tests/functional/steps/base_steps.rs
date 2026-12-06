@@ -1,5 +1,6 @@
 use cucumber::gherkin::Step;
 use cucumber::{given, then, when};
+use jade_notes::application::create_base::{CreateBase, CreateBaseRequest};
 use jade_notes::application::error::NotesError;
 use jade_notes::application::query_base::{QueryBase, QueryBaseRequest};
 use jade_notes::domain::model::Cell;
@@ -86,4 +87,15 @@ fn text(cell: &Cell) -> String {
         Cell::Link { target, .. } => target.clone(),
         other => format!("{other:?}"),
     }
+}
+
+#[when(expr = "a base named {string} is created in {string}")]
+fn a_base_is_created(world: &mut NotesWorld, name: String, folder: String) {
+    CreateBase::new(FsNoteRepository)
+        .execute(CreateBaseRequest {
+            vault_root: world.root(),
+            folder: Some(folder),
+            name,
+        })
+        .expect("the base is created");
 }

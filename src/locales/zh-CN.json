@@ -32,7 +32,8 @@
     "newFolder": "新建文件夹",
     "rename": "重命名",
     "delete": "删除",
-    "deleteConfirm": "删除“{{name}}”？如果它已同步，可以从历史记录中恢复。"
+    "deleteConfirm": "删除“{{name}}”？如果它已同步，可以从历史记录中恢复。",
+    "newBase": "新建数据库"
   },
   "common": {
     "cancel": "取消",

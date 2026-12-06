@@ -628,3 +628,11 @@ fn the_inserted_text_reads(world: &mut AppWorld, expected: String) {
         Some(expected.replace("\\n", "\n").as_str())
     );
 }
+
+#[when(expr = "the app on {string} creates the base {string} in the root")]
+fn the_app_creates_a_base(world: &mut AppWorld, device: String, name: String) {
+    world
+        .app(&device)
+        .create_base(None, &name)
+        .expect("the base is created");
+}

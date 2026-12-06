@@ -32,7 +32,8 @@
     "newFolder": "Carpeta nova",
     "rename": "Canviar el nom",
     "delete": "Eliminar",
-    "deleteConfirm": "Vols eliminar «{{name}}»? La podràs recuperar de l'historial si ja s'havia sincronitzat."
+    "deleteConfirm": "Vols eliminar «{{name}}»? La podràs recuperar de l'historial si ja s'havia sincronitzat.",
+    "newBase": "Nova base"
   },
   "common": {
     "cancel": "Cancel·lar",

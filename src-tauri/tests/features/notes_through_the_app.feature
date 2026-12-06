@@ -20,6 +20,10 @@ Feature: Notes and history through the app
     When the app on "laptop" opens the daily note of "2026-12-06"
     Then the daily note "2026-12-06.md" already existed
 
+  Scenario: Creating a base
+    When the app on "laptop" creates the base "Index" in the root
+    Then the vault on "laptop" lists "Index.base"
+
   Scenario: Following a missing link creates the note
     When the app on "laptop" follows the link "Someday"
     Then the vault on "laptop" lists "Someday.md"

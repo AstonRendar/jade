@@ -1,5 +1,6 @@
 pub mod add_bookmark;
 mod bookmarks_file;
+pub mod create_base;
 pub mod create_folder;
 pub mod create_note;
 pub mod create_vault;
