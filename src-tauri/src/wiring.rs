@@ -23,6 +23,9 @@ use jade_notes::application::open_vault::{OpenVault, OpenVaultRequest};
 use jade_notes::application::query_base::{BaseSource, QueryBase, QueryBaseRequest};
 use jade_notes::application::read_note::{ReadNote, ReadNoteRequest};
 use jade_notes::application::read_properties::{ReadProperties, ReadPropertiesRequest};
+use jade_notes::application::read_properties_display::{
+    ReadPropertiesDisplay, ReadPropertiesDisplayRequest,
+};
 use jade_notes::application::remove_bookmark::{RemoveBookmark, RemoveBookmarkRequest};
 use jade_notes::application::rename_entry::{RenameEntry, RenameEntryRequest};
 use jade_notes::application::rename_property::{RenameProperty, RenamePropertyRequest};
@@ -32,6 +35,9 @@ use jade_notes::application::save_attachment::{SaveAttachment, SaveAttachmentReq
 use jade_notes::application::save_note::{SaveNote, SaveNoteRequest};
 use jade_notes::application::search_notes::{SearchNotes, SearchNotesRequest};
 use jade_notes::application::set_note_property::{SetNoteProperty, SetNotePropertyRequest};
+use jade_notes::application::set_properties_display::{
+    SetPropertiesDisplay, SetPropertiesDisplayRequest,
+};
 use jade_notes::application::set_property_type::{SetPropertyType, SetPropertyTypeRequest};
 use jade_notes::application::write_properties::{WriteProperties, WritePropertiesRequest};
 use jade_notes::infrastructure::{FsNoteRepository, SystemClock as NotesClock, YamlDataFormat};
@@ -356,6 +362,27 @@ where
             },
         )?;
         Ok(u32::try_from(renamed).unwrap_or(u32::MAX))
+    }
+
+    pub fn properties_display(&self) -> Result<String, ErrorView> {
+        let display = ReadPropertiesDisplay::new(FsNoteRepository, YamlDataFormat).execute(
+            ReadPropertiesDisplayRequest {
+                vault_root: self.vault()?,
+            },
+        )?;
+        Ok(display.name().to_string())
+    }
+
+    pub fn set_properties_display(&self, mode: &str) -> Result<(), ErrorView> {
+        let _exclusive = self.exclusive()?;
+        Ok(
+            SetPropertiesDisplay::new(FsNoteRepository, YamlDataFormat).execute(
+                SetPropertiesDisplayRequest {
+                    vault_root: self.vault()?,
+                    mode: mode.to_string(),
+                },
+            )?,
+        )
     }
 
     pub fn set_property_type(&self, name: &str, kind: &str) -> Result<(), ErrorView> {

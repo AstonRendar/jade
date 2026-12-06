@@ -2,8 +2,14 @@ use cucumber::gherkin::Step;
 use cucumber::{then, when};
 use jade_notes::application::list_properties::{ListProperties, ListPropertiesRequest};
 use jade_notes::application::read_properties::{ReadProperties, ReadPropertiesRequest};
+use jade_notes::application::read_properties_display::{
+    ReadPropertiesDisplay, ReadPropertiesDisplayRequest,
+};
 use jade_notes::application::rename_property::{RenameProperty, RenamePropertyRequest};
 use jade_notes::application::set_note_property::{SetNoteProperty, SetNotePropertyRequest};
+use jade_notes::application::set_properties_display::{
+    SetPropertiesDisplay, SetPropertiesDisplayRequest,
+};
 use jade_notes::application::set_property_type::{SetPropertyType, SetPropertyTypeRequest};
 use jade_notes::application::write_properties::{WriteProperties, WritePropertiesRequest};
 use jade_notes::domain::value_object::{Data, PropertyType};
@@ -138,4 +144,24 @@ fn the_property_is_renamed(world: &mut NotesWorld, from: String, to: String) {
 #[then(expr = "{int} notes were changed")]
 fn notes_were_changed(world: &mut NotesWorld, count: usize) {
     assert_eq!(world.changed, count);
+}
+
+#[when(expr = "the properties display is set to {string}")]
+fn the_properties_display_is_set(world: &mut NotesWorld, mode: String) {
+    SetPropertiesDisplay::new(FsNoteRepository, YamlDataFormat)
+        .execute(SetPropertiesDisplayRequest {
+            vault_root: world.root(),
+            mode,
+        })
+        .expect("the display is set");
+}
+
+#[then(expr = "the properties display is {string}")]
+fn the_properties_display_is(world: &mut NotesWorld, expected: String) {
+    let display = ReadPropertiesDisplay::new(FsNoteRepository, YamlDataFormat)
+        .execute(ReadPropertiesDisplayRequest {
+            vault_root: world.root(),
+        })
+        .expect("the display is read");
+    assert_eq!(display.name(), expected);
 }

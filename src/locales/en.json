@@ -65,7 +65,8 @@
     "invalid_base": "This base is not valid: {{detail}}",
     "invalid_property": "That property name is empty or already used: {{value}}",
     "invalid_date": "That date does not exist: {{value}}",
-    "invalid_bookmarks": "The bookmarks file could not be read or changed ({{detail}})."
+    "invalid_bookmarks": "The bookmarks file could not be read or changed ({{detail}}).",
+    "invalid_settings": "The app settings could not be read or changed ({{detail}})."
   },
   "editor": {
     "edit": "Edit",
@@ -110,6 +111,10 @@
     "removeToken": "Remove token",
     "remote": "Remote repository",
     "versionFolder": "Version this folder",
+    "propertiesInDocument": "Properties in document",
+    "propertiesVisible": "Visible",
+    "propertiesHidden": "Hidden",
+    "propertiesSource": "Source",
     "save": "Save"
   },
   "bases": {

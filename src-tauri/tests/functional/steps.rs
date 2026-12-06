@@ -486,6 +486,17 @@ fn the_app_sets_a_status(world: &mut AppWorld, device: String, path: String, val
         .expect("the property is set");
 }
 
+#[when(expr = "the app on {string} shows properties as {string}")]
+fn the_app_sets_the_properties_display(world: &mut AppWorld, device: String, mode: String) {
+    let result = world.app(&device).set_properties_display(&mode);
+    world.record(&device, result);
+}
+
+#[then(expr = "the app on {string} shows properties as {string} in the vault settings")]
+fn the_properties_display_is(world: &mut AppWorld, device: String, mode: String) {
+    assert_eq!(world.app(&device).properties_display(), Ok(mode));
+}
+
 #[when(expr = "the app on {string} renames the property {string} to {string}")]
 fn the_app_renames_a_property(world: &mut AppWorld, device: String, from: String, to: String) {
     assert_eq!(world.app(&device).rename_property(&from, &to), Ok(1));

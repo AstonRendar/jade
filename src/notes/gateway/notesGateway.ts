@@ -86,6 +86,9 @@ export const notesGateway = {
     base: EmbeddedBaseView,
     view: string | null,
   ) => call<BaseTableView>("notes_query_embedded_base", { note, base, view }),
+  getPropertiesDisplay: () => call<string>("notes_get_properties_display"),
+  setPropertiesDisplay: (mode: string) =>
+    call<null>("notes_set_properties_display", { mode }),
   findBacklinks: (path: string) =>
     call<BacklinkView[]>("notes_find_backlinks", { path }),
   saveNote: (path: string, content: string) =>

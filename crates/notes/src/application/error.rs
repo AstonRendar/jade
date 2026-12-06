@@ -29,6 +29,8 @@ pub enum NotesError {
     InvalidBase(String),
     #[error("invalid bookmarks: {0}")]
     InvalidBookmarks(String),
+    #[error("invalid settings: {0}")]
+    InvalidSettings(String),
     #[error("storage failure: {0}")]
     Storage(String),
 }

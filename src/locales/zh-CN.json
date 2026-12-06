@@ -65,7 +65,8 @@
     "invalid_base": "此数据库无效：{{detail}}",
     "invalid_property": "该属性名称为空或已存在：{{value}}",
     "invalid_date": "该日期不存在：{{value}}",
-    "invalid_bookmarks": "无法读取或更改书签文件（{{detail}}）。"
+    "invalid_bookmarks": "无法读取或更改书签文件（{{detail}}）。",
+    "invalid_settings": "无法读取或更改应用设置（{{detail}}）。"
   },
   "editor": {
     "edit": "编辑",
@@ -110,6 +111,10 @@
     "removeToken": "删除令牌",
     "remote": "远程仓库",
     "versionFolder": "为此文件夹启用版本管理",
+    "propertiesInDocument": "文档中的属性",
+    "propertiesVisible": "显示",
+    "propertiesHidden": "隐藏",
+    "propertiesSource": "源码",
     "save": "保存"
   },
   "bases": {

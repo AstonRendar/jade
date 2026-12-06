@@ -65,7 +65,8 @@
     "invalid_base": "Esta base no es válida: {{detail}}",
     "invalid_property": "Ese nombre de propiedad está vacío o ya existe: {{value}}",
     "invalid_date": "Esa fecha no existe: {{value}}",
-    "invalid_bookmarks": "No se pudo leer o cambiar el fichero de marcadores ({{detail}})."
+    "invalid_bookmarks": "No se pudo leer o cambiar el fichero de marcadores ({{detail}}).",
+    "invalid_settings": "No se pudieron leer o cambiar los ajustes de la app ({{detail}})."
   },
   "editor": {
     "edit": "Editar",
@@ -110,6 +111,10 @@
     "removeToken": "Eliminar token",
     "remote": "Repositorio remoto",
     "versionFolder": "Versionar esta carpeta",
+    "propertiesInDocument": "Propiedades en el documento",
+    "propertiesVisible": "Visibles",
+    "propertiesHidden": "Ocultas",
+    "propertiesSource": "Código fuente",
     "save": "Guardar"
   },
   "bases": {

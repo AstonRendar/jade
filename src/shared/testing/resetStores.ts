@@ -1,6 +1,7 @@
 import { useBookmarks } from "../../notes/store/bookmarkStore";
 import { useEditor } from "../../notes/store/editorStore";
 import { useImages } from "../../notes/store/imageStore";
+import { usePropertiesDisplay } from "../../notes/store/propertiesDisplayStore";
 import { usePropertyCatalog } from "../../notes/store/propertyStore";
 import { useReveal } from "../../notes/store/revealStore";
 import { useSearch } from "../../notes/store/searchStore";
@@ -16,6 +17,7 @@ export function resetStores() {
   useBookmarks.setState(useBookmarks.getInitialState(), true);
   useReveal.setState(useReveal.getInitialState(), true);
   useSearch.setState(useSearch.getInitialState(), true);
+  usePropertiesDisplay.setState(usePropertiesDisplay.getInitialState(), true);
   usePropertyCatalog.setState(usePropertyCatalog.getInitialState(), true);
   useImages.setState(useImages.getInitialState(), true);
   usePreferences.setState(usePreferences.getInitialState(), true);

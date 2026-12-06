@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createI18n } from "../../shared/i18n";
 import { resetStores } from "../../shared/testing/resetStores";
 import { useEditor } from "../store/editorStore";
+import { usePropertiesDisplay } from "../store/propertiesDisplayStore";
 import { useReveal } from "../store/revealStore";
 import { useVault } from "../store/vaultStore";
 import type { NotePropertiesView } from "../../shared/bindings/NotePropertiesView";
@@ -202,6 +203,44 @@ describe("NoteView", () => {
     expect(screen.getByRole("combobox", { name: "tipo" })).toHaveValue(
       "personaje",
     );
+  });
+
+  it("hides the properties when the vault says so", async () => {
+    // Arrange
+    usePropertiesDisplay.setState({ display: "hidden" });
+    await renderNote("ana.md");
+
+    // Act
+    const shownWhileEditing =
+      document.querySelector(".cm-content")?.textContent;
+    await userEvent.click(screen.getByRole("button", { name: "Preview" }));
+
+    // Assert
+    expect(shownWhileEditing).toBe("Ana's story");
+    expect(screen.queryByRole("region", { name: "Properties" })).toBeNull();
+    expect(screen.getByText("Ana's story")).toBeInTheDocument();
+  });
+
+  it("edits the properties as YAML in source mode and shows them as fields when reading", async () => {
+    // Arrange
+    usePropertiesDisplay.setState({ display: "source" });
+    await renderNote("ana.md");
+
+    // Act
+    const editor = document.querySelector(".cm-content") as HTMLElement;
+    const shownWhileEditing = editor.textContent;
+    const panelWhileEditing = screen.queryByRole("region", {
+      name: "Properties",
+    });
+    await userEvent.click(screen.getByRole("button", { name: "Preview" }));
+
+    // Assert
+    expect(shownWhileEditing).toContain("tipo: personaje");
+    expect(shownWhileEditing).toContain("Ana's story");
+    expect(panelWhileEditing).toBeNull();
+    expect(
+      screen.getByRole("region", { name: "Properties" }),
+    ).toHaveTextContent("personaje");
   });
 
   it("writes changed, added and removed properties back into the note", async () => {

@@ -1,5 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import {
+  usePropertiesDisplay,
+  type PropertiesDisplay,
+} from "../notes/store/propertiesDisplayStore";
 import { useVault } from "../notes/store/vaultStore";
 import { usePreferences } from "../preferences/store/preferencesStore";
 import dialogStyles from "../shared/ui/Dialog.module.css";
@@ -28,6 +32,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const [token, setToken] = useState("");
   const [hasToken, setHasToken] = useState(false);
   const [remote, setRemote] = useState(status?.remote ?? "");
+  const savedDisplay = usePropertiesDisplay((state) => state.display);
+  const [display, setDisplay] = useState(savedDisplay);
 
   useEffect(() => {
     void reportingErrors(async () =>
@@ -44,6 +50,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         theme,
         autoSyncMinutes: Number(minutes),
       });
+      if (vaultOpen && display !== savedDisplay) {
+        await usePropertiesDisplay.getState().change(display);
+      }
       if (token.trim() !== "") {
         await syncGateway.storeAccessToken(token.trim());
       }
@@ -138,6 +147,21 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           >
             {t("settings.removeToken")}
           </button>
+        )}
+        {vaultOpen && (
+          <label>
+            {t("settings.propertiesInDocument")}
+            <select
+              value={display}
+              onChange={(event) =>
+                setDisplay(event.target.value as PropertiesDisplay)
+              }
+            >
+              <option value="visible">{t("settings.propertiesVisible")}</option>
+              <option value="hidden">{t("settings.propertiesHidden")}</option>
+              <option value="source">{t("settings.propertiesSource")}</option>
+            </select>
+          </label>
         )}
         {!vaultOpen ? null : status?.isRepository ? (
           <label>

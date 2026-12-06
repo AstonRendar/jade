@@ -43,6 +43,12 @@ Feature: Notes and history through the app
     Then the base "Links.base" embedded in "Plans.md" on "laptop" shows "Ideas.md" with "Ideas.md"
     And the base block "views:\n  - order: [file.name]\n    filters: file.name == this.file.name" in "Plans.md" on "laptop" shows "Plans.md" with "Plans.md"
 
+  Scenario: Choosing how properties are shown
+    When the app on "laptop" shows properties as "hidden"
+    Then the app on "laptop" shows properties as "hidden" in the vault settings
+    When the app on "laptop" shows properties as "sideways"
+    Then the app on "laptop" fails with "invalid_settings"
+
   Scenario: A malformed base is reported with its code
     Given the folder "notes" has the file "Broken.base" with "views: ["
     When the app on "laptop" queries the base "Broken.base"
