@@ -382,6 +382,37 @@ fn applies_number_methods() {
 }
 
 #[test]
+fn summarises_the_numbers_of_a_list() {
+    // Arrange
+    let sources = [
+        "[1, \"x\", 3, 6].sum()",
+        "[1, 3, 8].mean()",
+        "[1, 3, 8, 10].median()",
+        "[2, 4].stddev()",
+        "[4, 1, 3].min()",
+        "[4, 1, 3].max()",
+        "[\"x\"].mean()",
+    ];
+
+    // Act
+    let values: Vec<_> = sources.iter().map(|source| evaluate(source)).collect();
+
+    // Assert
+    assert_eq!(
+        values,
+        vec![
+            Value::Number(10.0),
+            Value::Number(4.0),
+            Value::Number(5.5),
+            Value::Number(1.0),
+            Value::Number(1.0),
+            Value::Number(4.0),
+            Value::Null,
+        ]
+    );
+}
+
+#[test]
 fn applies_list_methods() {
     // Arrange
     let sources = [

@@ -93,7 +93,8 @@ pub struct BaseView {
     pub group_by: Option<SortKey>,
     pub limit: Option<usize>,
     pub column_sizes: Vec<(String, u32)>,
-    pub summaries: Vec<(String, Summary)>,
+    /// Column key and the name of a built-in summary or of one of the base's summary formulas.
+    pub summaries: Vec<(String, String)>,
     pub image: Option<Column>,
     pub cards: CardLayout,
 }
@@ -102,6 +103,7 @@ pub struct BaseView {
 pub struct Base {
     pub filter: Option<Filter>,
     pub formulas: Vec<(String, Expression)>,
+    pub summaries: Vec<(String, Expression)>,
     pub display_names: Vec<(String, String)>,
     pub views: Vec<BaseView>,
 }
@@ -133,6 +135,7 @@ impl Base {
         Ok(Self {
             filter: present(data.get("filters")).map(filter).transpose()?,
             formulas: formulas(data.get("formulas"))?,
+            summaries: formulas(data.get("summaries"))?,
             display_names: display_names(data.get("properties")),
             views: if views.is_empty() {
                 vec![default_view()?]
@@ -206,11 +209,7 @@ fn view(data: &Data) -> Result<BaseView, InvalidBaseError> {
             .and_then(Data::as_map)
             .unwrap_or_default()
             .iter()
-            .filter_map(|(key, name)| {
-                name.as_text()
-                    .and_then(Summary::from_name)
-                    .map(|summary| (key.clone(), summary))
-            })
+            .filter_map(|(key, name)| name.as_text().map(|name| (key.clone(), name.to_string())))
             .collect(),
         image: text("image")
             .filter(|key| !key.is_empty())

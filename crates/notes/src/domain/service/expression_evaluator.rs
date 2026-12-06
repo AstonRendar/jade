@@ -1,7 +1,8 @@
 use std::cmp::Ordering;
 
+use super::column_summary::ColumnSummary;
 use super::date_arithmetic::{civil_from_days, days_from_civil, relative, shift, Duration};
-use crate::domain::model::FileRecord;
+use crate::domain::model::{Cell, FileRecord, Summary};
 use crate::domain::value_object::{
     fold, BinaryOperator, CalendarDate, Data, Expression, MomentFormat,
 };
@@ -77,9 +78,18 @@ pub struct ExpressionEvaluator;
 
 impl ExpressionEvaluator {
     pub fn evaluate<'a>(&self, expression: &Expression, scope: &Scope<'a>) -> Value<'a> {
+        self.evaluate_with(expression, scope, Vec::new())
+    }
+
+    pub fn evaluate_with<'a>(
+        &self,
+        expression: &Expression,
+        scope: &Scope<'a>,
+        locals: Vec<(String, Value<'a>)>,
+    ) -> Value<'a> {
         Evaluation {
             scope,
-            locals: Vec::new(),
+            locals,
             depth: 0,
         }
         .evaluate(expression)
@@ -746,6 +756,29 @@ fn list_method<'a>(items: Vec<Value<'a>>, name: &str, arguments: &[Value<'a>]) -
             let (start, end) = bounds(arguments, items.len());
             Value::List(items[start..end].to_vec())
         }
+        "sum" | "mean" | "median" | "stddev" | "min" | "max" => numeric_summary(name, &items),
+        _ => Value::Null,
+    }
+}
+
+fn numeric_summary<'a>(name: &str, items: &[Value<'a>]) -> Value<'a> {
+    let summary = match name {
+        "sum" => Summary::Sum,
+        "mean" => Summary::Average,
+        "median" => Summary::Median,
+        "stddev" => Summary::Stddev,
+        "min" => Summary::Min,
+        _ => Summary::Max,
+    };
+    let numbers: Vec<Cell> = items
+        .iter()
+        .filter_map(|item| match item {
+            Value::Number(number) => Some(Cell::Number(*number)),
+            _ => None,
+        })
+        .collect();
+    match ColumnSummary.apply(summary, &numbers) {
+        Cell::Number(number) => Value::Number(number),
         _ => Value::Null,
     }
 }

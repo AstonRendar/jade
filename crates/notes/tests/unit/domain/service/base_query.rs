@@ -345,6 +345,53 @@ fn summarises_the_columns_named_in_the_view() {
 }
 
 #[test]
+fn summarises_with_the_formulas_of_the_base_over_the_column_values() {
+    // Arrange
+    let base = map(vec![
+        (
+            "summaries",
+            map(vec![
+                (
+                    "Doubled",
+                    text("values.filter(value.isType(\"number\")).reduce(acc + value, 0) * 2"),
+                ),
+                ("Count", text("values.length")),
+            ]),
+        ),
+        (
+            "views",
+            Data::List(vec![map(vec![
+                (
+                    "order",
+                    Data::List(vec![text("file.name"), text("orden"), text("tipo")]),
+                ),
+                (
+                    "summaries",
+                    map(vec![
+                        ("file.name", text("Count")),
+                        ("orden", text("Doubled")),
+                        ("tipo", text("Unknown")),
+                    ]),
+                ),
+            ])]),
+        ),
+    ]);
+
+    // Act
+    let table = run(base);
+
+    // Assert
+    assert_eq!(
+        table.summaries,
+        vec![
+            Some(("Count".to_string(), Cell::Number(5.0))),
+            Some(("Doubled".to_string(), Cell::Number(6.0))),
+            None
+        ]
+    );
+}
+
+#[test]
 fn evaluates_the_card_image_and_keeps_the_card_layout() {
     // Arrange
     let base = map(vec![(

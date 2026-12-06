@@ -85,6 +85,18 @@ fn the_rows_are(world: &mut NotesWorld, step: &Step) {
     assert_eq!(actual, expected);
 }
 
+#[then(expr = "the base summaries are {string}")]
+fn the_summaries_are(world: &mut NotesWorld, expected: String) {
+    let table = &world.base.as_ref().expect("the base was queried").table;
+    let actual: Vec<String> = table
+        .summaries
+        .iter()
+        .flatten()
+        .map(|(name, cell)| format!("{name}: {}", text(cell)))
+        .collect();
+    assert_eq!(actual.join(", "), expected);
+}
+
 #[then("the operation fails because the base is invalid")]
 fn fails_because_the_base_is_invalid(world: &mut NotesWorld) {
     assert!(matches!(world.last_error, Some(NotesError::InvalidBase(_))));
@@ -112,6 +124,7 @@ fn text(cell: &Cell) -> String {
         Cell::Text(text) => text.clone(),
         Cell::List(items) => items.iter().map(text).collect::<Vec<_>>().join(", "),
         Cell::Link { target, .. } => target.clone(),
+        Cell::Number(number) => number.to_string(),
         other => format!("{other:?}"),
     }
 }
