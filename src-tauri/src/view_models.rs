@@ -70,6 +70,27 @@ pub struct ResolvedLinkView {
     pub path: Option<String>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct TemplateInsertionView {
+    pub template: String,
+    pub note: String,
+    pub content: String,
+    pub at: u32,
+    pub date: String,
+    pub hour: u32,
+    pub minute: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct InsertedTemplateView {
+    pub content: String,
+    pub cursor: u32,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]

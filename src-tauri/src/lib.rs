@@ -66,6 +66,8 @@ pub fn run() {
             notes::notes_add_bookmark,
             notes::notes_remove_bookmark,
             notes::notes_move_bookmark,
+            notes::notes_list_templates,
+            notes::notes_insert_template,
             notes::notes_rename_property,
             notes::notes_set_property_type,
             notes::notes_find_backlinks,
