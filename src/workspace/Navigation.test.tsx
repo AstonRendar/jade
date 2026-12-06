@@ -472,9 +472,14 @@ describe("navigation, history, sync and settings", () => {
           rows: [
             {
               path: "ideas.md",
+              group: { type: "null" },
+              image: { type: "null" },
               cells: [{ type: "text", value: "ideas.md" }],
             },
           ],
+          groupBy: null,
+          cards: { size: null, fitContain: false, aspectRatio: null },
+          summaries: [null],
           total: 1,
         };
       case "notes_search":

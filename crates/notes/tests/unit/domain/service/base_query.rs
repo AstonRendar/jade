@@ -1,4 +1,4 @@
-use jade_notes::domain::model::{Base, BaseTable, Cell, FileRecord, TableColumn};
+use jade_notes::domain::model::{Base, BaseTable, CardLayout, Cell, FileRecord, TableColumn};
 use jade_notes::domain::service::BaseQuery;
 use jade_notes::domain::value_object::Data;
 
@@ -244,4 +244,138 @@ fn builds_columns_with_display_names_widths_and_typed_cells() {
     assert_eq!(cells[7], Cell::Text("n: 1".to_string()));
     assert_eq!(cells[8], Cell::Null);
     assert_eq!(cells[9], Cell::Boolean(true));
+}
+
+#[test]
+fn groups_the_rows_by_a_property_in_its_direction_with_empty_groups_last() {
+    // Arrange
+    let base = map(vec![(
+        "views",
+        Data::List(vec![map(vec![
+            (
+                "groupBy",
+                map(vec![
+                    ("property", text("tipo")),
+                    ("direction", text("DESC")),
+                ]),
+            ),
+            (
+                "sort",
+                Data::List(vec![map(vec![
+                    ("property", text("orden")),
+                    ("direction", text("ASC")),
+                ])]),
+            ),
+        ])]),
+    )]);
+
+    // Act
+    let table = run(base);
+
+    // Assert
+    assert_eq!(table.group_by.as_deref(), Some("tipo"));
+    assert_eq!(
+        paths(&table),
+        vec![
+            "_Workshop/Draft.md",
+            "Characters/Ana.md",
+            "Characters/Bruno.md",
+            "Lore/Tower.md",
+            "Index.base"
+        ]
+    );
+    assert_eq!(
+        table
+            .rows
+            .iter()
+            .map(|row| row.group.clone())
+            .collect::<Vec<_>>(),
+        vec![
+            Cell::Text("taller".to_string()),
+            Cell::Text("personaje".to_string()),
+            Cell::Text("personaje".to_string()),
+            Cell::Text("lore".to_string()),
+            Cell::Null
+        ]
+    );
+}
+
+#[test]
+fn leaves_the_rows_ungrouped_without_group_by() {
+    // Arrange
+    let base = map(vec![("views", Data::List(vec![map(vec![])]))]);
+
+    // Act
+    let table = run(base);
+
+    // Assert
+    assert_eq!(table.group_by, None);
+    assert!(table.rows.iter().all(|row| row.group == Cell::Null));
+}
+
+#[test]
+fn summarises_the_columns_named_in_the_view() {
+    // Arrange
+    let base = map(vec![(
+        "views",
+        Data::List(vec![map(vec![
+            (
+                "order",
+                Data::List(vec![text("file.name"), text("orden"), text("tipo")]),
+            ),
+            (
+                "summaries",
+                map(vec![("orden", text("Sum")), ("tipo", text("Unique"))]),
+            ),
+        ])]),
+    )]);
+
+    // Act
+    let table = run(base);
+
+    // Assert
+    assert_eq!(
+        table.summaries,
+        vec![
+            None,
+            Some(("Sum".to_string(), Cell::Number(3.0))),
+            Some(("Unique".to_string(), Cell::Number(3.0)))
+        ]
+    );
+}
+
+#[test]
+fn evaluates_the_card_image_and_keeps_the_card_layout() {
+    // Arrange
+    let base = map(vec![(
+        "views",
+        Data::List(vec![map(vec![
+            ("type", text("cards")),
+            ("image", text("note.mentor")),
+            ("cardSize", Data::Number(240.0)),
+            ("imageFit", text("contain")),
+            ("imageAspectRatio", Data::Number(0.75)),
+        ])]),
+    )]);
+
+    // Act
+    let table = run(base);
+
+    // Assert
+    assert_eq!(
+        table.rows[1].image,
+        Cell::Link {
+            target: "Bruno".to_string(),
+            label: None
+        }
+    );
+    assert_eq!(table.rows[0].image, Cell::Null);
+    assert_eq!(
+        table.cards,
+        CardLayout {
+            size: Some(240),
+            fit_contain: true,
+            aspect_ratio: Some(0.75)
+        }
+    );
 }

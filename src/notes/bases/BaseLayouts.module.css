@@ -1,0 +1,91 @@
+.scroller {
+  overflow: auto;
+  min-height: 0;
+}
+
+.cards {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.cover {
+  width: 100%;
+  background: var(--sidebar);
+}
+
+.cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cardBody {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px 12px;
+  min-width: 0;
+}
+
+.cardTitle,
+.listTitle {
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  padding: 0;
+  text-align: start;
+  cursor: pointer;
+}
+
+.cardTitle:hover,
+.listTitle:hover {
+  color: var(--accent-text);
+}
+
+.cardProperties {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.cardProperties dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.cardProperties dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.list {
+  margin: 0;
+  padding: 8px 16px;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.listValue {
+  color: var(--muted);
+  font-size: 0.9rem;
+}

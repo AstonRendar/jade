@@ -1,20 +1,19 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
 import type { BaseColumnView } from "../../shared/bindings/BaseColumnView";
 import type { BaseRowView } from "../../shared/bindings/BaseRowView";
 import type { BaseTableView } from "../../shared/bindings/BaseTableView";
 import type { CellView } from "../../shared/bindings/CellView";
 import type { ErrorView } from "../../shared/bindings/ErrorView";
 import { notesGateway } from "../gateway/notesGateway";
-import { useVault } from "../store/vaultStore";
-import { followLink } from "../ui/followLink";
 import styles from "./BaseView.module.css";
+import { BaseCards } from "./BaseCards";
+import { BaseList } from "./BaseList";
+import { Cell, columnLabel, FILE_LINK_COLUMNS } from "./BaseCell";
 import { compareCells } from "./compareCells";
 import { BASE_EXTENSION } from "./isBase";
 
 const DEFAULT_COLUMN_WIDTH = 160;
-const FILE_LINK_COLUMNS = new Set(["file.name", "file.basename", "file.path"]);
 
 type Sorting = { column: number; descending: boolean } | null;
 
@@ -24,6 +23,7 @@ export function BaseView({ path }: { path: string }) {
   const [table, setTable] = useState<BaseTableView | null>(null);
   const [error, setError] = useState<ErrorView | null>(null);
   const [sorting, setSorting] = useState<Sorting>(null);
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [revision, setRevision] = useState(0);
 
   useEffect(() => {
@@ -56,7 +56,14 @@ export function BaseView({ path }: { path: string }) {
   const title = path
     .slice(path.lastIndexOf("/") + 1)
     .replace(BASE_EXTENSION, "");
-  const rows = table ? sorted(table.rows, sorting) : [];
+  const groups = table ? grouped(table.rows, sorting) : [];
+  const toggle = (key: string) => {
+    const next = new Set(collapsed);
+    if (!next.delete(key)) {
+      next.add(key);
+    }
+    setCollapsed(next);
+  };
 
   return (
     <section className={styles.base}>
@@ -72,6 +79,7 @@ export function BaseView({ path }: { path: string }) {
                 aria-selected={table.view === index}
                 onClick={() => {
                   setSorting(null);
+                  setCollapsed(new Set());
                   setView(summary.name);
                 }}
               >
@@ -90,6 +98,10 @@ export function BaseView({ path }: { path: string }) {
         <p role="alert" className={styles.error}>
           {t(`errors.${error.code}`, error.params)}
         </p>
+      ) : table?.views[table.view]?.kind === "cards" ? (
+        <BaseCards table={table} />
+      ) : table?.views[table.view]?.kind === "list" ? (
+        <BaseList table={table} />
       ) : (
         table && (
           <div className={styles.scroller}>
@@ -125,114 +137,73 @@ export function BaseView({ path }: { path: string }) {
                   ))}
                 </tr>
               </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.path}>
-                    {row.cells.map((cell, index) => (
-                      <td key={table.columns[index]?.key ?? index}>
-                        <Cell
-                          cell={cell}
-                          row={row}
-                          opensRow={FILE_LINK_COLUMNS.has(
-                            table.columns[index]?.key ?? "",
+              {groups.map((group) => (
+                <tbody key={group.key}>
+                  {table.groupBy !== null && (
+                    <tr className={styles.groupRow}>
+                      <th scope="rowgroup" colSpan={table.columns.length}>
+                        <button
+                          type="button"
+                          className={styles.groupTitle}
+                          aria-expanded={!collapsed.has(group.key)}
+                          onClick={() => toggle(group.key)}
+                        >
+                          {group.label.type === "null" ? (
+                            t("bases.noValue")
+                          ) : (
+                            <Cell cell={group.label} opensRow={false} />
                           )}
-                        />
+                          <span className={styles.groupCount}>
+                            {group.rows.length}
+                          </span>
+                        </button>
+                      </th>
+                    </tr>
+                  )}
+                  {!collapsed.has(group.key) &&
+                    group.rows.map((row) => (
+                      <tr key={row.path}>
+                        {row.cells.map((cell, index) => (
+                          <td key={table.columns[index]?.key ?? index}>
+                            <Cell
+                              cell={cell}
+                              row={row}
+                              opensRow={FILE_LINK_COLUMNS.has(
+                                table.columns[index]?.key ?? "",
+                              )}
+                            />
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                </tbody>
+              ))}
+              {table.summaries.some(Boolean) && (
+                <tfoot>
+                  <tr>
+                    {table.summaries.map((summary, index) => (
+                      <td key={table.columns[index]?.key ?? index}>
+                        {summary && (
+                          <span className={styles.summary}>
+                            <span className={styles.summaryName}>
+                              {t(`bases.summaries.${summary.name}`, {
+                                defaultValue: summary.name,
+                              })}
+                            </span>
+                            <Cell cell={summary.value} opensRow={false} />
+                          </span>
+                        )}
                       </td>
                     ))}
                   </tr>
-                ))}
-              </tbody>
+                </tfoot>
+              )}
             </table>
           </div>
         )
       )}
     </section>
   );
-}
-
-function Cell({
-  cell,
-  row,
-  opensRow,
-}: {
-  cell: CellView;
-  row: BaseRowView;
-  opensRow: boolean;
-}) {
-  const { i18n } = useTranslation();
-  switch (cell.type) {
-    case "null":
-      return null;
-    case "boolean":
-      return <input type="checkbox" checked={cell.value} readOnly disabled />;
-    case "number":
-      return <>{new Intl.NumberFormat(i18n.language).format(cell.value)}</>;
-    case "date":
-      return (
-        <>
-          {new Intl.DateTimeFormat(i18n.language, {
-            dateStyle: "medium",
-            timeStyle: "short",
-          }).format(new Date(cell.milliseconds))}
-        </>
-      );
-    case "list":
-      return (
-        <span className={styles.chips}>
-          {cell.items.map((item, index) => (
-            <span key={index} className={styles.chip}>
-              <Cell cell={item} row={row} opensRow={false} />
-            </span>
-          ))}
-        </span>
-      );
-    case "link":
-      return (
-        <button
-          type="button"
-          className={styles.link}
-          onClick={() => followLink(cell.target)}
-        >
-          {cell.label ?? cell.target}
-        </button>
-      );
-    case "file":
-      return (
-        <button
-          type="button"
-          className={styles.link}
-          onClick={() => open(cell.path)}
-        >
-          {cell.path.slice(cell.path.lastIndexOf("/") + 1)}
-        </button>
-      );
-    case "text":
-      return opensRow ? (
-        <button
-          type="button"
-          className={styles.link}
-          onClick={() => open(row.path)}
-        >
-          {cell.value}
-        </button>
-      ) : (
-        <>{cell.value}</>
-      );
-  }
-}
-
-function open(path: string) {
-  useVault.getState().select(path);
-}
-
-function columnLabel(column: BaseColumnView, t: TFunction): string {
-  if (column.displayName) {
-    return column.displayName;
-  }
-  if (column.key.startsWith("file.")) {
-    return t(`bases.properties.${column.key}`, { defaultValue: column.key });
-  }
-  return column.key.replace(/^(note|formula)\./, "");
 }
 
 function tableWidth(columns: BaseColumnView[]): number {
@@ -254,6 +225,25 @@ function ariaSort(sorting: Sorting, column: number) {
     return undefined;
   }
   return sorting.descending ? "descending" : "ascending";
+}
+
+type RowGroup = { key: string; label: CellView; rows: BaseRowView[] };
+
+function grouped(rows: BaseRowView[], sorting: Sorting): RowGroup[] {
+  const groups: RowGroup[] = [];
+  for (const row of rows) {
+    const key = JSON.stringify(row.group);
+    const last = groups[groups.length - 1];
+    if (last?.key === key) {
+      last.rows.push(row);
+    } else {
+      groups.push({ key, label: row.group, rows: [row] });
+    }
+  }
+  return groups.map((group) => ({
+    ...group,
+    rows: sorted(group.rows, sorting),
+  }));
 }
 
 function sorted(rows: BaseRowView[], sorting: Sorting): BaseRowView[] {

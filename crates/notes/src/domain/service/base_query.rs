@@ -1,8 +1,9 @@
 use std::cmp::Ordering;
 
+use super::column_summary::ColumnSummary;
 use super::expression_evaluator::{compare, ExpressionEvaluator, Scope, Value};
 use crate::domain::model::{
-    Base, BaseTable, BaseView, Cell, FileRecord, Filter, TableColumn, TableRow,
+    Base, BaseTable, BaseView, Cell, FileRecord, Filter, SortKey, TableColumn, TableRow,
 };
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -16,7 +17,7 @@ impl BaseQuery {
         records: &[FileRecord],
         this: &FileRecord,
     ) -> BaseTable {
-        let mut rows: Vec<(Vec<Value<'_>>, TableRow)> = records
+        let mut rows: Vec<(SortValues<'_>, TableRow)> = records
             .iter()
             .filter_map(|record| {
                 let scope = Scope {
@@ -31,9 +32,31 @@ impl BaseQuery {
                 included.then(|| row(view, &scope))
             })
             .collect();
-        rows.sort_by(|(a, _), (b, _)| by_sort_keys(view, a, b));
+        rows.sort_by(|(a, _), (b, _)| {
+            let by_group = match (&view.group_by, &a.group, &b.group) {
+                (Some(key), Some(a), Some(b)) => by_key(key, a, b),
+                _ => Ordering::Equal,
+            };
+            by_group.then_with(|| by_sort_keys(view, &a.keys, &b.keys))
+        });
         let total = rows.len();
         rows.truncate(view.limit.unwrap_or(total));
+        let summaries = view
+            .columns
+            .iter()
+            .enumerate()
+            .map(|(index, column)| {
+                let (_, summary) = view.summaries.iter().find(|(key, _)| *key == column.key)?;
+                let cells: Vec<Cell> = rows
+                    .iter()
+                    .filter_map(|(_, row)| row.cells.get(index).cloned())
+                    .collect();
+                Some((
+                    summary.name().to_string(),
+                    ColumnSummary.apply(*summary, &cells),
+                ))
+            })
+            .collect();
         BaseTable {
             columns: view
                 .columns
@@ -48,27 +71,40 @@ impl BaseQuery {
                         .map(|(_, width)| *width),
                 })
                 .collect(),
+            group_by: view.group_by.as_ref().map(|key| key.column.key.clone()),
             rows: rows.into_iter().map(|(_, row)| row).collect(),
+            summaries,
+            cards: view.cards,
             total,
         }
     }
 }
 
-fn row<'a>(view: &BaseView, scope: &Scope<'a>) -> (Vec<Value<'a>>, TableRow) {
-    let sort_values = view
-        .sort
-        .iter()
-        .map(|key| ExpressionEvaluator.evaluate(&key.column.expression, scope))
-        .collect();
+struct SortValues<'a> {
+    group: Option<Value<'a>>,
+    keys: Vec<Value<'a>>,
+}
+
+fn row<'a>(view: &BaseView, scope: &Scope<'a>) -> (SortValues<'a>, TableRow) {
+    let evaluate = |key: &SortKey| ExpressionEvaluator.evaluate(&key.column.expression, scope);
+    let group = view.group_by.as_ref().map(evaluate);
+    let keys = view.sort.iter().map(evaluate).collect();
     let cells = view
         .columns
         .iter()
         .map(|column| cell(ExpressionEvaluator.evaluate(&column.expression, scope)))
         .collect();
     (
-        sort_values,
+        SortValues {
+            group: group.clone(),
+            keys,
+        },
         TableRow {
             path: scope.file.path().clone(),
+            group: group.map(cell).unwrap_or(Cell::Null),
+            image: view.image.as_ref().map_or(Cell::Null, |image| {
+                cell(ExpressionEvaluator.evaluate(&image.expression, scope))
+            }),
             cells,
         },
     )
@@ -78,21 +114,23 @@ fn by_sort_keys(view: &BaseView, a: &[Value<'_>], b: &[Value<'_>]) -> Ordering {
     view.sort
         .iter()
         .zip(a.iter().zip(b))
-        .map(|(key, (a, b))| {
-            let ordering = match (a, b) {
-                (Value::Null, Value::Null) => Ordering::Equal,
-                (Value::Null, _) => return Ordering::Greater,
-                (_, Value::Null) => return Ordering::Less,
-                _ => compare(a, b).unwrap_or(Ordering::Equal),
-            };
-            if key.descending {
-                ordering.reverse()
-            } else {
-                ordering
-            }
-        })
+        .map(|(key, (a, b))| by_key(key, a, b))
         .find(|ordering| ordering.is_ne())
         .unwrap_or(Ordering::Equal)
+}
+
+fn by_key(key: &SortKey, a: &Value<'_>, b: &Value<'_>) -> Ordering {
+    let ordering = match (a, b) {
+        (Value::Null, Value::Null) => Ordering::Equal,
+        (Value::Null, _) => return Ordering::Greater,
+        (_, Value::Null) => return Ordering::Less,
+        _ => compare(a, b).unwrap_or(Ordering::Equal),
+    };
+    if key.descending {
+        ordering.reverse()
+    } else {
+        ordering
+    }
 }
 
 fn matches(filter: &Filter, scope: &Scope<'_>) -> bool {

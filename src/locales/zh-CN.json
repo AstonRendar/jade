@@ -127,6 +127,23 @@
         "properties": "属性",
         "file": "文件"
       }
+    },
+    "noValue": "无值",
+    "summaries": {
+      "Average": "平均值",
+      "Min": "最小值",
+      "Max": "最大值",
+      "Sum": "总和",
+      "Range": "范围",
+      "Median": "中位数",
+      "Stddev": "标准差",
+      "Earliest": "最早",
+      "Latest": "最晚",
+      "Checked": "已勾选",
+      "Unchecked": "未勾选",
+      "Empty": "空",
+      "Filled": "已填写",
+      "Unique": "唯一值"
     }
   },
   "properties": {

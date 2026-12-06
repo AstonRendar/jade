@@ -127,6 +127,23 @@
         "properties": "Propietats",
         "file": "Fitxer"
       }
+    },
+    "noValue": "Sense valor",
+    "summaries": {
+      "Average": "Mitjana",
+      "Min": "Mínim",
+      "Max": "Màxim",
+      "Sum": "Suma",
+      "Range": "Rang",
+      "Median": "Mediana",
+      "Stddev": "Desv. típica",
+      "Earliest": "Més antiga",
+      "Latest": "Més recent",
+      "Checked": "Marcades",
+      "Unchecked": "Sense marcar",
+      "Empty": "Buides",
+      "Filled": "Amb valor",
+      "Unique": "Únics"
     }
   },
   "properties": {
