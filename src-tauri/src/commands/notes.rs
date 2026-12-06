@@ -242,7 +242,10 @@ pub async fn notes_add_note_to_base(
     view: Option<String>,
     title: String,
 ) -> Result<String, ErrorView> {
-    blocking(&jade, move |jade| jade.add_note_to_base(&base, view, &title)).await
+    blocking(&jade, move |jade| {
+        jade.add_note_to_base(&base, view, &title)
+    })
+    .await
 }
 
 #[tauri::command]

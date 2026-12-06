@@ -216,7 +216,12 @@ fn the_note_is_added(world: &mut NotesWorld, title: String, view: String, base: 
 #[then(expr = "the view {string} of the base {string} shows {string}")]
 fn the_view_shows(world: &mut NotesWorld, view: String, base: String, path: String) {
     query(world, base, Some(view));
-    let rows = &world.base.as_ref().expect("the base was queried").table.rows;
+    let rows = &world
+        .base
+        .as_ref()
+        .expect("the base was queried")
+        .table
+        .rows;
     assert!(rows.iter().any(|row| row.path.as_str() == path));
 }
 

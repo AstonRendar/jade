@@ -17,8 +17,11 @@ fn creates_the_note_with_what_the_view_filters_require() {
     let written = expect_a_note_is_written(&mut repository);
 
     // Act
-    let created = AddNoteToBase::new(repository, given_the_base_is_understood())
-        .execute(request("Bases/Cast.base", Some("Heroes"), "Ana"));
+    let created = AddNoteToBase::new(repository, given_the_base_is_understood()).execute(request(
+        "Bases/Cast.base",
+        Some("Heroes"),
+        "Ana",
+    ));
 
     // Assert
     assert_eq!(created, Ok(NoteMother::path("Characters/Ana.md")));
@@ -39,8 +42,11 @@ fn puts_the_note_next_to_the_base_when_no_folder_is_required() {
     let written = expect_a_note_is_written(&mut repository);
 
     // Act
-    let created = AddNoteToBase::new(repository, given_the_base_is_understood())
-        .execute(request("Bases/Cast.base", None, "Idea"));
+    let created = AddNoteToBase::new(repository, given_the_base_is_understood()).execute(request(
+        "Bases/Cast.base",
+        None,
+        "Idea",
+    ));
 
     // Assert
     assert_eq!(created, Ok(NoteMother::path("Bases/Idea.md")));

@@ -29,7 +29,10 @@ fn and(conditions: &[&str]) -> Data {
 fn takes_properties_folder_and_tags_from_the_conditions_every_row_meets() {
     // Arrange
     let base = base(
-        and(&[r#"file.inFolder("Characters/")"#, r##"file.hasTag("saga", "#hero")"##]),
+        and(&[
+            r#"file.inFolder("Characters/")"#,
+            r##"file.hasTag("saga", "#hero")"##,
+        ]),
         and(&[
             r#"tipo == "personaje" && note.edad == 30"#,
             "true == activo",

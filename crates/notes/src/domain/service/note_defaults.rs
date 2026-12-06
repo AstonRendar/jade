@@ -113,6 +113,8 @@ fn add_tag(defaults: &mut NoteDefaults, tag: &str) {
             }
         }
         Some((_, current)) => *current = Data::List(vec![current.clone(), tag]),
-        None => defaults.properties.push((TAGS.to_string(), Data::List(vec![tag]))),
+        None => defaults
+            .properties
+            .push((TAGS.to_string(), Data::List(vec![tag]))),
     }
 }
