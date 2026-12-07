@@ -226,10 +226,11 @@ where
     }
 
     pub fn search(&self, query: &str) -> Result<Vec<SearchHitView>, ErrorView> {
-        let hits = SearchNotes::new(FsNoteRepository).execute(SearchNotesRequest {
-            vault_root: self.vault()?,
-            query: query.to_string(),
-        })?;
+        let hits =
+            SearchNotes::new(FsNoteRepository, YamlDataFormat).execute(SearchNotesRequest {
+                vault_root: self.vault()?,
+                query: query.to_string(),
+            })?;
         Ok(hits.into_iter().map(SearchHitView::from).collect())
     }
 

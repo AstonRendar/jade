@@ -5,7 +5,7 @@ use jade_notes::application::search_notes::{SearchNotes, SearchNotesRequest};
 use jade_notes::domain::service::Backlink;
 use jade_shared::application::use_case::UseCase;
 
-use crate::support::mocks::MockNoteRepository;
+use crate::support::mocks::{MockDataFormat, MockNoteRepository};
 use crate::support::mothers::{NoteMother, VAULT};
 
 #[test]
@@ -71,7 +71,7 @@ fn rejects_blank_search_queries() {
     let repository = MockNoteRepository::new();
 
     // Act
-    let result = SearchNotes::new(repository).execute(SearchNotesRequest {
+    let result = SearchNotes::new(repository, MockDataFormat::new()).execute(SearchNotesRequest {
         vault_root: VAULT.to_string(),
         query: "  ".to_string(),
     });
@@ -87,7 +87,7 @@ fn searches_every_note() {
     given_notes(&mut repository, vec![NoteMother::note("a.md", "jade")]);
 
     // Act
-    let hits = SearchNotes::new(repository)
+    let hits = SearchNotes::new(repository, MockDataFormat::new())
         .execute(SearchNotesRequest {
             vault_root: VAULT.to_string(),
             query: "jade".to_string(),

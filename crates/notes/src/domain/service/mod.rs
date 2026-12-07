@@ -33,7 +33,7 @@ pub use link_resolver::LinkResolver;
 pub use link_rewriter::{LinkRewriter, NoteMove};
 pub use mention_finder::{Mention, MentionFinder};
 pub use note_defaults::{NoteDefaults, NoteDefaultsReader};
-pub use note_search::{NoteSearch, SearchHit};
+pub use note_search::{NoteSearch, SearchHit, SearchableNote};
 pub use property_merge::{merge_properties, properties_of};
 pub use tag_parser::TagParser;
 pub use template_renderer::TemplateRenderer;
