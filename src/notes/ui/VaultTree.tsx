@@ -1,11 +1,19 @@
 import { useBookmarks } from "../store/bookmarkStore";
-import { useMemo, useState, type CSSProperties, type MouseEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog, PromptDialog } from "../../shared/ui/Dialog";
 import { ContextMenu, type MenuItem } from "../../shared/ui/ContextMenu";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { isBase } from "../bases/isBase";
 import { isImage } from "../images/imageFiles";
+import { useTreeReveal } from "../store/treeRevealStore";
 import { useVault } from "../store/vaultStore";
 import { buildTree, parentOf, type TreeNode } from "./buildTree";
 import styles from "./VaultTree.module.css";
@@ -30,6 +38,18 @@ export function VaultTree() {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [menu, setMenu] = useState<Menu | null>(null);
   const [dialog, setDialog] = useState<Dialog | null>(null);
+
+  useEffect(
+    () =>
+      useTreeReveal.subscribe(({ request }) => {
+        if (request) {
+          setExpanded(
+            (current) => new Set([...current, ...ancestorsOf(request.path)]),
+          );
+        }
+      }),
+    [],
+  );
 
   const toggle = (path: string) =>
     setExpanded((current) => {
@@ -135,6 +155,16 @@ type TreeItemProps = {
 
 function TreeItem({ node, depth, expanded, onToggle, onMenu }: TreeItemProps) {
   const selected = useVault((state) => state.selected);
+  const revealed = useTreeReveal((state) =>
+    state.request?.path === node.path ? state.request.id : null,
+  );
+  const item = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (revealed !== null) {
+      item.current?.focus();
+      item.current?.scrollIntoView?.({ block: "nearest" });
+    }
+  }, [revealed]);
   const select = useVault((state) => state.select);
   const isFolder = node.kind === "folder";
   const isOpen = expanded.has(node.path);
@@ -149,6 +179,7 @@ function TreeItem({ node, depth, expanded, onToggle, onMenu }: TreeItemProps) {
   };
   return (
     <li
+      ref={item}
       role="treeitem"
       aria-label={node.name}
       aria-expanded={isFolder ? isOpen : undefined}
@@ -295,4 +326,12 @@ function join(folder: string | null, name: string): string {
 function renamed(node: TreeNode, name: string): string {
   const fileName = node.kind === "note" ? `${name}.md` : name;
   return join(parentOf(node.path) || null, fileName);
+}
+
+function ancestorsOf(path: string): string[] {
+  const folders: string[] = [];
+  for (let folder = parentOf(path); folder; folder = parentOf(folder)) {
+    folders.push(folder);
+  }
+  return folders;
 }

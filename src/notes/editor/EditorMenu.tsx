@@ -4,6 +4,8 @@ import { ContextMenu, type MenuItem } from "../../shared/ui/ContextMenu";
 import { ConfirmDialog, PromptDialog } from "../../shared/ui/Dialog";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { notesGateway } from "../gateway/notesGateway";
+import { useSearch } from "../store/searchStore";
+import { useTreeReveal } from "../store/treeRevealStore";
 import { useVault } from "../store/vaultStore";
 import { parentOf } from "../ui/buildTree";
 import type { EditorMenuRequest } from "./MarkdownEditor";
@@ -50,6 +52,10 @@ export function EditorMenu({
           onClose={onDismiss}
           items={menuItems(request, t, {
             open: withImage((path) => useVault.getState().select(path)),
+            reveal: withImage((path) => {
+              useSearch.getState().close();
+              useTreeReveal.getState().reveal(path);
+            }),
             rename: withImage((path) => setDialog({ kind: "rename", path })),
             remove: withImage((path) => setDialog({ kind: "delete", path })),
             onInsertImage,
@@ -95,6 +101,7 @@ function menuItems(
   t: (key: string) => string,
   actions: {
     open: () => void;
+    reveal: () => void;
     rename: () => void;
     remove: () => void;
     onInsertImage: () => void;
@@ -106,6 +113,7 @@ function menuItems(
     const link = `![[${request.image}]]`;
     items.push(
       { label: t("images.open"), action: actions.open },
+      { label: t("images.reveal"), action: actions.reveal },
       {
         label: t("images.copyLink"),
         action: () => void navigator.clipboard.writeText(link),

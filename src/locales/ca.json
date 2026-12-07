@@ -260,6 +260,7 @@
     "attach": "Insereix una imatge",
     "viewer": "Imatge",
     "open": "Obre la imatge",
+    "reveal": "Mostra a l'arbre de fitxers",
     "copyLink": "Copia l'enllaç",
     "rename": "Canvia el nom de la imatge",
     "delete": "Elimina la imatge"
