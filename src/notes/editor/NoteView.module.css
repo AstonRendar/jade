@@ -437,3 +437,19 @@
     display: none;
   }
 }
+
+.hoverPreview {
+  position: fixed;
+  z-index: 50;
+  width: 400px;
+  max-height: 300px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.hoverPreview .preview {
+  padding: 12px 16px;
+}

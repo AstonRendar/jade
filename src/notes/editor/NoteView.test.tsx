@@ -119,6 +119,12 @@ describe("NoteView", () => {
         if (command === "notes_list_entries") {
           return [];
         }
+        if (command === "notes_resolve_links") {
+          return (values.targets as string[]).map((target) => ({
+            target,
+            path: "plan.md",
+          }));
+        }
         if (command === "notes_list_templates") {
           return ["Plantillas/Reunión.md", "Plantillas/Libro.md"];
         }
@@ -184,6 +190,22 @@ describe("NoteView", () => {
     // Assert
     await waitFor(() => expect(useVault.getState().selected).toBe("plan.md"));
     expect(followed).toEqual(["Plan"]);
+  });
+
+  it("previews a linked note while hovering it with the modifier key", async () => {
+    // Arrange
+    await renderNote("ideas.md");
+    await userEvent.click(screen.getByRole("button", { name: "Preview" }));
+    const link = screen.getByRole("link", { name: "Plan" });
+
+    // Act
+    fireEvent.mouseOver(link, { ctrlKey: true });
+    const popover = await screen.findByRole("dialog", { name: "plan.md" });
+    fireEvent.keyDown(window, { key: "Escape" });
+
+    // Assert
+    expect(popover).toHaveTextContent("plan");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("checks tasks from the editor, its shortcut and the preview", async () => {

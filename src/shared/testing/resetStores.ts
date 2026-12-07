@@ -4,6 +4,7 @@ import { useEditorCommands } from "../../notes/store/editorCommandStore";
 import { useImages } from "../../notes/store/imageStore";
 import { usePinnedCommands } from "../../notes/store/pinnedCommandStore";
 import { useSlashCommands } from "../../notes/store/slashCommandStore";
+import { useHoverPreview } from "../../notes/store/hoverPreviewStore";
 import { usePropertiesDisplay } from "../../notes/store/propertiesDisplayStore";
 import { usePropertyCatalog } from "../../notes/store/propertyStore";
 import { useReveal } from "../../notes/store/revealStore";
@@ -28,6 +29,7 @@ export function resetStores() {
   usePinnedCommands.setState(usePinnedCommands.getInitialState(), true);
   useEditorCommands.setState(useEditorCommands.getInitialState(), true);
   useSlashCommands.setState(useSlashCommands.getInitialState(), true);
+  useHoverPreview.setState(useHoverPreview.getInitialState(), true);
   usePreferences.setState(usePreferences.getInitialState(), true);
   useNotifications.setState(useNotifications.getInitialState(), true);
   useSync.setState(useSync.getInitialState(), true);

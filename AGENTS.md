@@ -428,6 +428,9 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   preview searches the tag (`useSearch.show("#tag")`).
 - Slash commands: `/` at the start of a word in the editor (outside code) suggests every
   palette command; `AppShell` registers them, translated, in `useSlashCommands`.
+- Page preview: hovering a wikilink with `Mod` (editor or preview) shows the linked note
+  in a popover (`HoverPreview`, `useHoverPreview`); it closes shortly after the pointer
+  leaves the link and the popover, or with `Escape`.
 - Footnotes panel: `[^label]:` definitions and inline `^[…]` footnotes of the open note
   (`footnotesOf`); a click reveals the line.
 - Outline: headings can be dragged onto another one to move their whole section

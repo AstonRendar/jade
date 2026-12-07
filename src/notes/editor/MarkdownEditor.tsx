@@ -34,6 +34,7 @@ import { imageEmbedsIn } from "../images/imageFiles";
 import { useEditorCommands } from "../store/editorCommandStore";
 import { useReveal, type RevealRequest } from "../store/revealStore";
 import { imagePreview, setImageUrls } from "./imageWidgets";
+import { useHoverPreview } from "../store/hoverPreviewStore";
 import { useSlashCommands } from "../store/slashCommandStore";
 import styles from "./NoteView.module.css";
 import { changesFolds, folding, foldedLines, restoreFolds } from "./folding";
@@ -188,6 +189,8 @@ export function MarkdownEditor({
           EditorView.domEventHandlers({
             mousedown: (event, editor) =>
               followOnModifierClick(event, editor, latest.current),
+            mousemove: (event, editor) => previewLinkUnder(event, editor),
+            mouseleave: () => useHoverPreview.getState().leave(),
             contextmenu: (event, editor) =>
               openMenu(event, editor, latest.current),
             paste: (event, editor) =>
@@ -362,6 +365,21 @@ function openMenu(
       ),
   });
   return true;
+}
+
+function previewLinkUnder(event: MouseEvent, editor: EditorView): boolean {
+  const position = editor.posAtCoords({ x: event.clientX, y: event.clientY });
+  const line = position === null ? null : editor.state.doc.lineAt(position);
+  const target =
+    line === null || position === null
+      ? null
+      : wikilinkAt(line.text, position - line.from);
+  if (target !== null && (event.metaKey || event.ctrlKey)) {
+    useHoverPreview.getState().show(target, event.clientX, event.clientY);
+  } else if (target === null) {
+    useHoverPreview.getState().leave();
+  }
+  return false;
 }
 
 function followOnModifierClick(

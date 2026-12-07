@@ -23,6 +23,7 @@ import { usePropertyCatalog } from "../store/propertyStore";
 import { useVault } from "../store/vaultStore";
 import { followLink } from "../ui/followLink";
 import { EditorMenu } from "./EditorMenu";
+import { HoverPreview } from "./HoverPreview";
 import { MarkdownEditor, type EditorMenuRequest } from "./MarkdownEditor";
 import styles from "./NoteView.module.css";
 import { countWords } from "./outline";
@@ -295,6 +296,7 @@ export function NoteView() {
           onClose={() => setPickingTemplate(false)}
         />
       )}
+      <HoverPreview />
     </section>
   );
 }

@@ -12,6 +12,7 @@ import { reportingErrors } from "../../shared/ui/notificationStore";
 import { EmbeddedBase } from "../bases/EmbeddedBase";
 import { imageEmbedsIn } from "../images/imageFiles";
 import { ImageLightbox } from "../images/ImageLightbox";
+import { useHoverPreview } from "../store/hoverPreviewStore";
 import { useImages } from "../store/imageStore";
 import { useReveal } from "../store/revealStore";
 import styles from "./NoteView.module.css";
@@ -29,6 +30,15 @@ type PreviewProps = {
   onToggleTask?: (line: number) => void;
   onTag?: (tag: string) => void;
 };
+
+function showLinkPreview(event: MouseEvent<HTMLElement>) {
+  const target = (event.target as HTMLElement).closest<HTMLElement>(
+    "a[data-target]",
+  )?.dataset.target;
+  if (target && (event.metaKey || event.ctrlKey)) {
+    useHoverPreview.getState().show(target, event.clientX, event.clientY);
+  }
+}
 
 export function Preview({
   path,
@@ -105,6 +115,12 @@ export function Preview({
         ref={article}
         className={styles.preview}
         onClick={handleClick}
+        onMouseOver={showLinkPreview}
+        onMouseOut={(event) => {
+          if ((event.target as HTMLElement).closest("a[data-target]")) {
+            useHoverPreview.getState().leave();
+          }
+        }}
         dangerouslySetInnerHTML={{ __html: html }}
       />
       {bases.map((element, index) =>
