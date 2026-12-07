@@ -1,7 +1,9 @@
 .note {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   height: 100%;
+  min-width: 0;
   min-height: 0;
 }
 
@@ -14,7 +16,8 @@
 }
 
 .header h1 {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 4em;
   margin: 0;
   font-size: 1rem;
   font-weight: 600;
@@ -29,6 +32,7 @@
 
 .modes button {
   border-radius: 0;
+  white-space: nowrap;
 }
 
 .modes button:first-child {
@@ -419,8 +423,11 @@
 }
 
 .words {
+  min-width: 0;
+  overflow: hidden;
   color: var(--muted);
   font-size: 0.8rem;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
