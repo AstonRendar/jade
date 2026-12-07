@@ -1,7 +1,7 @@
 use jade_shared::application::use_case::UseCase;
 
-use super::app_settings;
 use super::error::{vault_root, NotesError};
+use super::obsidian_settings::{self, APP_SETTINGS};
 use crate::domain::model::EntryKind;
 use crate::domain::port::{DataFormat, NoteRepository};
 use crate::domain::service::FileResolver;
@@ -33,7 +33,7 @@ impl<R: NoteRepository, F: DataFormat> SaveAttachment<R, F> {
     }
 
     fn attachment_folder(&self, root: &VaultRoot) -> AttachmentFolder {
-        let settings = app_settings::read(&self.repository, &self.format, root);
+        let settings = obsidian_settings::read(&self.repository, &self.format, root, APP_SETTINGS);
         AttachmentFolder::from_setting(settings.get(FOLDER_SETTING).and_then(Data::as_text))
     }
 

@@ -31,3 +31,11 @@ pub async fn preferences_forget_vault(
 ) -> Result<PreferencesView, ErrorView> {
     blocking(&jade, move |jade| jade.forget_vault(&path)).await
 }
+
+#[tauri::command]
+pub async fn preferences_remember_command(
+    jade: State<'_, Arc<AppJade>>,
+    id: String,
+) -> Result<PreferencesView, ErrorView> {
+    blocking(&jade, move |jade| jade.remember_command(&id)).await
+}

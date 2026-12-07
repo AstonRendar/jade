@@ -1,6 +1,7 @@
 mod attachment_steps;
 mod base_steps;
 mod bookmark_steps;
+mod command_palette_steps;
 mod daily_note_steps;
 mod link_steps;
 mod property_steps;

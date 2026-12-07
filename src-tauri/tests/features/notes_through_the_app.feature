@@ -49,6 +49,12 @@ Feature: Notes and history through the app
     When the app on "laptop" shows properties as "sideways"
     Then the app on "laptop" fails with "invalid_settings"
 
+  Scenario: Pinning and running commands from the palette
+    When the app on "laptop" pins the commands "switcher:open, app:open-settings"
+    And the app on "laptop" runs the command "global-search:open"
+    Then the app on "laptop" has the pinned commands "switcher:open, app:open-settings"
+    And the app on "laptop" remembers the recent commands "global-search:open"
+
   Scenario: Configuring a base view from the app
     Given the folder "notes" has the file "Index.base" with "views:\n  - type: table\n    name: All"
     When the app on "laptop" adds the view "Recent" to the base "Index.base"

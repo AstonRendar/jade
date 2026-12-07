@@ -24,6 +24,9 @@ use jade_notes::application::open_daily_note::{OpenDailyNote, OpenDailyNoteReque
 use jade_notes::application::open_vault::{OpenVault, OpenVaultRequest};
 use jade_notes::application::query_base::{BaseSource, QueryBase, QueryBaseRequest};
 use jade_notes::application::read_note::{ReadNote, ReadNoteRequest};
+use jade_notes::application::read_pinned_commands::{
+    ReadPinnedCommands, ReadPinnedCommandsRequest,
+};
 use jade_notes::application::read_properties::{ReadProperties, ReadPropertiesRequest};
 use jade_notes::application::read_properties_display::{
     ReadPropertiesDisplay, ReadPropertiesDisplayRequest,
@@ -37,6 +40,7 @@ use jade_notes::application::save_attachment::{SaveAttachment, SaveAttachmentReq
 use jade_notes::application::save_note::{SaveNote, SaveNoteRequest};
 use jade_notes::application::search_notes::{SearchNotes, SearchNotesRequest};
 use jade_notes::application::set_note_property::{SetNoteProperty, SetNotePropertyRequest};
+use jade_notes::application::set_pinned_commands::{SetPinnedCommands, SetPinnedCommandsRequest};
 use jade_notes::application::set_properties_display::{
     SetPropertiesDisplay, SetPropertiesDisplayRequest,
 };
@@ -45,6 +49,7 @@ use jade_notes::application::write_properties::{WriteProperties, WriteProperties
 use jade_notes::infrastructure::{FsNoteRepository, SystemClock as NotesClock, YamlDataFormat};
 use jade_preferences::application::forget_vault::{ForgetVault, ForgetVaultRequest};
 use jade_preferences::application::get_preferences::GetPreferences;
+use jade_preferences::application::remember_command::{RememberCommand, RememberCommandRequest};
 use jade_preferences::application::remember_vault::{RememberVault, RememberVaultRequest};
 use jade_preferences::application::update_preferences::{
     UpdatePreferences, UpdatePreferencesRequest,
@@ -421,6 +426,28 @@ where
         )
     }
 
+    pub fn pinned_commands(&self) -> Result<Vec<String>, ErrorView> {
+        Ok(
+            ReadPinnedCommands::new(FsNoteRepository, YamlDataFormat).execute(
+                ReadPinnedCommandsRequest {
+                    vault_root: self.vault()?,
+                },
+            )?,
+        )
+    }
+
+    pub fn set_pinned_commands(&self, ids: Vec<String>) -> Result<(), ErrorView> {
+        let _exclusive = self.exclusive()?;
+        Ok(
+            SetPinnedCommands::new(FsNoteRepository, YamlDataFormat).execute(
+                SetPinnedCommandsRequest {
+                    vault_root: self.vault()?,
+                    ids,
+                },
+            )?,
+        )
+    }
+
     pub fn set_property_type(&self, name: &str, kind: &str) -> Result<(), ErrorView> {
         let _exclusive = self.exclusive()?;
         Ok(
@@ -658,6 +685,12 @@ where
                 theme: theme.to_string(),
                 auto_sync_minutes,
             })?;
+        Ok(preferences.into())
+    }
+
+    pub fn remember_command(&self, id: &str) -> Result<PreferencesView, ErrorView> {
+        let preferences = RememberCommand::new(&self.preferences)
+            .execute(RememberCommandRequest { id: id.to_string() })?;
         Ok(preferences.into())
     }
 

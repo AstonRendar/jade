@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::domain::model::Preferences;
 use crate::domain::port::{PreferencesRepository, PreferencesStorageError};
-use crate::domain::value_object::{AutoSyncMinutes, Locale, RecentVaults, Theme};
+use crate::domain::value_object::{AutoSyncMinutes, Locale, RecentCommands, RecentVaults, Theme};
 
 #[derive(Debug, Clone)]
 pub struct JsonFilePreferencesRepository {
@@ -18,6 +18,8 @@ struct PreferencesDocument {
     theme: String,
     auto_sync_minutes: u32,
     recent_vaults: Vec<String>,
+    #[serde(default)]
+    recent_commands: Vec<String>,
 }
 
 impl JsonFilePreferencesRepository {
@@ -55,6 +57,7 @@ fn to_document(preferences: &Preferences) -> PreferencesDocument {
         theme: preferences.theme().as_str().to_string(),
         auto_sync_minutes: preferences.auto_sync_minutes().value(),
         recent_vaults: preferences.recent_vaults().paths().to_vec(),
+        recent_commands: preferences.recent_commands().ids().to_vec(),
     }
 }
 
@@ -71,11 +74,17 @@ fn to_preferences(document: PreferencesDocument) -> Result<Preferences, Preferen
     for path in document.recent_vaults.iter().rev() {
         recent_vaults = recent_vaults.remember(path).map_err(storage)?;
     }
+    let recent_commands = document
+        .recent_commands
+        .iter()
+        .rev()
+        .fold(RecentCommands::default(), |recent, id| recent.remember(id));
     Ok(Preferences::restore(
         locale,
         theme,
         auto_sync_minutes,
         recent_vaults,
+        recent_commands,
     ))
 }
 

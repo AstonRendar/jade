@@ -3,6 +3,7 @@
 use cucumber::{given, then, when, World};
 use jade_preferences::application::error::PreferencesError;
 use jade_preferences::application::get_preferences::GetPreferences;
+use jade_preferences::application::remember_command::{RememberCommand, RememberCommandRequest};
 use jade_preferences::application::remember_vault::{RememberVault, RememberVaultRequest};
 use jade_preferences::application::update_preferences::{
     UpdatePreferences, UpdatePreferencesRequest,
@@ -80,6 +81,13 @@ fn a_vault_is_opened(world: &mut PreferencesWorld, path: String) {
         .expect("vault is remembered");
 }
 
+#[when(expr = "the command {string} is run")]
+fn a_command_is_run(world: &mut PreferencesWorld, id: String) {
+    RememberCommand::new(&world.repository)
+        .execute(RememberCommandRequest { id })
+        .expect("command is remembered");
+}
+
 #[then("the language follows the system")]
 fn the_language_follows_the_system(world: &mut PreferencesWorld) {
     assert_eq!(world.preferences().locale(), None);
@@ -109,6 +117,12 @@ fn the_last_vault_is(world: &mut PreferencesWorld, path: String) {
         world.preferences().last_vault(),
         Some(absolute(&path).as_str())
     );
+}
+
+#[then(expr = "the recent commands are {string}")]
+fn the_recent_commands_are(world: &mut PreferencesWorld, ids: String) {
+    let expected: Vec<&str> = ids.split(", ").collect();
+    assert_eq!(world.preferences().recent_commands().ids(), expected);
 }
 
 #[then(expr = "the recent vaults are {string}")]

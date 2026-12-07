@@ -274,5 +274,18 @@
     "insert": "Insereix una plantilla",
     "placeholder": "Tria una plantilla…",
     "none": "No hi ha plantilles: configura la carpeta de plantilles als ajustos de Plantilles d'Obsidian."
+  },
+  "commands": {
+    "palette": "Paleta d'ordres",
+    "placeholder": "Escriu una ordre…",
+    "pin": "Fixa",
+    "unpin": "Deixa de fixar",
+    "openSwitcher": "Obre una nota",
+    "search": "Cerca a tots els fitxers",
+    "closeTab": "Tanca la pestanya actual",
+    "nextTab": "Vés a la pestanya següent",
+    "previousTab": "Vés a la pestanya anterior",
+    "sync": "Sincronitza ara",
+    "chooseBranch": "Tria la branca"
   }
 }

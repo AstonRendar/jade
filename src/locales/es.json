@@ -274,5 +274,18 @@
     "insert": "Insertar plantilla",
     "placeholder": "Elige una plantilla…",
     "none": "No hay plantillas: configura la carpeta de plantillas en los ajustes de Plantillas de Obsidian."
+  },
+  "commands": {
+    "palette": "Paleta de comandos",
+    "placeholder": "Escribe un comando…",
+    "pin": "Fijar",
+    "unpin": "Dejar de fijar",
+    "openSwitcher": "Abrir nota",
+    "search": "Buscar en todos los archivos",
+    "closeTab": "Cerrar la pestaña actual",
+    "nextTab": "Ir a la pestaña siguiente",
+    "previousTab": "Ir a la pestaña anterior",
+    "sync": "Sincronizar ahora",
+    "chooseBranch": "Elegir rama"
   }
 }

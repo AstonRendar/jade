@@ -13,6 +13,18 @@ const PATHS = {
     </>
   ),
   bookmark: <path d="M6 3h12v18l-6-5-6 5z" />,
+  pin: (
+    <>
+      <path d="M9 3h6l-1 6 4 4H6l4-4z" />
+      <path d="M12 13v8" />
+    </>
+  ),
+  command: (
+    <>
+      <path d="m5 8 4 4-4 4" />
+      <path d="M12 17h7" />
+    </>
+  ),
 };
 
 export type IconName = keyof typeof PATHS;

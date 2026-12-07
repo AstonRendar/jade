@@ -1,7 +1,7 @@
 use jade_shared::application::use_case::UseCase;
 
-use super::app_settings;
 use super::error::{vault_root, NotesError};
+use super::obsidian_settings::{self, APP_SETTINGS};
 use super::read_properties_display::DISPLAY_SETTING;
 use crate::domain::port::{DataFormat, NoteRepository};
 use crate::domain::value_object::{Data, PropertiesDisplay};
@@ -31,10 +31,11 @@ impl<R: NoteRepository, F: DataFormat> UseCase for SetPropertiesDisplay<R, F> {
         let display = PropertiesDisplay::from_name(&request.mode)
             .ok_or(NotesError::InvalidSettings(request.mode))?;
         let root = vault_root(&request.vault_root)?;
-        app_settings::change(
+        obsidian_settings::change(
             &self.repository,
             &self.format,
             &root,
+            APP_SETTINGS,
             DISPLAY_SETTING,
             Data::Text(display.name().to_string()),
         )

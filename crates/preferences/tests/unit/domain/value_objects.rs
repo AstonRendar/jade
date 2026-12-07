@@ -1,4 +1,6 @@
-use jade_preferences::domain::value_object::{AutoSyncMinutes, Locale, RecentVaults, Theme};
+use jade_preferences::domain::value_object::{
+    AutoSyncMinutes, Locale, RecentCommands, RecentVaults, Theme,
+};
 
 #[test]
 fn parses_the_four_supported_locales() {
@@ -116,4 +118,22 @@ fn only_remembers_absolute_paths() {
 
     // Assert
     assert!(result.is_err());
+}
+
+#[test]
+fn remembers_commands_most_recent_first_and_at_most_ten() {
+    // Arrange
+    let mut recent = RecentCommands::default().remember("app:open-settings");
+    for index in 0..10 {
+        recent = recent.remember(&format!("command:{index}"));
+    }
+
+    // Act
+    let recent = recent.remember("command:3").remember("  ");
+
+    // Assert
+    assert_eq!(recent.ids().len(), 10);
+    assert_eq!(recent.ids()[0], "command:3");
+    assert_eq!(recent.ids()[1], "command:9");
+    assert!(!recent.ids().contains(&"app:open-settings".to_string()));
 }

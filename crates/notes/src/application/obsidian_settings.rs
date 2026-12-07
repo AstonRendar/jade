@@ -3,14 +3,16 @@ use crate::domain::port::{DataFormat, NoteRepository, NoteRepositoryError};
 use crate::domain::service::JsonWriter;
 use crate::domain::value_object::{Data, VaultPath, VaultRoot};
 
-pub(crate) const SETTINGS_FILE: &str = ".obsidian/app.json";
+pub(crate) const APP_SETTINGS: &str = ".obsidian/app.json";
+pub(crate) const COMMAND_PALETTE_SETTINGS: &str = ".obsidian/command-palette.json";
 
 pub(crate) fn read(
     repository: &impl NoteRepository,
     format: &impl DataFormat,
     root: &VaultRoot,
+    file: &str,
 ) -> Data {
-    VaultPath::parse(SETTINGS_FILE)
+    VaultPath::parse(file)
         .ok()
         .and_then(|path| repository.read_text(root, &path).ok())
         .and_then(|text| format.parse(&text).ok())
@@ -21,15 +23,16 @@ pub(crate) fn change(
     repository: &impl NoteRepository,
     format: &impl DataFormat,
     root: &VaultRoot,
+    file: &str,
     key: &str,
     value: Data,
 ) -> Result<(), NotesError> {
-    let path = VaultPath::parse(SETTINGS_FILE)?;
+    let path = VaultPath::parse(file)?;
     let mut settings = match repository.read_text(root, &path) {
         Ok(text) => match format.parse(&text) {
             Ok(Data::Map(entries)) => entries,
             Ok(Data::Null) => Vec::new(),
-            _ => return Err(NotesError::InvalidSettings(SETTINGS_FILE.to_string())),
+            _ => return Err(NotesError::InvalidSettings(file.to_string())),
         },
         Err(NoteRepositoryError::NotFound(_)) => Vec::new(),
         Err(error) => return Err(error.into()),

@@ -30,6 +30,7 @@ describe("Workspace", () => {
       theme: "system",
       autoSyncMinutes: 5,
       recentVaults: ["/vaults/work", "/vaults/gone"],
+      recentCommands: [],
     };
     missingVaults = ["/vaults/gone"];
     mockIPC(

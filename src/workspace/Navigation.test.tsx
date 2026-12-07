@@ -24,16 +24,19 @@ describe("navigation, history, sync and settings", () => {
   let searchHits: { path: string; line: number; text: string }[];
   let preferences: PreferencesView;
   let status: RepositoryStatusView;
+  let pinned: string[];
 
   beforeEach(() => {
     resetStores();
     calls = [];
+    pinned = ["global-search:open"];
     searchHits = [{ path: "ideas.md", line: 1, text: "Notes about jade" }];
     preferences = {
       locale: "en",
       theme: "system",
       autoSyncMinutes: 5,
       recentVaults: ["/vaults/work"],
+      recentCommands: [],
     };
     status = {
       isRepository: true,
@@ -71,6 +74,76 @@ describe("navigation, history, sync and settings", () => {
     await waitFor(() =>
       expect(useVault.getState().selected).toBe("projects/plan.md"),
     );
+  });
+
+  it("runs commands from the palette, pinned first and then recent", async () => {
+    // Arrange
+    preferences = { ...preferences, recentCommands: ["jade:sync"] };
+    await openVault();
+
+    // Act
+    await userEvent.keyboard("{Meta>}p{/Meta}");
+    const order = screen
+      .getAllByRole("option")
+      .slice(0, 3)
+      .map((option) => option.firstChild?.textContent);
+    await userEvent.type(screen.getByRole("combobox"), "settin{Enter}");
+
+    // Assert
+    expect(order).toEqual(["Search in all files", "Sync now", "Choose branch"]);
+    expect(
+      await screen.findByRole("dialog", { name: "Settings" }),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(called("preferences_remember_command")).toEqual([
+        { id: "app:open-settings" },
+      ]),
+    );
+  });
+
+  it("pins and unpins commands in the vault's palette settings", async () => {
+    // Arrange
+    await openVault();
+
+    // Act
+    await userEvent.click(
+      screen.getByRole("button", { name: "Command palette" }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Pin: Sync now" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "Unpin: Search in all files",
+      }),
+    );
+
+    // Assert
+    await waitFor(() =>
+      expect(called("notes_set_pinned_commands")).toEqual([
+        { ids: ["global-search:open", "jade:sync"] },
+        { ids: ["jade:sync"] },
+      ]),
+    );
+    expect(
+      screen.getByRole("button", { name: "Unpin: Sync now" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("runs editor commands on the open note from the palette", async () => {
+    // Arrange
+    await openVault();
+    await userEvent.click(screen.getByRole("treeitem", { name: "ideas" }));
+    await screen.findByRole("heading", { level: 1, name: "ideas" });
+
+    // Act
+    await userEvent.keyboard("{Meta>}p{/Meta}");
+    await userEvent.type(screen.getByRole("combobox"), "insert templ{Enter}");
+
+    // Assert
+    expect(
+      await screen.findByRole("dialog", { name: "Insert template" }),
+    ).toBeInTheDocument();
   });
 
   it("opens a base from the tree as a table and a note from the base", async () => {
@@ -452,6 +525,19 @@ describe("navigation, history, sync and settings", () => {
           autoSyncMinutes: args.autoSyncMinutes as number,
         };
         return preferences;
+      case "preferences_remember_command":
+        preferences = {
+          ...preferences,
+          recentCommands: [args.id as string, ...preferences.recentCommands],
+        };
+        return preferences;
+      case "notes_get_pinned_commands":
+        return pinned;
+      case "notes_set_pinned_commands":
+        pinned = args.ids as string[];
+        return null;
+      case "notes_list_templates":
+        return [];
       case "notes_open_vault":
         return { path: "/vaults/work", name: "work" };
       case "notes_list_entries":

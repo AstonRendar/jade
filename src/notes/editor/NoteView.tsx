@@ -14,6 +14,7 @@ import { useReveal } from "../store/revealStore";
 import { localDate } from "../ui/dailyNote";
 import { TemplatePicker } from "./TemplatePicker";
 import { useImages } from "../store/imageStore";
+import { useEditorCommands } from "../store/editorCommandStore";
 import { useEditor } from "../store/editorStore";
 import { usePropertyCatalog } from "../store/propertyStore";
 import { useVault } from "../store/vaultStore";
@@ -47,6 +48,23 @@ export function NoteView() {
   useEffect(() => {
     void reportingErrors(() => usePropertyCatalog.getState().load());
   }, [path]);
+
+  useEffect(
+    () =>
+      useEditorCommands.subscribe(({ pending, handled }) => {
+        if (pending === null) {
+          return;
+        }
+        handled();
+        setMode("edit");
+        if (pending === "template") {
+          setPickingTemplate(true);
+        } else {
+          filePicker.current?.click();
+        }
+      }),
+    [],
+  );
 
   useEffect(() => {
     let current = true;

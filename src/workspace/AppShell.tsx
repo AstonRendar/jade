@@ -11,6 +11,7 @@ import { useImages } from "../notes/store/imageStore";
 import { useVault } from "../notes/store/vaultStore";
 import { QuickSwitcher } from "../notes/ui/QuickSwitcher";
 import { useBookmarks } from "../notes/store/bookmarkStore";
+import { usePinnedCommands } from "../notes/store/pinnedCommandStore";
 import { usePropertiesDisplay } from "../notes/store/propertiesDisplayStore";
 import { useSearch } from "../notes/store/searchStore";
 import { openDailyNote } from "../notes/ui/dailyNote";
@@ -25,13 +26,16 @@ import { useSync } from "../sync/store/syncStore";
 import { SyncStatus } from "../sync/ui/SyncStatus";
 import styles from "./AppShell.module.css";
 import { BranchPicker } from "./BranchPicker";
+import { CommandPalette } from "./CommandPalette";
+import { shellCommands } from "./commands";
 import { SettingsDialog } from "./SettingsDialog";
 import { TabBar } from "./TabBar";
 import { SidePanel } from "./SidePanel";
+import { Icon } from "../shared/ui/Icon";
 
 type Overlay =
-  | { kind: "switcher" | "settings" | "branches" }
-  | { kind: "newNote" | "newFolder"; folder: null };
+  | { kind: "switcher" | "palette" | "settings" | "branches" }
+  | { kind: "newNote" | "newFolder" | "newBase"; folder: null };
 
 export function AppShell() {
   const { t } = useTranslation();
@@ -49,6 +53,7 @@ export function AppShell() {
   useEffect(() => {
     void reportingErrors(() => useSync.getState().refresh());
     void reportingErrors(() => useBookmarks.getState().load());
+    void reportingErrors(() => usePinnedCommands.getState().load());
     void reportingErrors(() => usePropertiesDisplay.getState().load());
     const subscriptions = [
       notesGateway.onChanged((paths) => {
@@ -86,6 +91,7 @@ export function AppShell() {
         if (state.vault?.path !== previous.vault?.path) {
           useImages.getState().forget();
           void reportingErrors(() => useBookmarks.getState().load());
+          void reportingErrors(() => usePinnedCommands.getState().load());
           void reportingErrors(() => usePropertiesDisplay.getState().load());
         }
         if (state.selected !== previous.selected) {
@@ -100,6 +106,11 @@ export function AppShell() {
       void reportingErrors(() => useEditor.getState().load(selectedNote));
     }
   }, [selectedNote]);
+
+  const showSearch = () => {
+    useSearch.getState().show();
+    setNavigationOpen(true);
+  };
 
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
@@ -123,6 +134,9 @@ export function AppShell() {
       if (key === "o") {
         event.preventDefault();
         setOverlay({ kind: "switcher" });
+      } else if (key === "p") {
+        event.preventDefault();
+        setOverlay({ kind: "palette" });
       } else if (key === "f" && event.shiftKey) {
         event.preventDefault();
         useSearch.getState().show();
@@ -137,6 +151,16 @@ export function AppShell() {
   }, []);
 
   const closeOverlay = () => setOverlay(null);
+  const commands = shellCommands(
+    {
+      openSwitcher: () => setOverlay({ kind: "switcher" }),
+      openSearch: showSearch,
+      openSettings: () => setOverlay({ kind: "settings" }),
+      chooseBranch: () => setOverlay({ kind: "branches" }),
+      create: (kind) => setOverlay({ kind, folder: null }),
+    },
+    selectedNote !== null,
+  );
 
   return (
     <div
@@ -155,6 +179,14 @@ export function AppShell() {
       <aside className={styles.sidebar}>
         <header className={styles.header}>
           <span className={styles.vaultName}>{vault?.name}</span>
+          <button
+            type="button"
+            title={t("commands.palette")}
+            aria-label={t("commands.palette")}
+            onClick={() => setOverlay({ kind: "palette" })}
+          >
+            <Icon name="command" />
+          </button>
           <button
             type="button"
             title={t("search.title")}
@@ -236,11 +268,16 @@ export function AppShell() {
       </main>
       {selectedNote && <SidePanel path={selectedNote} />}
       {overlay?.kind === "switcher" && <QuickSwitcher onClose={closeOverlay} />}
+      {overlay?.kind === "palette" && (
+        <CommandPalette commands={commands} onClose={closeOverlay} />
+      )}
       {overlay?.kind === "branches" && <BranchPicker onClose={closeOverlay} />}
       {overlay?.kind === "settings" && (
         <SettingsDialog onClose={closeOverlay} />
       )}
-      {(overlay?.kind === "newNote" || overlay?.kind === "newFolder") && (
+      {(overlay?.kind === "newNote" ||
+        overlay?.kind === "newFolder" ||
+        overlay?.kind === "newBase") && (
         <TreeDialog dialog={overlay} onClose={closeOverlay} />
       )}
     </div>

@@ -1,7 +1,20 @@
 import { useState, type KeyboardEvent } from "react";
+import { Icon } from "./Icon";
 import styles from "./Palette.module.css";
 
-export type PaletteOption = { id: string; label: string; detail?: string };
+export type PaletteOption = {
+  id: string;
+  label: string;
+  detail?: string;
+  shortcut?: string;
+  pinned?: boolean;
+};
+
+type Pinning = {
+  pinLabel: string;
+  unpinLabel: string;
+  onToggle: (option: PaletteOption) => void;
+};
 
 type PaletteProps = {
   label: string;
@@ -11,6 +24,7 @@ type PaletteProps = {
   onQuery: (query: string) => void;
   onPick: (option: PaletteOption) => void;
   onClose: () => void;
+  pinning?: Pinning;
 };
 
 export function Palette({
@@ -21,6 +35,7 @@ export function Palette({
   onQuery,
   onPick,
   onClose,
+  pinning,
 }: PaletteProps) {
   const [active, setActive] = useState(0);
   const current = Math.min(active, Math.max(options.length - 1, 0));
@@ -72,8 +87,26 @@ export function Palette({
               onMouseEnter={() => setActive(index)}
               onClick={() => onPick(option)}
             >
-              <span>{option.label}</span>
-              {option.detail && <small>{option.detail}</small>}
+              <span className={styles.text}>
+                <span>{option.label}</span>
+                {option.detail && <small>{option.detail}</small>}
+              </span>
+              {option.shortcut && <kbd>{option.shortcut}</kbd>}
+              {pinning && (
+                <button
+                  type="button"
+                  className={styles.pin}
+                  aria-pressed={option.pinned === true}
+                  aria-label={`${option.pinned ? pinning.unpinLabel : pinning.pinLabel}: ${option.label}`}
+                  title={option.pinned ? pinning.unpinLabel : pinning.pinLabel}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    pinning.onToggle(option);
+                  }}
+                >
+                  <Icon name="pin" filled={option.pinned === true} />
+                </button>
+              )}
             </li>
           ))}
         </ul>

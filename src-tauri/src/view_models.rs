@@ -150,6 +150,7 @@ pub struct PreferencesView {
     pub theme: String,
     pub auto_sync_minutes: u32,
     pub recent_vaults: Vec<String>,
+    pub recent_commands: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
@@ -284,6 +285,7 @@ impl From<Preferences> for PreferencesView {
             theme: preferences.theme().as_str().to_string(),
             auto_sync_minutes: preferences.auto_sync_minutes().value(),
             recent_vaults: preferences.recent_vaults().paths().to_vec(),
+            recent_commands: preferences.recent_commands().ids().to_vec(),
         }
     }
 }
