@@ -37,3 +37,13 @@ Feature: Unlinked mentions
       """
       Hoy no hay viaje a Roma
       """
+
+  Scenario: The open note lists the other notes it mentions without linking them
+    Given the note "Lugares/Roma.md" contains ""
+    And the note "Otros/Roma.md" contains ""
+    And the note "diario.md" contains ""
+    When the outgoing mentions of "diario.md" with the text "Roma y el viaje a Roma; [[Roma]] y diario." are requested
+    Then the outgoing mentions are:
+      | target          | text         | link                           |
+      | Lugares/Roma.md | Roma         | [[Roma]]                       |
+      | Viaje a Roma.md | viaje a Roma | [[Viaje a Roma\|viaje a Roma]] |

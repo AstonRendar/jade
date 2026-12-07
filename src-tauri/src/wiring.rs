@@ -12,6 +12,9 @@ use jade_notes::application::delete_vault::{DeleteVault, DeleteVaultRequest};
 use jade_notes::application::edit_base_view::{EditBaseView, EditBaseViewRequest};
 use jade_notes::application::error::NotesError;
 use jade_notes::application::find_backlinks::{FindBacklinks, FindBacklinksRequest};
+use jade_notes::application::find_outgoing_mentions::{
+    FindOutgoingMentions, FindOutgoingMentionsRequest,
+};
 use jade_notes::application::find_unlinked_mentions::{
     FindUnlinkedMentions, FindUnlinkedMentionsRequest,
 };
@@ -83,9 +86,9 @@ use crate::errors::{ErrorCode, ErrorView};
 use crate::view_models::{
     AttachmentView, BacklinkView, BaseTableView, BookmarkView, BranchListView, EmbeddedBaseView,
     EntryView, FollowedLinkView, InsertedTemplateView, MentionView, NewBookmarkView,
-    NotePropertiesView, PreferencesView, PropertySummaryView, PropertyValueView, PropertyView,
-    RepositoryStatusView, ResolvedLinkView, RevisionView, SearchHitView, SyncReportView, TagView,
-    TemplateInsertionView, VaultView, ViewEditView,
+    NotePropertiesView, OutgoingMentionView, PreferencesView, PropertySummaryView,
+    PropertyValueView, PropertyView, RepositoryStatusView, ResolvedLinkView, RevisionView,
+    SearchHitView, SyncReportView, TagView, TemplateInsertionView, VaultView, ViewEditView,
 };
 
 const HISTORY_LIMIT: usize = 100;
@@ -234,6 +237,23 @@ where
                 path: path.to_string(),
             })?;
         Ok(mentions.into_iter().map(MentionView::from).collect())
+    }
+
+    pub fn outgoing_mentions(
+        &self,
+        path: &str,
+        content: &str,
+    ) -> Result<Vec<OutgoingMentionView>, ErrorView> {
+        let mentions =
+            FindOutgoingMentions::new(FsNoteRepository).execute(FindOutgoingMentionsRequest {
+                vault_root: self.vault()?,
+                path: path.to_string(),
+                content: content.to_string(),
+            })?;
+        Ok(mentions
+            .into_iter()
+            .map(|mention| OutgoingMentionView::new(mention, content))
+            .collect())
     }
 
     pub fn link_mention(

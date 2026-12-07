@@ -1,6 +1,7 @@
 use std::ops::Range;
 
 use super::frontmatter::Frontmatter;
+use super::link_resolver::LinkResolver;
 use super::wiki_link_parser::{prose_lines, without_inline_code};
 use crate::domain::model::Note;
 use crate::domain::value_object::NotePath;
@@ -13,6 +14,17 @@ pub struct Mention {
     pub text: String,
 }
 
+impl Mention {
+    pub fn link(&self, content: &str, reference: &str) -> String {
+        let text = &content[self.span.clone()];
+        if text == reference {
+            format!("[[{reference}]]")
+        } else {
+            format!("[[{reference}|{text}]]")
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, Default)]
 pub struct MentionFinder;
 
@@ -23,6 +35,34 @@ impl MentionFinder {
             .filter(|note| note.path() != target)
             .flat_map(|note| self.in_note(target.title(), note))
             .collect()
+    }
+
+    pub fn outgoing(&self, note: &Note, notes: &[NotePath]) -> Vec<(NotePath, Mention)> {
+        let resolver = LinkResolver::new(notes);
+        let mut titles: Vec<String> = notes
+            .iter()
+            .map(|path| path.title().to_lowercase())
+            .collect();
+        titles.sort();
+        titles.dedup();
+        let mut found: Vec<(NotePath, Mention)> = titles
+            .iter()
+            .filter_map(|title| resolver.resolve(title))
+            .filter(|target| target != note.path())
+            .flat_map(|target| {
+                self.in_note(target.title(), note)
+                    .into_iter()
+                    .map(move |mention| (target.clone(), mention))
+            })
+            .collect();
+        found.sort_by_key(|(_, mention)| (mention.span.start, std::cmp::Reverse(mention.span.end)));
+        let mut covered = 0;
+        found.retain(|(_, mention)| {
+            let keep = mention.span.start >= covered;
+            covered = covered.max(mention.span.end);
+            keep
+        });
+        found
     }
 
     pub fn in_note(&self, title: &str, note: &Note) -> Vec<Mention> {

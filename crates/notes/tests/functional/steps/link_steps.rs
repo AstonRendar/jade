@@ -1,6 +1,9 @@
 use cucumber::gherkin::Step;
 use cucumber::{then, when};
 use jade_notes::application::find_backlinks::{FindBacklinks, FindBacklinksRequest};
+use jade_notes::application::find_outgoing_mentions::{
+    FindOutgoingMentions, FindOutgoingMentionsRequest,
+};
 use jade_notes::application::find_unlinked_mentions::{
     FindUnlinkedMentions, FindUnlinkedMentionsRequest,
 };
@@ -150,4 +153,31 @@ fn the_unlinked_mention_is_linked(world: &mut NotesWorld, position: usize) {
 #[then("the mention was not linked")]
 fn the_mention_was_not_linked(world: &mut NotesWorld) {
     assert_eq!(world.linked, Some(false));
+}
+
+#[when(expr = "the outgoing mentions of {string} with the text {string} are requested")]
+fn outgoing_mentions_are_requested(world: &mut NotesWorld, path: String, content: String) {
+    world.outgoing = FindOutgoingMentions::new(FsNoteRepository)
+        .execute(FindOutgoingMentionsRequest {
+            vault_root: world.root(),
+            path,
+            content,
+        })
+        .expect("mentions are found");
+}
+
+#[then("the outgoing mentions are:")]
+fn the_outgoing_mentions_are(world: &mut NotesWorld, step: &Step) {
+    let actual: Vec<Vec<String>> = world
+        .outgoing
+        .iter()
+        .map(|outgoing| {
+            vec![
+                outgoing.target.as_str().to_string(),
+                outgoing.text.clone(),
+                outgoing.link.clone(),
+            ]
+        })
+        .collect();
+    assert_eq!(actual, table_rows(step));
 }

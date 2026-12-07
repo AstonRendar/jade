@@ -47,6 +47,18 @@ describe("side views", () => {
       if (command === "notes_list_entries") {
         return [];
       }
+      if (command === "notes_find_outgoing_mentions") {
+        const start = (values.content as string).indexOf("Origen");
+        return [
+          {
+            target: "Lugares/Origen.md",
+            start,
+            end: start + 6,
+            text: "Origen",
+            link: "[[Origen]]",
+          },
+        ];
+      }
       return null;
     });
   });
@@ -88,6 +100,22 @@ describe("side views", () => {
     expect(opened).toBe("Personajes/Ana.md");
     expect(screen.getByText("Not created yet")).toBeInTheDocument();
     await waitFor(() => expect(followed).toEqual(["Nadie"]));
+  });
+
+  it("links a mention of another note in the open note", async () => {
+    // Arrange
+    await renderWith(<OutgoingLinksPanel />);
+    await userEvent.click(
+      await screen.findByText("Unlinked mentions (1)", { exact: false }),
+    );
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Link" }));
+
+    // Assert
+    expect(useEditor.getState().draft).toBe(
+      "---\ntipo: torre\n---\n# Torre\nVer [[Ana]] y [[Nadie]].\n## [[Origen]]\n",
+    );
   });
 
   it("shows nested tags as a tree and searches the clicked tag", async () => {

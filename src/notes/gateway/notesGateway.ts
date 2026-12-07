@@ -10,6 +10,7 @@ import type { EntryView } from "../../shared/bindings/EntryView";
 import type { FlushRequestView } from "../../shared/bindings/FlushRequestView";
 import type { BacklinkView } from "../../shared/bindings/BacklinkView";
 import type { MentionView } from "../../shared/bindings/MentionView";
+import type { OutgoingMentionView } from "../../shared/bindings/OutgoingMentionView";
 import type { ViewEditView } from "../../shared/bindings/ViewEditView";
 import type { EmbeddedBaseView } from "../../shared/bindings/EmbeddedBaseView";
 import type { BaseTableView } from "../../shared/bindings/BaseTableView";
@@ -102,6 +103,11 @@ export const notesGateway = {
     call<BacklinkView[]>("notes_find_backlinks", { path }),
   findUnlinkedMentions: (path: string) =>
     call<MentionView[]>("notes_find_unlinked_mentions", { path }),
+  findOutgoingMentions: (path: string, content: string) =>
+    call<OutgoingMentionView[]>("notes_find_outgoing_mentions", {
+      path,
+      content,
+    }),
   linkMention: (source: string, target: string, start: number) =>
     call<boolean>("notes_link_mention", { source, target, start }),
   saveNote: (path: string, content: string) =>

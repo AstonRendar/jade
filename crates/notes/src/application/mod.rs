@@ -10,6 +10,7 @@ pub mod delete_vault;
 pub mod edit_base_view;
 pub mod error;
 pub mod find_backlinks;
+pub mod find_outgoing_mentions;
 pub mod find_unlinked_mentions;
 pub mod follow_link;
 pub mod insert_template;

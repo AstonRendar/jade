@@ -1,3 +1,4 @@
+use jade_notes::application::find_outgoing_mentions::OutgoingMention;
 use jade_notes::application::follow_link::FollowedLink;
 use jade_notes::application::list_properties::PropertySummary;
 use jade_notes::application::list_tags::TagSummary;
@@ -208,6 +209,30 @@ impl From<Backlink> for BacklinkView {
             source: backlink.source.as_str().to_string(),
             line: backlink.line,
             text: backlink.text,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct OutgoingMentionView {
+    pub target: String,
+    pub start: usize,
+    pub end: usize,
+    pub text: String,
+    pub link: String,
+}
+
+impl OutgoingMentionView {
+    pub fn new(outgoing: OutgoingMention, content: &str) -> Self {
+        let utf16 = |offset: usize| content[..offset].encode_utf16().count();
+        Self {
+            target: outgoing.target.as_str().to_string(),
+            start: utf16(outgoing.mention.span.start),
+            end: utf16(outgoing.mention.span.end),
+            text: outgoing.text,
+            link: outgoing.link,
         }
     }
 }

@@ -33,6 +33,14 @@ impl LinkResolver {
         Self { by_path, by_name }
     }
 
+    pub fn reference<'a>(&self, note: &'a NotePath) -> &'a str {
+        if self.resolve(note.title()).as_ref() == Some(note) {
+            note.title()
+        } else {
+            note.without_extension()
+        }
+    }
+
     pub fn resolve(&self, target: &str) -> Option<NotePath> {
         let key = target_key(target);
         if key.is_empty() {

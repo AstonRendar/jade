@@ -8,8 +8,8 @@ use crate::errors::ErrorView;
 use crate::view_models::{
     AttachmentView, BacklinkView, BaseTableView, BookmarkView, EmbeddedBaseView, EntryView,
     FollowedLinkView, InsertedTemplateView, MentionView, NewBookmarkView, NotePropertiesView,
-    PreferencesView, PropertySummaryView, PropertyValueView, PropertyView, ResolvedLinkView,
-    SearchHitView, TagView, TemplateInsertionView, VaultView, ViewEditView,
+    OutgoingMentionView, PreferencesView, PropertySummaryView, PropertyValueView, PropertyView,
+    ResolvedLinkView, SearchHitView, TagView, TemplateInsertionView, VaultView, ViewEditView,
 };
 use crate::watcher::VaultWatcher;
 
@@ -300,6 +300,15 @@ pub async fn notes_find_unlinked_mentions(
     path: String,
 ) -> Result<Vec<MentionView>, ErrorView> {
     blocking(&jade, move |jade| jade.unlinked_mentions(&path)).await
+}
+
+#[tauri::command]
+pub async fn notes_find_outgoing_mentions(
+    jade: State<'_, Arc<AppJade>>,
+    path: String,
+    content: String,
+) -> Result<Vec<OutgoingMentionView>, ErrorView> {
+    blocking(&jade, move |jade| jade.outgoing_mentions(&path, &content)).await
 }
 
 #[tauri::command]

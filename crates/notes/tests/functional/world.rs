@@ -1,4 +1,5 @@
 use jade_notes::application::error::NotesError;
+use jade_notes::application::find_outgoing_mentions::OutgoingMention;
 use jade_notes::application::follow_link::FollowedLink;
 use jade_notes::application::list_properties::PropertySummary;
 use jade_notes::application::list_tags::TagSummary;
@@ -32,6 +33,7 @@ pub struct NotesWorld {
     pub mentions: Vec<Mention>,
     pub linked: Option<bool>,
     pub mentioned: Option<String>,
+    pub outgoing: Vec<OutgoingMention>,
 }
 
 impl NotesWorld {
@@ -56,6 +58,7 @@ impl NotesWorld {
             mentions: Vec::new(),
             linked: None,
             mentioned: None,
+            outgoing: Vec::new(),
         }
     }
 

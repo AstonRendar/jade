@@ -276,6 +276,8 @@ jade/
   `FindUnlinkedMentions` (whole-word mentions of the title, ignoring case, outside
   frontmatter, code and links), `LinkMention` (turns one into `[[Title]]`, or
   `[[Title|text]]` when the text differs; `false` when it is no longer there),
+  `FindOutgoingMentions` (titles of other notes named in a note's text, longest first,
+  with the link that would replace each),
   `ResolveLinks`, `FollowLink` (creates the note if missing), `QueryBase` (one view of a
   `.base` file or a ` ```base ` code block over every file in the vault, with `this` the file
   it is shown in: the base itself or the note embedding it; malformed notes count without properties),
@@ -343,7 +345,8 @@ Tauri commands are named `<context>_<action>` in snake_case:
 - `notes_open_vault`, `notes_create_vault`, `notes_delete_vault` (mobile only: deletes a
   vault kept in the app storage, closes it if open and forgets it), `notes_list_entries`, `notes_read_note`, `notes_save_note`,
   `notes_create_note`, `notes_create_base`, `notes_create_folder`, `notes_rename_entry`,
-  `notes_delete_entry`, `notes_search`, `notes_find_backlinks`, `notes_find_unlinked_mentions`, `notes_link_mention`,
+  `notes_delete_entry`, `notes_search`, `notes_find_backlinks`, `notes_find_unlinked_mentions`, `notes_find_outgoing_mentions` (offsets in UTF-16 units of
+  the given text), `notes_link_mention`,
   `notes_resolve_links`,
   `notes_follow_link`, `notes_query_base` (`BaseTableView`), `notes_query_embedded_base` (a
   `.base` file or a code block shown in a note), `notes_add_note_to_base` (returns the new note's path), `notes_edit_base_view` (configure, add,

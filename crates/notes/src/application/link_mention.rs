@@ -47,18 +47,7 @@ impl<R: NoteRepository> UseCase for LinkMention<R> {
             .filter(|entry| entry.kind == EntryKind::Note)
             .filter_map(|entry| NotePath::from_vault_path(entry.path).ok())
             .collect();
-        let title = target.title();
-        let reference = if LinkResolver::new(&paths).resolve(title).as_ref() == Some(&target) {
-            title
-        } else {
-            target.without_extension()
-        };
-        let text = &note.content()[mention.span.clone()];
-        let link = if text == reference {
-            format!("[[{reference}]]")
-        } else {
-            format!("[[{reference}|{text}]]")
-        };
+        let link = mention.link(note.content(), LinkResolver::new(&paths).reference(&target));
         let mut content = note.content().to_string();
         content.replace_range(mention.span, &link);
         self.repository.write(&root, &source, &content)?;
