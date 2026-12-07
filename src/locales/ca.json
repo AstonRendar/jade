@@ -95,7 +95,8 @@
       "replacedOnLine": "coincidència substituïda a la línia $",
       "goToLine": "Vés a la línia",
       "go": "Vés"
-    }
+    },
+    "toggleTask": "Marca o desmarca la tasca"
   },
   "navigation": {
     "quickSwitcher": "Obrir nota",

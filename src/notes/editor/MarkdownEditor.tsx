@@ -29,6 +29,7 @@ import { useEditorCommands } from "../store/editorCommandStore";
 import { useReveal, type RevealRequest } from "../store/revealStore";
 import { imagePreview, setImageUrls } from "./imageWidgets";
 import styles from "./NoteView.module.css";
+import { taskLists, toggleTasks } from "./taskLists";
 import { completeNote, WIKILINK, wikilinkAt } from "./wikilinks";
 
 export type EditorMenuRequest = {
@@ -131,6 +132,7 @@ export function MarkdownEditor({
           phrases.current.of(EditorState.phrases.of(initialPhrases.current)),
           keymap.of([
             { key: "Mod-Alt-f", run: openReplacePanel },
+            { key: "Mod-l", run: toggleTasks },
             ...defaultKeymap,
             ...historyKeymap,
             ...searchKeymap,
@@ -138,6 +140,7 @@ export function MarkdownEditor({
           ]),
           wikilinkHighlighter,
           imagePreview,
+          taskLists,
           editorTheme,
           EditorView.updateListener.of((update) => {
             if (update.docChanged) {
@@ -192,14 +195,11 @@ export function MarkdownEditor({
   useEffect(() => {
     const run = (pending: string | null) => {
       const editor = view.current;
-      if (editor && (pending === "search" || pending === "replace")) {
-        useEditorCommands.getState().handled();
-        if (pending === "search") {
-          openSearchPanel(editor);
-        } else {
-          openReplacePanel(editor);
-        }
+      if (!editor || !pending || !(pending in EDITOR_ACTIONS)) {
+        return;
       }
+      useEditorCommands.getState().handled();
+      EDITOR_ACTIONS[pending as keyof typeof EDITOR_ACTIONS](editor);
     };
     run(useEditorCommands.getState().pending);
     return useEditorCommands.subscribe(({ pending }) => run(pending));
@@ -384,6 +384,15 @@ const markdownStyle = HighlightStyle.define([
   { tag: [tags.processingInstruction, tags.meta], color: "var(--muted)" },
 ]);
 
+const EDITOR_ACTIONS = {
+  search: openSearchPanel,
+  replace: openReplacePanel,
+  task: (editor: EditorView) => {
+    editor.focus();
+    return toggleTasks(editor);
+  },
+};
+
 const SEARCH_PHRASES: Record<string, string> = {
   Find: "find",
   Replace: "replace",
@@ -437,6 +446,13 @@ const editorTheme = EditorView.theme({
   },
   ".cm-wikilink": { color: "var(--accent-text)" },
   ".cm-image": { padding: "6px 0" },
+  ".cm-task": {
+    accentColor: "var(--accent)",
+    margin: "0 0.3em 0 0",
+    verticalAlign: "middle",
+    cursor: "pointer",
+  },
+  ".cm-task-done": { color: "var(--muted)", textDecoration: "line-through" },
   ".cm-panels": { backgroundColor: "var(--surface)", color: "var(--text)" },
   ".cm-panels.cm-panels-top": { borderBottom: "1px solid var(--border)" },
   ".cm-search": { padding: "6px 12px", fontSize: "0.85rem" },

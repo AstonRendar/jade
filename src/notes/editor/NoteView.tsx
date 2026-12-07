@@ -12,6 +12,7 @@ import { findFileBookmark, useBookmarks } from "../store/bookmarkStore";
 import { usePropertiesDisplay } from "../store/propertiesDisplayStore";
 import { useReveal } from "../store/revealStore";
 import { localDate } from "../ui/dailyNote";
+import { flipTask } from "./taskLists";
 import { TemplatePicker } from "./TemplatePicker";
 import { useImages } from "../store/imageStore";
 import { useEditorCommands } from "../store/editorCommandStore";
@@ -246,7 +247,16 @@ export function NoteView() {
               onMenu={setMenu}
             />
           ) : (
-            <Preview path={path} source={body} onFollow={followLink} />
+            <Preview
+              path={path}
+              source={body}
+              onFollow={followLink}
+              onToggleTask={(line) => {
+                const lines = body.split("\n");
+                lines[line] = flipTask(lines[line] ?? "");
+                editBody(lines.join("\n"));
+              }}
+            />
           )}
         </div>
       )}

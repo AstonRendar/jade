@@ -116,6 +116,12 @@ export function shellCommands(
         run: () => useEditorCommands.getState().request("replace"),
       },
       {
+        id: "editor:toggle-checklist-status",
+        label: "editor.toggleTask",
+        hotkey: "Mod+L",
+        run: () => useEditorCommands.getState().request("task"),
+      },
+      {
         id: "templates:insert-template",
         label: "templates.insert",
         run: () => useEditorCommands.getState().request("template"),

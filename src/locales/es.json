@@ -95,7 +95,8 @@
       "replacedOnLine": "coincidencia reemplazada en la línea $",
       "goToLine": "Ir a la línea",
       "go": "Ir"
-    }
+    },
+    "toggleTask": "Marcar o desmarcar tarea"
   },
   "navigation": {
     "quickSwitcher": "Abrir nota",

@@ -95,7 +95,8 @@
       "replacedOnLine": "已替换第 $ 行的匹配",
       "goToLine": "跳转到行",
       "go": "跳转"
-    }
+    },
+    "toggleTask": "切换任务状态"
   },
   "navigation": {
     "quickSwitcher": "打开笔记",

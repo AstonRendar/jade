@@ -66,8 +66,9 @@ export function installRules(markdown: MarkdownIt): void {
     return `<span class="tag">#${escape(name)}</span>`;
   };
   markdown.renderer.rules.task_checkbox = (tokens, index) => {
-    const checked = tokens[index]?.meta?.checked === true;
-    return `<input class="task" type="checkbox" disabled${checked ? " checked" : ""}> `;
+    const token = tokens[index];
+    const checked = token?.meta?.checked === true;
+    return `<input class="task" type="checkbox" data-line="${token?.meta?.line ?? ""}"${checked ? " checked" : ""}> `;
   };
   markdown.renderer.rules.blockquote_open = (
     tokens,
@@ -301,9 +302,9 @@ function taskLists(state: StateCore): void {
     }
     first.content = first.content.slice(match[0].length);
     const checkbox = new state.Token("task_checkbox", "input", 0);
-    checkbox.meta = { checked: match[1] !== " " };
-    token.children?.unshift(checkbox);
     const item = tokens[index - 2] as Token;
+    checkbox.meta = { checked: match[1] !== " ", line: item.map?.[0] };
+    token.children?.unshift(checkbox);
     item.attrJoin("class", match[1] === " " ? "task-item" : "task-item done");
   });
 }
