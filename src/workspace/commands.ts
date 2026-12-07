@@ -24,6 +24,7 @@ export type ShellActions = {
 export function shellCommands(
   actions: ShellActions,
   noteOpen: boolean,
+  canPrint = false,
 ): Command[] {
   const commands: Command[] = [
     {
@@ -168,7 +169,19 @@ export function shellCommands(
         label: "images.attach",
         run: () => useEditorCommands.getState().request("attachment"),
       },
+      {
+        id: "audio-recorder:start",
+        label: "recorder.toggle",
+        run: () => useEditorCommands.getState().request("record"),
+      },
     );
+    if (canPrint) {
+      commands.push({
+        id: "workspace:export-pdf",
+        label: "exportPdf.command",
+        run: () => useEditorCommands.getState().request("exportPdf"),
+      });
+    }
   }
   return commands;
 }

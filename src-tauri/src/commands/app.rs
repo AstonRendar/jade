@@ -1,4 +1,4 @@
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, Webview};
 
 use crate::errors::ErrorView;
 use crate::platform::{capabilities, CapabilitiesView};
@@ -10,4 +10,11 @@ pub fn app_capabilities(app: AppHandle) -> Result<CapabilitiesView, ErrorView> {
         .app_data_dir()
         .map_err(|error| ErrorView::unexpected(error.to_string()))?;
     Ok(capabilities(cfg!(mobile), &data_dir))
+}
+
+#[tauri::command]
+pub fn app_print(webview: Webview) -> Result<(), ErrorView> {
+    webview
+        .print()
+        .map_err(|error| ErrorView::unexpected(error.to_string()))
 }

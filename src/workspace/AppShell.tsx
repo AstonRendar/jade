@@ -25,6 +25,7 @@ import {
 import { syncGateway } from "../sync/gateway/syncGateway";
 import { useSync } from "../sync/store/syncStore";
 import { SyncStatus } from "../sync/ui/SyncStatus";
+import { usePlatform } from "./platformStore";
 import styles from "./AppShell.module.css";
 import { BranchPicker } from "./BranchPicker";
 import { CommandPalette } from "./CommandPalette";
@@ -165,6 +166,9 @@ export function AppShell() {
   }, []);
 
   const closeOverlay = () => setOverlay(null);
+  const canPrint = usePlatform(
+    (state) => state.capabilities?.canPrint ?? false,
+  );
   const commands = shellCommands(
     {
       openSwitcher: () => setOverlay({ kind: "switcher" }),
@@ -175,6 +179,7 @@ export function AppShell() {
       create: (kind) => setOverlay({ kind, folder: null }),
     },
     selectedNote !== null,
+    canPrint,
   );
   useEffect(() =>
     useSlashCommands

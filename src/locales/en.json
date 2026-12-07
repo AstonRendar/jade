@@ -332,5 +332,28 @@
   },
   "embeds": {
     "missing": "“{{name}}” could not be found."
+  },
+  "recorder": {
+    "start": "Start recording",
+    "stop": "Stop recording",
+    "toggle": "Start or stop recording audio"
+  },
+  "exportPdf": {
+    "title": "Export to PDF",
+    "size": "Page size",
+    "orientation": "Orientation",
+    "margin": "Margins",
+    "orientations": {
+      "portrait": "Portrait",
+      "landscape": "Landscape"
+    },
+    "margins": {
+      "normal": "Normal",
+      "narrow": "Narrow",
+      "none": "None"
+    },
+    "includeTitle": "Include the note name as title",
+    "export": "Export",
+    "command": "Export to PDF"
   }
 }

@@ -237,8 +237,10 @@ fn desktop_opens_any_folder_and_mobile_keeps_vaults_in_app_storage() {
 
     // Assert
     assert!(desktop.can_open_folders);
+    assert!(desktop.can_print);
     assert_eq!(desktop.managed_vaults_folder, None);
     assert!(!mobile.can_open_folders);
+    assert!(!mobile.can_print);
     assert_eq!(
         mobile.managed_vaults_folder,
         Some(data.join("vaults").display().to_string())

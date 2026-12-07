@@ -30,6 +30,9 @@ import {
   type Selection,
 } from "./MarkdownEditor";
 import { PromptDialog } from "../../shared/ui/Dialog";
+import { canRecord } from "../recorder/recording";
+import { useRecorder } from "../recorder/recorderStore";
+import { ExportPdfDialog } from "../export/ExportPdfDialog";
 import styles from "./NoteView.module.css";
 import { bodyOf, countWords, subpathLine } from "./outline";
 import { Preview } from "./Preview";
@@ -55,6 +58,7 @@ export function NoteView() {
   const filePicker = useRef<HTMLInputElement>(null);
   const cursor = useRef(0);
   const [extracting, setExtracting] = useState<Selection | null>(null);
+  const [exporting, setExporting] = useState(false);
   const pendingReveal = useReveal((state) => state.pending);
   const [pickingTemplate, setPickingTemplate] = useState(false);
   const [menu, setMenu] = useState<EditorMenuRequest | null>(null);
@@ -97,6 +101,12 @@ export function NoteView() {
         } else if (pending === "attachment") {
           handled();
           filePicker.current?.click();
+        } else if (pending === "exportPdf") {
+          handled();
+          setExporting(true);
+        } else if (pending === "record") {
+          handled();
+          void reportingErrors(() => useRecorder.getState().toggle());
         }
       }),
     [],
@@ -234,6 +244,7 @@ export function NoteView() {
             <Icon name="image" />
           </button>
         )}
+        {mode === "edit" && canRecord() && <RecordButton />}
         <input
           ref={filePicker}
           type="file"
@@ -340,8 +351,35 @@ export function NoteView() {
           onCancel={() => setExtracting(null)}
         />
       )}
+      {exporting && (
+        <ExportPdfDialog
+          path={path}
+          source={draft.slice(head?.bodyStart ?? 0)}
+          onClose={() => setExporting(false)}
+        />
+      )}
       <HoverPreview />
     </section>
+  );
+}
+
+function RecordButton() {
+  const { t } = useTranslation();
+  const recording = useRecorder((state) => state.recording);
+  const label = recording ? t("recorder.stop") : t("recorder.start");
+  return (
+    <button
+      type="button"
+      className={`${styles.attach} ${recording ? styles.recording : ""}`}
+      title={label}
+      aria-label={label}
+      aria-pressed={recording}
+      onClick={() =>
+        void reportingErrors(() => useRecorder.getState().toggle())
+      }
+    >
+      <Icon name={recording ? "stop" : "microphone"} />
+    </button>
   );
 }
 

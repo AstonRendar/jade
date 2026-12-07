@@ -499,3 +499,14 @@
   color: var(--muted);
   font-style: italic;
 }
+
+.recording {
+  color: var(--danger-text);
+  animation: recording 1.2s ease-in-out infinite;
+}
+
+@keyframes recording {
+  50% {
+    opacity: 0.4;
+  }
+}

@@ -31,6 +31,7 @@ import { tags } from "@lezer/highlight";
 import { useEffect, useRef, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { imageEmbedsIn } from "../images/imageFiles";
+import { useAttachmentQueue } from "../store/attachmentQueueStore";
 import { useEditorCommands } from "../store/editorCommandStore";
 import { useReveal, type RevealRequest } from "../store/revealStore";
 import { imagePreview, setImageUrls } from "./imageWidgets";
@@ -267,6 +268,22 @@ export function MarkdownEditor({
     };
     run(useEditorCommands.getState().pending);
     return useEditorCommands.subscribe(({ pending }) => run(pending));
+  }, []);
+
+  useEffect(() => {
+    const insertQueued = () => {
+      const editor = view.current;
+      if (editor && useAttachmentQueue.getState().files.length > 0) {
+        attachFiles(
+          useAttachmentQueue.getState().take(),
+          editor,
+          editor.state.selection.main.head,
+          latest.current.onAttach,
+        );
+      }
+    };
+    insertQueued();
+    return useAttachmentQueue.subscribe(insertQueued);
   }, []);
 
   useEffect(() => {
