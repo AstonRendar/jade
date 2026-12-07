@@ -467,6 +467,9 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   `formatTable`: padded cells, alignment row) and move between cells, adding a row after the
   last one; palette commands insert a table, add/delete rows and columns and align the column
   under the cursor (Obsidian's `editor:insert-table`, `editor:table-*` ids).
+- Conflict copies: a note named like a `ConflictCopyName` whose original exists shows a banner;
+  `ConflictMergeDialog` diffs both (`diffLines`, line LCS), lets each change keep this note, the
+  copy or both (`mergeHunks`), saves the original and deletes the copy.
 - Export to PDF (`workspace:export-pdf`, desktop only: `canPrint`): `ExportPdfDialog` picks page
   size, orientation, margins and title, renders the note into a `[data-print-root]` portal
   shown only under `@media print` with a `pageStyle` `@page` rule, and `app_print` opens the

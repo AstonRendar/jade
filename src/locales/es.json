@@ -386,5 +386,19 @@
     "open": "Abrir vista de grafo",
     "local": "Grafo local",
     "depth": "Profundidad"
+  },
+  "conflicts": {
+    "title": "Fusionar copia en conflicto",
+    "ours": "Esta nota",
+    "theirs": "Copia en conflicto",
+    "change": "Cambio {{number}}",
+    "choice": {
+      "ours": "Esta nota",
+      "theirs": "Copia",
+      "both": "Ambas"
+    },
+    "save": "Guardar y borrar la copia",
+    "banner": "Copia en conflicto de «{{original}}».",
+    "compare": "Comparar y fusionar"
   }
 }

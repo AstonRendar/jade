@@ -33,6 +33,7 @@ const NOTES: Record<string, string> = {
   "tags.md": "Idea #saga/norte and `#code`",
   "sections.md": "# One\nfirst\n# Two\nsecond",
   "embeds.md": "Antes\n\n![[Viaje#Día 2]]\n",
+  "plan (conflict 2026-12-07 1030).md": "Plan\nremoto",
   "viaje.md": "# Viaje\n## Día 1\nLlegada\n## Día 2\nExcursión a Ostia\n",
 };
 const PROPERTIES: PropertyView[] = [
@@ -588,6 +589,30 @@ describe("NoteView", () => {
     expect(document.querySelector(".cm-content")?.textContent).toContain(
       "Reunión",
     );
+  });
+
+  it("offers to merge a conflict copy into its note", async () => {
+    // Arrange
+    useVault.setState({
+      entries: [
+        { path: "plan.md", kind: "note" },
+        { path: "plan (conflict 2026-12-07 1030).md", kind: "note" },
+      ],
+    });
+    await renderNote("plan (conflict 2026-12-07 1030).md");
+
+    // Act
+    await userEvent.click(
+      screen.getByRole("button", { name: "Compare and merge" }),
+    );
+
+    // Assert
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Conflict copy of “plan”.",
+    );
+    expect(
+      await screen.findByRole("dialog", { name: "Merge conflict copy" }),
+    ).toBeInTheDocument();
   });
 
   async function renderNote(path: string) {

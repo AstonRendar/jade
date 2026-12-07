@@ -34,6 +34,9 @@ import { canRecord } from "../recorder/recording";
 import { useRecorder } from "../recorder/recorderStore";
 import { ExportPdfDialog } from "../export/ExportPdfDialog";
 import { SlidesView } from "../slides/SlidesView";
+import { conflictOriginal } from "../../sync/merge/conflictMerge";
+import conflictStyles from "../../sync/ui/ConflictMerge.module.css";
+import { ConflictMergeDialog } from "../../sync/ui/ConflictMergeDialog";
 import styles from "./NoteView.module.css";
 import { bodyOf, countWords, subpathLine } from "./outline";
 import { Preview } from "./Preview";
@@ -61,6 +64,7 @@ export function NoteView() {
   const [extracting, setExtracting] = useState<Selection | null>(null);
   const [exporting, setExporting] = useState(false);
   const [presenting, setPresenting] = useState(false);
+  const [merging, setMerging] = useState(false);
   const pendingReveal = useReveal((state) => state.pending);
   const [pickingTemplate, setPickingTemplate] = useState(false);
   const [menu, setMenu] = useState<EditorMenuRequest | null>(null);
@@ -140,6 +144,11 @@ export function NoteView() {
     .filter((entry) => entry.kind !== "folder")
     .map((entry) => entry.path);
   const title = path.slice(path.lastIndexOf("/") + 1).replace(/\.md$/i, "");
+  const conflictCopyOf = conflictOriginal(path);
+  const conflictOf =
+    conflictCopyOf !== null && notes.includes(conflictCopyOf)
+      ? conflictCopyOf
+      : null;
   const source = display === "source" && mode === "edit";
   const showsProperties =
     display === "visible" || (display === "source" && mode === "preview");
@@ -217,7 +226,13 @@ export function NoteView() {
   };
 
   return (
-    <section className={styles.note}>
+    <section
+      className={
+        conflictOf === null
+          ? styles.note
+          : `${styles.note} ${styles.conflicted}`
+      }
+    >
       <header className={styles.header}>
         <h1>{title}</h1>
         <span className={styles.words}>
@@ -271,6 +286,12 @@ export function NoteView() {
           ))}
         </div>
       </header>
+      {conflictOf !== null && (
+        <ConflictBanner
+          original={conflictOf}
+          onCompare={() => setMerging(true)}
+        />
+      )}
       {head === null ? (
         <div />
       ) : (
@@ -356,6 +377,14 @@ export function NoteView() {
           onCancel={() => setExtracting(null)}
         />
       )}
+      {merging && conflictOf !== null && (
+        <ConflictMergeDialog
+          original={conflictOf}
+          copy={path}
+          copyContent={draft}
+          onClose={() => setMerging(false)}
+        />
+      )}
       {presenting && (
         <SlidesView
           path={path}
@@ -392,6 +421,27 @@ function RecordButton() {
     >
       <Icon name={recording ? "stop" : "microphone"} />
     </button>
+  );
+}
+
+function ConflictBanner({
+  original,
+  onCompare,
+}: {
+  original: string;
+  onCompare: () => void;
+}) {
+  const { t } = useTranslation();
+  const name = original
+    .slice(original.lastIndexOf("/") + 1)
+    .replace(/\.md$/i, "");
+  return (
+    <div role="status" className={conflictStyles.banner}>
+      {t("conflicts.banner", { original: name })}
+      <button type="button" onClick={onCompare}>
+        {t("conflicts.compare")}
+      </button>
+    </div>
   );
 }
 

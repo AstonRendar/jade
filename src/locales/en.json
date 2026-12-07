@@ -386,5 +386,19 @@
     "open": "Open graph view",
     "local": "Local graph",
     "depth": "Depth"
+  },
+  "conflicts": {
+    "title": "Merge conflict copy",
+    "ours": "This note",
+    "theirs": "Conflict copy",
+    "change": "Change {{number}}",
+    "choice": {
+      "ours": "This note",
+      "theirs": "Copy",
+      "both": "Both"
+    },
+    "save": "Save and delete the copy",
+    "banner": "Conflict copy of “{{original}}”.",
+    "compare": "Compare and merge"
   }
 }

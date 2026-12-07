@@ -386,5 +386,19 @@
     "open": "打开关系图谱",
     "local": "局部关系图谱",
     "depth": "深度"
+  },
+  "conflicts": {
+    "title": "合并冲突副本",
+    "ours": "本笔记",
+    "theirs": "冲突副本",
+    "change": "更改 {{number}}",
+    "choice": {
+      "ours": "本笔记",
+      "theirs": "副本",
+      "both": "两者"
+    },
+    "save": "保存并删除副本",
+    "banner": "“{{original}}”的冲突副本。",
+    "compare": "比较并合并"
   }
 }

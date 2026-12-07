@@ -386,5 +386,19 @@
     "open": "Obre la vista de graf",
     "local": "Graf local",
     "depth": "Profunditat"
+  },
+  "conflicts": {
+    "title": "Fusiona la còpia en conflicte",
+    "ours": "Aquesta nota",
+    "theirs": "Còpia en conflicte",
+    "change": "Canvi {{number}}",
+    "choice": {
+      "ours": "Aquesta nota",
+      "theirs": "Còpia",
+      "both": "Totes dues"
+    },
+    "save": "Desa i esborra la còpia",
+    "banner": "Còpia en conflicte de «{{original}}».",
+    "compare": "Compara i fusiona"
   }
 }
