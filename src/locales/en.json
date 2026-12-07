@@ -74,7 +74,28 @@
     "words": "{{words}} words · {{characters}} characters",
     "cut": "Cut",
     "copy": "Copy",
-    "paste": "Paste"
+    "paste": "Paste",
+    "search": {
+      "findInNote": "Find in note",
+      "findAndReplace": "Find and replace",
+      "find": "Find",
+      "replace": "Replace",
+      "next": "Next",
+      "previous": "Previous",
+      "all": "All",
+      "matchCase": "Match case",
+      "regexp": "Regex",
+      "byWord": "Whole word",
+      "replaceOne": "Replace",
+      "replaceAll": "Replace all",
+      "close": "Close",
+      "currentMatch": "current match",
+      "onLine": "on line",
+      "replacedMatches": "replaced $ matches",
+      "replacedOnLine": "replaced match on line $",
+      "goToLine": "Go to line",
+      "go": "Go"
+    }
   },
   "navigation": {
     "quickSwitcher": "Open note",

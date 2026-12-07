@@ -55,11 +55,12 @@ export function NoteView() {
         if (pending === null) {
           return;
         }
-        handled();
         setMode("edit");
         if (pending === "template") {
+          handled();
           setPickingTemplate(true);
-        } else {
+        } else if (pending === "attachment") {
+          handled();
           filePicker.current?.click();
         }
       }),

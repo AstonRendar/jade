@@ -148,6 +148,27 @@ describe("navigation, history, sync and settings", () => {
     ).toBeInTheDocument();
   });
 
+  it("finds and replaces in the open note from the palette", async () => {
+    // Arrange
+    await openVault();
+    await userEvent.click(screen.getByRole("treeitem", { name: "ideas" }));
+    await screen.findByRole("heading", { level: 1, name: "ideas" });
+    await userEvent.click(screen.getByRole("button", { name: "Preview" }));
+
+    // Act
+    await userEvent.keyboard("{Meta>}p{/Meta}");
+    await userEvent.type(screen.getByRole("combobox"), "find and rep{Enter}");
+
+    // Assert
+    expect(
+      await screen.findByRole("textbox", { name: "Replace" }),
+    ).toHaveFocus();
+    expect(screen.getByRole("textbox", { name: "Find" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Replace all" }),
+    ).toBeInTheDocument();
+  });
+
   it("reveals a file in the tree, opening its folders", async () => {
     // Arrange
     await openVault();
