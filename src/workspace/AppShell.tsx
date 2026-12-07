@@ -29,6 +29,7 @@ import styles from "./AppShell.module.css";
 import { BranchPicker } from "./BranchPicker";
 import { CommandPalette } from "./CommandPalette";
 import { shellCommands } from "./commands";
+import { useSlashCommands } from "../notes/store/slashCommandStore";
 import { SettingsDialog } from "./SettingsDialog";
 import { TabBar } from "./TabBar";
 import { SidePanel } from "./SidePanel";
@@ -173,6 +174,13 @@ export function AppShell() {
       create: (kind) => setOverlay({ kind, folder: null }),
     },
     selectedNote !== null,
+  );
+  useEffect(() =>
+    useSlashCommands
+      .getState()
+      .register(
+        commands.map(({ id, label, run }) => ({ id, label: t(label), run })),
+      ),
   );
 
   return (

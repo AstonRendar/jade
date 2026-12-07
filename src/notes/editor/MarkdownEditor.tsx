@@ -34,8 +34,10 @@ import { imageEmbedsIn } from "../images/imageFiles";
 import { useEditorCommands } from "../store/editorCommandStore";
 import { useReveal, type RevealRequest } from "../store/revealStore";
 import { imagePreview, setImageUrls } from "./imageWidgets";
+import { useSlashCommands } from "../store/slashCommandStore";
 import styles from "./NoteView.module.css";
 import { changesFolds, folding, foldedLines, restoreFolds } from "./folding";
+import { completeSlash } from "./slashCommands";
 import { completeTag, tagAt, tagHighlighter } from "./tags";
 import { taskLists, toggleTasks } from "./taskLists";
 import { completeNote, WIKILINK, wikilinkAt } from "./wikilinks";
@@ -150,6 +152,8 @@ export function MarkdownEditor({
                   latest.current.files,
                 ),
               (context) => completeTag(context, latest.current.tags),
+              (context) =>
+                completeSlash(context, useSlashCommands.getState().commands),
             ],
           }),
           search({ top: true }),

@@ -22,7 +22,7 @@ function tagName(match: string): string | null {
   return name === "" || /^[\d/]+$/.test(name) ? null : name;
 }
 
-function inCode(state: EditorState, at: number): boolean {
+export function inCode(state: EditorState, at: number): boolean {
   for (
     let node: ReturnType<typeof syntaxTree>["topNode"] | null = syntaxTree(
       state,
