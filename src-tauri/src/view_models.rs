@@ -1,3 +1,4 @@
+use jade_notes::application::find_outgoing_mentions::OutgoingMention;
 use jade_notes::application::follow_link::FollowedLink;
 use jade_notes::application::list_properties::PropertySummary;
 use jade_notes::application::list_tags::TagSummary;
@@ -12,7 +13,7 @@ use jade_notes::domain::model::{
     Cell, EntryKind, FilterSettings, SortSetting, TableColumn, TableRow, VaultEntry, ViewEdit,
     ViewSettings,
 };
-use jade_notes::domain::service::{Backlink, SearchHit};
+use jade_notes::domain::service::{Backlink, Mention, SearchHit};
 use jade_notes::domain::value_object::{Data, PropertyType};
 use jade_preferences::domain::model::Preferences;
 use jade_sync::application::get_repository_status::RepositoryState;
@@ -62,6 +63,16 @@ pub struct SearchHitView {
 pub struct BacklinkView {
     pub source: String,
     pub line: usize,
+    pub text: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct MentionView {
+    pub source: String,
+    pub line: usize,
+    pub start: usize,
     pub text: String,
 }
 
@@ -198,6 +209,41 @@ impl From<Backlink> for BacklinkView {
             source: backlink.source.as_str().to_string(),
             line: backlink.line,
             text: backlink.text,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct OutgoingMentionView {
+    pub target: String,
+    pub start: usize,
+    pub end: usize,
+    pub text: String,
+    pub link: String,
+}
+
+impl OutgoingMentionView {
+    pub fn new(outgoing: OutgoingMention, content: &str) -> Self {
+        let utf16 = |offset: usize| content[..offset].encode_utf16().count();
+        Self {
+            target: outgoing.target.as_str().to_string(),
+            start: utf16(outgoing.mention.span.start),
+            end: utf16(outgoing.mention.span.end),
+            text: outgoing.text,
+            link: outgoing.link,
+        }
+    }
+}
+
+impl From<Mention> for MentionView {
+    fn from(mention: Mention) -> Self {
+        Self {
+            source: mention.source.as_str().to_string(),
+            line: mention.line,
+            start: mention.span.start,
+            text: mention.text,
         }
     }
 }

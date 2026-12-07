@@ -7,9 +7,9 @@ use super::{blocking, expose_vault_files, percent_decode, AppJade};
 use crate::errors::ErrorView;
 use crate::view_models::{
     AttachmentView, BacklinkView, BaseTableView, BookmarkView, EmbeddedBaseView, EntryView,
-    FollowedLinkView, InsertedTemplateView, NewBookmarkView, NotePropertiesView, PreferencesView,
-    PropertySummaryView, PropertyValueView, PropertyView, ResolvedLinkView, SearchHitView, TagView,
-    TemplateInsertionView, VaultView, ViewEditView,
+    FollowedLinkView, InsertedTemplateView, MentionView, NewBookmarkView, NotePropertiesView,
+    OutgoingMentionView, PreferencesView, PropertySummaryView, PropertyValueView, PropertyView,
+    ResolvedLinkView, SearchHitView, TagView, TemplateInsertionView, VaultView, ViewEditView,
 };
 use crate::watcher::VaultWatcher;
 
@@ -98,6 +98,15 @@ pub async fn notes_rename_entry(
     to: String,
 ) -> Result<String, ErrorView> {
     blocking(&jade, move |jade| jade.rename_entry(&from, &to)).await
+}
+
+#[tauri::command]
+pub async fn notes_merge_note(
+    jade: State<'_, Arc<AppJade>>,
+    source: String,
+    target: String,
+) -> Result<String, ErrorView> {
+    blocking(&jade, move |jade| jade.merge_note(&source, &target)).await
 }
 
 #[tauri::command]
@@ -295,6 +304,36 @@ pub async fn notes_find_backlinks(
 }
 
 #[tauri::command]
+pub async fn notes_find_unlinked_mentions(
+    jade: State<'_, Arc<AppJade>>,
+    path: String,
+) -> Result<Vec<MentionView>, ErrorView> {
+    blocking(&jade, move |jade| jade.unlinked_mentions(&path)).await
+}
+
+#[tauri::command]
+pub async fn notes_find_outgoing_mentions(
+    jade: State<'_, Arc<AppJade>>,
+    path: String,
+    content: String,
+) -> Result<Vec<OutgoingMentionView>, ErrorView> {
+    blocking(&jade, move |jade| jade.outgoing_mentions(&path, &content)).await
+}
+
+#[tauri::command]
+pub async fn notes_link_mention(
+    jade: State<'_, Arc<AppJade>>,
+    source: String,
+    target: String,
+    start: usize,
+) -> Result<bool, ErrorView> {
+    blocking(&jade, move |jade| {
+        jade.link_mention(&source, &target, start)
+    })
+    .await
+}
+
+#[tauri::command]
 pub async fn notes_resolve_links(
     jade: State<'_, Arc<AppJade>>,
     targets: Vec<String>,
@@ -310,6 +349,19 @@ pub async fn notes_open_daily_note(
     minute: u32,
 ) -> Result<FollowedLinkView, ErrorView> {
     blocking(&jade, move |jade| jade.open_daily_note(&date, hour, minute)).await
+}
+
+#[tauri::command]
+pub async fn notes_create_unique_note(
+    jade: State<'_, Arc<AppJade>>,
+    date: String,
+    hour: u32,
+    minute: u32,
+) -> Result<FollowedLinkView, ErrorView> {
+    blocking(&jade, move |jade| {
+        jade.create_unique_note(&date, hour, minute)
+    })
+    .await
 }
 
 #[tauri::command]

@@ -11,7 +11,7 @@ use crate::world::NotesWorld;
 
 #[when(expr = "the vault is searched for {string}")]
 fn the_vault_is_searched(world: &mut NotesWorld, query: String) {
-    let result = SearchNotes::new(FsNoteRepository).execute(SearchNotesRequest {
+    let result = SearchNotes::new(FsNoteRepository, YamlDataFormat).execute(SearchNotesRequest {
         vault_root: world.root(),
         query,
     });

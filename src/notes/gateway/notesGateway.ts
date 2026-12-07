@@ -9,6 +9,8 @@ import type { ChangedPathsView } from "../../shared/bindings/ChangedPathsView";
 import type { EntryView } from "../../shared/bindings/EntryView";
 import type { FlushRequestView } from "../../shared/bindings/FlushRequestView";
 import type { BacklinkView } from "../../shared/bindings/BacklinkView";
+import type { MentionView } from "../../shared/bindings/MentionView";
+import type { OutgoingMentionView } from "../../shared/bindings/OutgoingMentionView";
 import type { ViewEditView } from "../../shared/bindings/ViewEditView";
 import type { EmbeddedBaseView } from "../../shared/bindings/EmbeddedBaseView";
 import type { BaseTableView } from "../../shared/bindings/BaseTableView";
@@ -41,6 +43,8 @@ export const notesGateway = {
   renameEntry: (from: string, to: string) =>
     call<string>("notes_rename_entry", { from, to }),
   deleteEntry: (path: string) => call<null>("notes_delete_entry", { path }),
+  mergeNote: (source: string, target: string) =>
+    call<string>("notes_merge_note", { source, target }),
   readNote: (path: string) => call<string>("notes_read_note", { path }),
   search: (query: string) => call<SearchHitView[]>("notes_search", { query }),
   listTemplates: () => call<string[]>("notes_list_templates"),
@@ -99,10 +103,21 @@ export const notesGateway = {
     call<number>("notes_edit_base_view", { path, view, edit }),
   findBacklinks: (path: string) =>
     call<BacklinkView[]>("notes_find_backlinks", { path }),
+  findUnlinkedMentions: (path: string) =>
+    call<MentionView[]>("notes_find_unlinked_mentions", { path }),
+  findOutgoingMentions: (path: string, content: string) =>
+    call<OutgoingMentionView[]>("notes_find_outgoing_mentions", {
+      path,
+      content,
+    }),
+  linkMention: (source: string, target: string, start: number) =>
+    call<boolean>("notes_link_mention", { source, target, start }),
   saveNote: (path: string, content: string) =>
     call<null>("notes_save_note", { path, content }),
   openDailyNote: (date: string, hour: number, minute: number) =>
     call<FollowedLinkView>("notes_open_daily_note", { date, hour, minute }),
+  createUniqueNote: (date: string, hour: number, minute: number) =>
+    call<FollowedLinkView>("notes_create_unique_note", { date, hour, minute }),
   followLink: (target: string) =>
     call<FollowedLinkView>("notes_follow_link", { target }),
   acknowledgeFlush: (id: number) =>

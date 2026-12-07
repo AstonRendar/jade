@@ -7,7 +7,13 @@ import {
 } from "@codemirror/commands";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { yamlFrontmatter } from "@codemirror/lang-yaml";
-import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import {
+  foldAll,
+  HighlightStyle,
+  syntaxHighlighting,
+  toggleFold,
+  unfoldAll,
+} from "@codemirror/language";
 import { languages } from "@codemirror/language-data";
 import { openSearchPanel, search, searchKeymap } from "@codemirror/search";
 import { Compartment, EditorState } from "@codemirror/state";
@@ -28,7 +34,12 @@ import { imageEmbedsIn } from "../images/imageFiles";
 import { useEditorCommands } from "../store/editorCommandStore";
 import { useReveal, type RevealRequest } from "../store/revealStore";
 import { imagePreview, setImageUrls } from "./imageWidgets";
+import { useHoverPreview } from "../store/hoverPreviewStore";
+import { useSlashCommands } from "../store/slashCommandStore";
 import styles from "./NoteView.module.css";
+import { changesFolds, folding, foldedLines, restoreFolds } from "./folding";
+import { completeSlash } from "./slashCommands";
+import { completeTag, tagAt, tagHighlighter } from "./tags";
 import { taskLists, toggleTasks } from "./taskLists";
 import { completeNote, WIKILINK, wikilinkAt } from "./wikilinks";
 
@@ -45,28 +56,40 @@ type MarkdownEditorProps = {
   value: string;
   notes: string[];
   files: string[];
+  tags: string[];
   imageUrls: Record<string, string | null>;
   filePicker: RefObject<HTMLInputElement | null>;
   onChange: (text: string) => void;
   onFollow: (target: string) => void;
+  onTag: (tag: string) => void;
   onImageTargets: (targets: string[]) => void;
   onAttach: (file: File) => Promise<string | null>;
   onCursor?: (at: number) => void;
   onMenu?: (request: EditorMenuRequest) => void;
+  folds?: number[];
+  onFolds?: (lines: number[]) => void;
+  onExtract?: (selection: Selection) => void;
 };
+
+export type Selection = { from: number; to: number; text: string };
 
 export function MarkdownEditor({
   value,
   notes,
   files,
+  tags,
   imageUrls,
   filePicker,
   onChange,
   onFollow,
+  onTag,
   onImageTargets,
   onAttach,
   onCursor,
   onMenu,
+  folds = [],
+  onFolds,
+  onExtract,
 }: MarkdownEditorProps) {
   const { t, i18n } = useTranslation();
   const host = useRef<HTMLDivElement>(null);
@@ -74,27 +97,36 @@ export function MarkdownEditor({
   const phrases = useRef(new Compartment());
   const initialPhrases = useRef(searchPhrases(t));
   const initialValue = useRef(value);
+  const initialFolds = useRef(folds);
   const latest = useRef({
     notes,
     files,
+    tags,
     onChange,
     onFollow,
+    onTag,
     onImageTargets,
     onAttach,
     onCursor,
     onMenu,
+    onFolds,
+    onExtract,
   });
 
   useEffect(() => {
     latest.current = {
       notes,
       files,
+      tags,
       onChange,
       onFollow,
+      onTag,
       onImageTargets,
       onAttach,
       onCursor,
       onMenu,
+      onFolds,
+      onExtract,
     };
   });
 
@@ -126,6 +158,9 @@ export function MarkdownEditor({
                   latest.current.notes,
                   latest.current.files,
                 ),
+              (context) => completeTag(context, latest.current.tags),
+              (context) =>
+                completeSlash(context, useSlashCommands.getState().commands),
             ],
           }),
           search({ top: true }),
@@ -139,8 +174,10 @@ export function MarkdownEditor({
             indentWithTab,
           ]),
           wikilinkHighlighter,
+          tagHighlighter,
           imagePreview,
           taskLists,
+          folding,
           editorTheme,
           EditorView.updateListener.of((update) => {
             if (update.docChanged) {
@@ -151,10 +188,15 @@ export function MarkdownEditor({
             if (update.docChanged || update.selectionSet) {
               latest.current.onCursor?.(update.state.selection.main.head);
             }
+            if (update.transactions.some(changesFolds)) {
+              latest.current.onFolds?.(foldedLines(update.state));
+            }
           }),
           EditorView.domEventHandlers({
             mousedown: (event, editor) =>
-              followOnModifierClick(event, editor, latest.current.onFollow),
+              followOnModifierClick(event, editor, latest.current),
+            mousemove: (event, editor) => previewLinkUnder(event, editor),
+            mouseleave: () => useHoverPreview.getState().leave(),
             contextmenu: (event, editor) =>
               openMenu(event, editor, latest.current),
             paste: (event, editor) =>
@@ -177,6 +219,7 @@ export function MarkdownEditor({
       }),
     });
     latest.current.onImageTargets(imageTargets(initialValue.current));
+    restoreFolds(view.current, initialFolds.current);
     return () => view.current?.destroy();
   }, []);
 
@@ -195,6 +238,18 @@ export function MarkdownEditor({
   useEffect(() => {
     const run = (pending: string | null) => {
       const editor = view.current;
+      if (editor && pending === "extract") {
+        useEditorCommands.getState().handled();
+        const { from, to } = editor.state.selection.main;
+        if (from < to) {
+          latest.current.onExtract?.({
+            from,
+            to,
+            text: editor.state.sliceDoc(from, to),
+          });
+        }
+        return;
+      }
       if (!editor || !pending || !(pending in EDITOR_ACTIONS)) {
         return;
       }
@@ -330,10 +385,28 @@ function openMenu(
   return true;
 }
 
+function previewLinkUnder(event: MouseEvent, editor: EditorView): boolean {
+  const position = editor.posAtCoords({ x: event.clientX, y: event.clientY });
+  const line = position === null ? null : editor.state.doc.lineAt(position);
+  const target =
+    line === null || position === null
+      ? null
+      : wikilinkAt(line.text, position - line.from);
+  if (target !== null && (event.metaKey || event.ctrlKey)) {
+    useHoverPreview.getState().show(target, event.clientX, event.clientY);
+  } else if (target === null) {
+    useHoverPreview.getState().leave();
+  }
+  return false;
+}
+
 function followOnModifierClick(
   event: MouseEvent,
   editor: EditorView,
-  onFollow: (target: string) => void,
+  handlers: {
+    onFollow: (target: string) => void;
+    onTag: (tag: string) => void;
+  },
 ): boolean {
   if (!(event.metaKey || event.ctrlKey)) {
     return false;
@@ -344,11 +417,15 @@ function followOnModifierClick(
   }
   const line = editor.state.doc.lineAt(position);
   const target = wikilinkAt(line.text, position - line.from);
-  if (target === null) {
+  const tag = target === null ? tagAt(editor.state, position) : null;
+  if (target !== null) {
+    handlers.onFollow(target);
+  } else if (tag !== null) {
+    handlers.onTag(tag);
+  } else {
     return false;
   }
   event.preventDefault();
-  onFollow(target);
   return true;
 }
 
@@ -387,6 +464,9 @@ const markdownStyle = HighlightStyle.define([
 const EDITOR_ACTIONS = {
   search: openSearchPanel,
   replace: openReplacePanel,
+  foldAll,
+  unfoldAll,
+  toggleFold,
   task: (editor: EditorView) => {
     editor.focus();
     return toggleTasks(editor);
@@ -433,10 +513,14 @@ function openReplacePanel(editor: EditorView): boolean {
 const editorTheme = EditorView.theme({
   "&": { height: "100%", color: "var(--text)", backgroundColor: "var(--bg)" },
   "&.cm-focused": { outline: "none" },
-  ".cm-scroller": { fontFamily: "inherit", lineHeight: "1.6" },
+  ".cm-scroller": {
+    fontFamily: "inherit",
+    lineHeight: "1.6",
+    justifyContent: "center",
+  },
   ".cm-content": {
-    maxWidth: "760px",
-    margin: "0 auto",
+    flex: "0 1 760px",
+    minWidth: "0",
     padding: "24px 16px 40vh",
     caretColor: "var(--text)",
   },
@@ -445,6 +529,12 @@ const editorTheme = EditorView.theme({
     backgroundColor: "var(--selected)",
   },
   ".cm-wikilink": { color: "var(--accent-text)" },
+  ".cm-tag": {
+    color: "var(--accent-text)",
+    backgroundColor: "var(--selected)",
+    borderRadius: "999px",
+    padding: "0 4px",
+  },
   ".cm-image": { padding: "6px 0" },
   ".cm-task": {
     accentColor: "var(--accent)",
@@ -453,6 +543,38 @@ const editorTheme = EditorView.theme({
     cursor: "pointer",
   },
   ".cm-task-done": { color: "var(--muted)", textDecoration: "line-through" },
+  ".cm-tooltip": {
+    border: "1px solid var(--border)",
+    borderRadius: "6px",
+    backgroundColor: "var(--surface)",
+    color: "var(--text)",
+    boxShadow: "var(--shadow)",
+  },
+  ".cm-tooltip.cm-tooltip-autocomplete > ul": { fontFamily: "inherit" },
+  ".cm-tooltip.cm-tooltip-autocomplete > ul > li": { padding: "2px 8px" },
+  ".cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]": {
+    backgroundColor: "var(--selected)",
+    color: "var(--text)",
+  },
+  ".cm-completionDetail": { color: "var(--muted)", marginInlineStart: "8px" },
+  ".cm-completionMatchedText": {
+    textDecoration: "none",
+    color: "var(--accent-text)",
+  },
+  ".cm-gutters": {
+    backgroundColor: "transparent",
+    border: "none",
+    color: "var(--muted)",
+  },
+  ".cm-fold-marker": { cursor: "pointer", padding: "0 4px", opacity: "0.6" },
+  ".cm-fold-marker:hover": { opacity: "1" },
+  ".cm-foldPlaceholder": {
+    backgroundColor: "var(--selected)",
+    border: "none",
+    color: "var(--muted)",
+    padding: "0 6px",
+    borderRadius: "999px",
+  },
   ".cm-panels": { backgroundColor: "var(--surface)", color: "var(--text)" },
   ".cm-panels.cm-panels-top": { borderBottom: "1px solid var(--border)" },
   ".cm-search": { padding: "6px 12px", fontSize: "0.85rem" },

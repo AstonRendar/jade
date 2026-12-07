@@ -237,28 +237,42 @@ function highlightPositions(text: string, positions: number[]): ReactNode[] {
 }
 
 function highlightText(text: string, query: string): ReactNode[] {
-  const needle = query.trim().toLocaleLowerCase();
-  const first = needle ? text.toLocaleLowerCase().indexOf(needle) : -1;
+  const words = searchedWords(query);
+  if (words.length === 0) {
+    return [text];
+  }
+  const pattern = new RegExp(
+    words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"),
+    "giu",
+  );
+  const first = text.search(pattern);
   const shown =
     first > CONTEXT_BEFORE_MATCH
       ? `…${text.slice(first - CONTEXT_BEFORE_MATCH)}`
       : text;
-  const lower = shown.toLocaleLowerCase();
   const parts: ReactNode[] = [];
   let from = 0;
-  for (
-    let at = lower.indexOf(needle);
-    needle && at !== -1;
-    at = lower.indexOf(needle, from)
-  ) {
+  for (const match of shown.matchAll(pattern)) {
     parts.push(
-      shown.slice(from, at),
-      <mark key={at}>{shown.slice(at, at + needle.length)}</mark>,
+      shown.slice(from, match.index),
+      <mark key={match.index}>{match[0]}</mark>,
     );
-    from = at + needle.length;
+    from = match.index + match[0].length;
   }
   parts.push(shown.slice(from));
   return parts;
+}
+
+export function searchedWords(query: string): string[] {
+  const words: string[] = [];
+  for (const match of query.matchAll(/(-?)(?:"([^"]+)"|([^\s()]+))/g)) {
+    const phrase = match[2] ?? match[3] ?? "";
+    const operator = /^[\w-]+:|^\[|^\/|^OR$/.test(phrase);
+    if (match[1] === "" && phrase !== "" && !operator) {
+      words.push(phrase);
+    }
+  }
+  return words;
 }
 
 function titleOf(path: string): string {

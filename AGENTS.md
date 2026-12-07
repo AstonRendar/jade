@@ -228,7 +228,10 @@ jade/
 - Value objects: `VaultRoot`, `VaultPath` (any vault-relative path: `/`-separated, NFC,
   no `..`/absolute/empty components), `NotePath` (a `VaultPath` whose file name ends in
   `.md`; title derived from the file name), `WikiLink` (target, heading, alias, embed
-  flag), `SearchQuery` (Unicode- and case-insensitive matching), `Data` (a parsed
+  flag), `SearchQuery` (Obsidian's search syntax: words, `"phrases"`, `/regex/`, `-` to
+  exclude, `OR`, parentheses, `file:`, `path:`, `content:`, `line:`, `section:`, `tag:`/`#tag`,
+  `task:`, `task-todo:`, `task-done:`, `[property]` and `[property:value]`; Unicode- and
+  case-insensitive), `Data` (a parsed
   YAML document: null, boolean, number, text, list, map), `Expression` (the Bases
   expression language, parsed with operator precedence), `PropertyType` (Obsidian's
   property types, read from `.obsidian/types.json` or inferred from the value),
@@ -272,7 +275,14 @@ jade/
   position or at the end of a group), `OpenVault`, `CreateVault` (a new folder inside a parent), `DeleteVault` (only a
   vault directly inside a given container: the app storage on mobile), `ListVaultEntries`, `ReadNote`, `SaveNote`, `CreateNote`,
   `CreateFolder`, `RenameEntry` (always updates links to the moved notes in the whole
-  vault — decision of 2026-11-22), `DeleteEntry`, `SearchNotes`, `FindBacklinks`,
+  vault — decision of 2026-11-22), `DeleteEntry`, `SearchNotes` (the notes the query matches, with their lines that
+  contain a searched term, or their title), `MergeNote` (appends a note's body to another, joins their properties,
+  points its links to the other and deletes it), `FindBacklinks`,
+  `FindUnlinkedMentions` (whole-word mentions of the title, ignoring case, outside
+  frontmatter, code and links), `LinkMention` (turns one into `[[Title]]`, or
+  `[[Title|text]]` when the text differs; `false` when it is no longer there),
+  `FindOutgoingMentions` (titles of other notes named in a note's text, longest first,
+  with the link that would replace each),
   `ResolveLinks`, `FollowLink` (creates the note if missing), `QueryBase` (one view of a
   `.base` file or a ` ```base ` code block over every file in the vault, with `this` the file
   it is shown in: the base itself or the note embedding it; malformed notes count without properties),
@@ -285,8 +295,9 @@ jade/
   values used, for suggestions), `ListTags` (every tag of the vault with the notes that use it; case variants count
   as one), `ListTemplates` (notes in the folder of Obsidian's `.obsidian/templates.json`),
   `InsertTemplate` (renders a template with that file's date and time formats, inserts its
-  body at the cursor and adds its properties to the note's, joining lists), `OpenDailyNote` (today's note from Obsidian's `.obsidian/daily-notes.json` folder,
-  date format and template; created once), `ReadPropertiesDisplay`, `SetPropertiesDisplay` (`propertiesInDocument` in
+  body at the cursor and adds its properties to the note's, joining lists), `OpenDatedNote` (today's note from Obsidian's `.obsidian/daily-notes.json`, or a unique
+  note named after the minute from `.obsidian/zk-prefixer.json`: folder, date format and
+  template; created once), `ReadPropertiesDisplay`, `SetPropertiesDisplay` (`propertiesInDocument` in
   `.obsidian/app.json`, keeping its other settings), `ReadPinnedCommands`, `SetPinnedCommands`
   (`pinned` in `.obsidian/command-palette.json`, deduplicated, keeping its other settings), `RenameProperty` (in every note that has it and not the new name yet), `SetNoteProperty` (one property of a note, from a base view; computed `file.*` and
   `formula.*` keys are refused), `ResolveFiles`, `SaveAttachment` (writes pasted or
@@ -338,11 +349,13 @@ Tauri commands are named `<context>_<action>` in snake_case:
 - `notes_get_pinned_commands`, `notes_set_pinned_commands` (Obsidian command ids);
 - `notes_open_vault`, `notes_create_vault`, `notes_delete_vault` (mobile only: deletes a
   vault kept in the app storage, closes it if open and forgets it), `notes_list_entries`, `notes_read_note`, `notes_save_note`,
-  `notes_create_note`, `notes_create_base`, `notes_create_folder`, `notes_rename_entry`,
-  `notes_delete_entry`, `notes_search`, `notes_find_backlinks`, `notes_resolve_links`,
+  `notes_create_note`, `notes_create_base`, `notes_create_folder`, `notes_rename_entry`, `notes_merge_note`,
+  `notes_delete_entry`, `notes_search`, `notes_find_backlinks`, `notes_find_unlinked_mentions`, `notes_find_outgoing_mentions` (offsets in UTF-16 units of
+  the given text), `notes_link_mention`,
+  `notes_resolve_links`,
   `notes_follow_link`, `notes_query_base` (`BaseTableView`), `notes_query_embedded_base` (a
   `.base` file or a code block shown in a note), `notes_add_note_to_base` (returns the new note's path), `notes_edit_base_view` (configure, add,
-  duplicate or delete a view; returns the index to show), `notes_set_note_property`, `notes_rename_property`, `notes_list_tags`, `notes_list_templates`, `notes_insert_template` (cursor in UTF-16
+  duplicate or delete a view; returns the index to show), `notes_set_note_property`, `notes_rename_property`, `notes_list_tags`, `notes_list_templates`, `notes_create_unique_note`, `notes_insert_template` (cursor in UTF-16
   units), `notes_list_bookmarks`, `notes_add_bookmark`, `notes_remove_bookmark`,
   `notes_move_bookmark`, `notes_read_properties`
   (`bodyStart` in UTF-16 units, as JavaScript slices strings), `notes_write_properties`,
@@ -407,6 +420,7 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   with Obsidian's command ids where Obsidian has one (`jade:` otherwise). With no query it
   lists pinned commands, then recent ones, then the rest by name; a query ranks them with
   `fuzzyMatch`. Editor commands reach the open note through `useEditorCommands`.
+  `random-note` opens another note of the vault at random (`openRandomNote`).
 - Find and replace in a note is CodeMirror's search panel (`Mod+F`, `Mod+Alt+F` for
   replace), translated through `EditorState.phrases` (`editor.search.*`) and styled in
   `editorTheme`.
@@ -414,6 +428,24 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   editor (done tasks are struck through), `Mod+L` toggles the selected lines
   (`toggleTask`), and preview checkboxes carry their source line (`data-line`) so a click
   flips that line (`flipTask`). Enter continues lists (`insertNewlineContinueMarkup`).
+- Tags (`#name`, not in code, headings or numbers) are highlighted in the editor and
+  suggested after `#` from `notes_list_tags`. `Mod`+click in the editor or a click in the
+  preview searches the tag (`useSearch.show("#tag")`).
+- Slash commands: `/` at the start of a word in the editor (outside code) suggests every
+  palette command; `AppShell` registers them, translated, in `useSlashCommands`.
+- Note composer: `note-composer:merge-file` picks a note to merge the open one into
+  (`useVault.merge`); `note-composer:split-file` asks for a title and moves the selection to
+  a new note, leaving `[[title]]` in its place.
+- Page preview: hovering a wikilink with `Mod` (editor or preview) shows the linked note
+  in a popover (`HoverPreview`, `useHoverPreview`); it closes shortly after the pointer
+  leaves the link and the popover, or with `Escape`.
+- Footnotes panel: `[^label]:` definitions and inline `^[…]` footnotes of the open note
+  (`footnotesOf`); a click reveals the line.
+- Outline: headings can be dragged onto another one to move their whole section
+  before it or after its section (`moveSection`).
+- Folding: chevrons in the editor gutter fold headings and lists (`foldKeymap`, palette
+  commands `editor:toggle-fold`, `editor:fold-all`, `editor:unfold-all`). Folded lines
+  are remembered per note in `localStorage` (`jade:folds:<vault>:<path>`).
 - Base tables are a `grid`: click or arrows select a cell, `Home`/`End` jump in the row,
   `Enter`/`F2`/typing edit it, `Delete` clears it, copy/cut/paste work on the selected
   cell, and `Mod+Z` / `Mod+Shift+Z` / `Ctrl+Y` undo and redo the view's property edits

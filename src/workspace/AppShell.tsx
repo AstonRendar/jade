@@ -10,12 +10,12 @@ import { useEditor } from "../notes/store/editorStore";
 import { useImages } from "../notes/store/imageStore";
 import { useTreeReveal } from "../notes/store/treeRevealStore";
 import { useVault } from "../notes/store/vaultStore";
-import { QuickSwitcher } from "../notes/ui/QuickSwitcher";
+import { NotePicker, QuickSwitcher } from "../notes/ui/QuickSwitcher";
 import { useBookmarks } from "../notes/store/bookmarkStore";
 import { usePinnedCommands } from "../notes/store/pinnedCommandStore";
 import { usePropertiesDisplay } from "../notes/store/propertiesDisplayStore";
 import { useSearch } from "../notes/store/searchStore";
-import { openDailyNote } from "../notes/ui/dailyNote";
+import { openDailyNote } from "../notes/ui/datedNote";
 import { SearchPanel } from "../notes/ui/SearchPanel";
 import { TreeDialog, VaultTree } from "../notes/ui/VaultTree";
 import {
@@ -29,13 +29,14 @@ import styles from "./AppShell.module.css";
 import { BranchPicker } from "./BranchPicker";
 import { CommandPalette } from "./CommandPalette";
 import { shellCommands } from "./commands";
+import { useSlashCommands } from "../notes/store/slashCommandStore";
 import { SettingsDialog } from "./SettingsDialog";
 import { TabBar } from "./TabBar";
 import { SidePanel } from "./SidePanel";
 import { Icon } from "../shared/ui/Icon";
 
 type Overlay =
-  | { kind: "switcher" | "palette" | "settings" | "branches" }
+  | { kind: "switcher" | "palette" | "settings" | "branches" | "merge" }
   | { kind: "newNote" | "newFolder" | "newBase"; folder: null };
 
 export function AppShell() {
@@ -102,7 +103,17 @@ export function AppShell() {
     [],
   );
 
-  useEffect(() => useTreeReveal.subscribe(() => setNavigationOpen(true)), []);
+  useEffect(() => {
+    const unsubscribes = [
+      useTreeReveal.subscribe(() => setNavigationOpen(true)),
+      useSearch.subscribe((state, previous) => {
+        if (state.open && (!previous.open || state.query !== previous.query)) {
+          setNavigationOpen(true);
+        }
+      }),
+    ];
+    return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
+  }, []);
 
   useEffect(() => {
     if (selectedNote !== null) {
@@ -160,9 +171,17 @@ export function AppShell() {
       openSearch: showSearch,
       openSettings: () => setOverlay({ kind: "settings" }),
       chooseBranch: () => setOverlay({ kind: "branches" }),
+      mergeNote: () => setOverlay({ kind: "merge" }),
       create: (kind) => setOverlay({ kind, folder: null }),
     },
     selectedNote !== null,
+  );
+  useEffect(() =>
+    useSlashCommands
+      .getState()
+      .register(
+        commands.map(({ id, label, run }) => ({ id, label: t(label), run })),
+      ),
   );
 
   return (
@@ -275,6 +294,19 @@ export function AppShell() {
         <CommandPalette commands={commands} onClose={closeOverlay} />
       )}
       {overlay?.kind === "branches" && <BranchPicker onClose={closeOverlay} />}
+      {overlay?.kind === "merge" && selectedNote !== null && (
+        <NotePicker
+          label={t("composer.merge")}
+          placeholder={t("composer.mergeInto")}
+          exclude={selectedNote}
+          onPick={(target) =>
+            void reportingErrors(() =>
+              useVault.getState().merge(selectedNote, target),
+            )
+          }
+          onClose={closeOverlay}
+        />
+      )}
       {overlay?.kind === "settings" && (
         <SettingsDialog onClose={closeOverlay} />
       )}

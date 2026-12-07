@@ -103,6 +103,40 @@ describe("navigation, history, sync and settings", () => {
     );
   });
 
+  it("opens a random note from the palette", async () => {
+    // Arrange
+    await openVault();
+
+    // Act
+    await userEvent.keyboard("{Meta>}p{/Meta}");
+    await userEvent.type(screen.getByRole("combobox"), "random note{Enter}");
+
+    // Assert
+    await waitFor(() =>
+      expect(["ideas.md", "projects/plan.md"]).toContain(
+        useVault.getState().selected,
+      ),
+    );
+  });
+
+  it("merges the open note into another one from the palette", async () => {
+    // Arrange
+    await openNote("projects/plan.md");
+
+    // Act
+    await userEvent.keyboard("{Meta>}p{/Meta}");
+    await userEvent.type(screen.getByRole("combobox"), "merge current{Enter}");
+    await userEvent.type(screen.getByRole("combobox"), "ideas{Enter}");
+
+    // Assert
+    await waitFor(() =>
+      expect(called("notes_merge_note")).toEqual([
+        { source: "projects/plan.md", target: "ideas.md" },
+      ]),
+    );
+    await waitFor(() => expect(useVault.getState().selected).toBe("ideas.md"));
+  });
+
   it("pins and unpins commands in the vault's palette settings", async () => {
     // Arrange
     await openVault();
@@ -364,6 +398,28 @@ describe("navigation, history, sync and settings", () => {
     await waitFor(() => expect(useVault.getState().selected).toBe("ideas.md"));
   });
 
+  it("links an unlinked mention of the open note", async () => {
+    // Arrange
+    await openNote("projects/plan.md");
+    const panel = await screen.findByRole("tabpanel", { name: "Backlinks" });
+    await userEvent.click(
+      within(panel).getByText("Unlinked mentions (1)", { exact: false }),
+    );
+
+    // Act
+    await userEvent.click(within(panel).getByRole("button", { name: "Link" }));
+
+    // Assert
+    await waitFor(() =>
+      expect(called("notes_link_mention")).toEqual([
+        { source: "ideas.md", target: "projects/plan.md", start: 12 },
+      ]),
+    );
+    await waitFor(() =>
+      expect(called("notes_find_unlinked_mentions").length).toBeGreaterThan(1),
+    );
+  });
+
   it("restores an earlier version of the open note", async () => {
     // Arrange
     await openNote("projects/plan.md");
@@ -594,6 +650,7 @@ describe("navigation, history, sync and settings", () => {
         return "visible";
       case "notes_list_bookmarks":
       case "notes_list_properties":
+      case "notes_list_tags":
         return [];
       case "notes_read_note":
         return args.path === "ideas.md"
@@ -621,6 +678,12 @@ describe("navigation, history, sync and settings", () => {
         return searchHits;
       case "notes_find_backlinks":
         return [{ source: "ideas.md", line: 3, text: "see [[plan]]" }];
+      case "notes_find_unlinked_mentions":
+        return [{ source: "ideas.md", line: 2, start: 12, text: "the plan" }];
+      case "notes_link_mention":
+        return true;
+      case "notes_merge_note":
+        return args.target;
       case "sync_get_status":
         return status;
       case "sync_has_access_token":

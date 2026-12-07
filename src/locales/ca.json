@@ -96,13 +96,20 @@
       "goToLine": "Vés a la línia",
       "go": "Vés"
     },
-    "toggleTask": "Marca o desmarca la tasca"
+    "toggleTask": "Marca o desmarca la tasca",
+    "folding": {
+      "toggle": "Plega o desplega",
+      "foldAll": "Plega-ho tot",
+      "unfoldAll": "Desplega-ho tot"
+    }
   },
   "navigation": {
     "quickSwitcher": "Obrir nota",
     "quickSwitcherPlaceholder": "Escriu el nom d'una nota…",
     "backlinks": "Enllaços entrants",
-    "noBacklinks": "Cap altra nota no enllaça aquí."
+    "noBacklinks": "Cap altra nota no enllaça aquí.",
+    "unlinkedMentions": "Mencions sense enllaç ({{count}})",
+    "linkMention": "Enllaça"
   },
   "history": {
     "title": "Historial",
@@ -309,6 +316,18 @@
     "nextTab": "Vés a la pestanya següent",
     "previousTab": "Vés a la pestanya anterior",
     "sync": "Sincronitza ara",
-    "chooseBranch": "Tria la branca"
+    "chooseBranch": "Tria la branca",
+    "randomNote": "Obre una nota aleatòria",
+    "uniqueNote": "Crea una nota única"
+  },
+  "footnotes": {
+    "title": "Notes al peu",
+    "empty": "Aquesta nota no té notes al peu.",
+    "inline": "En línia"
+  },
+  "composer": {
+    "merge": "Fusiona el fitxer actual amb un altre…",
+    "mergeInto": "Fusiona a…",
+    "extract": "Extreu la selecció actual…"
   }
 }

@@ -96,13 +96,20 @@
       "goToLine": "Ir a la línea",
       "go": "Ir"
     },
-    "toggleTask": "Marcar o desmarcar tarea"
+    "toggleTask": "Marcar o desmarcar tarea",
+    "folding": {
+      "toggle": "Plegar o desplegar",
+      "foldAll": "Plegar todo",
+      "unfoldAll": "Desplegar todo"
+    }
   },
   "navigation": {
     "quickSwitcher": "Abrir nota",
     "quickSwitcherPlaceholder": "Escribe el nombre de una nota…",
     "backlinks": "Enlaces entrantes",
-    "noBacklinks": "Ninguna otra nota enlaza aquí."
+    "noBacklinks": "Ninguna otra nota enlaza aquí.",
+    "unlinkedMentions": "Menciones sin enlazar ({{count}})",
+    "linkMention": "Enlazar"
   },
   "history": {
     "title": "Historial",
@@ -309,6 +316,18 @@
     "nextTab": "Ir a la pestaña siguiente",
     "previousTab": "Ir a la pestaña anterior",
     "sync": "Sincronizar ahora",
-    "chooseBranch": "Elegir rama"
+    "chooseBranch": "Elegir rama",
+    "randomNote": "Abrir nota aleatoria",
+    "uniqueNote": "Crear nota única"
+  },
+  "footnotes": {
+    "title": "Notas al pie",
+    "empty": "Esta nota no tiene notas al pie.",
+    "inline": "En línea"
+  },
+  "composer": {
+    "merge": "Fusionar el archivo actual con otro…",
+    "mergeInto": "Fusionar en…",
+    "extract": "Extraer la selección actual…"
   }
 }

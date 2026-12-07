@@ -36,6 +36,14 @@
   padding-block: 3px;
 }
 
+.list .before {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.list .after {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
 .heading {
   margin: 8px 12px 0;
   color: var(--muted);
@@ -105,4 +113,24 @@
 .bookmarkRow:hover .remove,
 .remove:focus-visible {
   visibility: visible;
+}
+
+.mention {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mention > button:first-child {
+  min-width: 0;
+  flex: 1;
+}
+
+.list .linkButton {
+  display: inline;
+  width: auto;
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
 }

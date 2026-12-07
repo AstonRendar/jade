@@ -1,6 +1,7 @@
 import { useEditorCommands } from "../notes/store/editorCommandStore";
 import { useVault } from "../notes/store/vaultStore";
-import { openDailyNote } from "../notes/ui/dailyNote";
+import { createUniqueNote, openDailyNote } from "../notes/ui/datedNote";
+import { openRandomNote } from "../notes/ui/randomNote";
 import { reportingErrors } from "../shared/ui/notificationStore";
 import { useSync } from "../sync/store/syncStore";
 
@@ -16,6 +17,7 @@ export type ShellActions = {
   openSearch: () => void;
   openSettings: () => void;
   chooseBranch: () => void;
+  mergeNote: () => void;
   create: (kind: "newNote" | "newFolder" | "newBase") => void;
 };
 
@@ -55,6 +57,16 @@ export function shellCommands(
       id: "daily-notes",
       label: "daily.open",
       run: () => void openDailyNote(),
+    },
+    {
+      id: "zk-prefixer",
+      label: "commands.uniqueNote",
+      run: () => void createUniqueNote(),
+    },
+    {
+      id: "random-note",
+      label: "commands.randomNote",
+      run: () => openRandomNote(),
     },
     {
       id: "workspace:close",
@@ -120,6 +132,31 @@ export function shellCommands(
         label: "editor.toggleTask",
         hotkey: "Mod+L",
         run: () => useEditorCommands.getState().request("task"),
+      },
+      {
+        id: "editor:toggle-fold",
+        label: "editor.folding.toggle",
+        run: () => useEditorCommands.getState().request("toggleFold"),
+      },
+      {
+        id: "editor:fold-all",
+        label: "editor.folding.foldAll",
+        run: () => useEditorCommands.getState().request("foldAll"),
+      },
+      {
+        id: "editor:unfold-all",
+        label: "editor.folding.unfoldAll",
+        run: () => useEditorCommands.getState().request("unfoldAll"),
+      },
+      {
+        id: "note-composer:merge-file",
+        label: "composer.merge",
+        run: actions.mergeNote,
+      },
+      {
+        id: "note-composer:split-file",
+        label: "composer.extract",
+        run: () => useEditorCommands.getState().request("extract"),
       },
       {
         id: "templates:insert-template",

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { NotePropertiesView } from "../../shared/bindings/NotePropertiesView";
 import type { PropertyTypeView } from "../../shared/bindings/PropertyTypeView";
@@ -11,7 +11,9 @@ import { PropertiesPanel } from "../properties/PropertiesPanel";
 import { findFileBookmark, useBookmarks } from "../store/bookmarkStore";
 import { usePropertiesDisplay } from "../store/propertiesDisplayStore";
 import { useReveal } from "../store/revealStore";
-import { localDate } from "../ui/dailyNote";
+import { useSearch } from "../store/searchStore";
+import { localDate } from "../ui/datedNote";
+import { readFolds, writeFolds } from "./foldMemory";
 import { flipTask } from "./taskLists";
 import { TemplatePicker } from "./TemplatePicker";
 import { useImages } from "../store/imageStore";
@@ -21,7 +23,13 @@ import { usePropertyCatalog } from "../store/propertyStore";
 import { useVault } from "../store/vaultStore";
 import { followLink } from "../ui/followLink";
 import { EditorMenu } from "./EditorMenu";
-import { MarkdownEditor, type EditorMenuRequest } from "./MarkdownEditor";
+import { HoverPreview } from "./HoverPreview";
+import {
+  MarkdownEditor,
+  type EditorMenuRequest,
+  type Selection,
+} from "./MarkdownEditor";
+import { PromptDialog } from "../../shared/ui/Dialog";
 import styles from "./NoteView.module.css";
 import { countWords } from "./outline";
 import { Preview } from "./Preview";
@@ -35,20 +43,33 @@ export function NoteView() {
   const draft = useEditor((state) => state.draft);
   const edit = useEditor((state) => state.edit);
   const entries = useVault((state) => state.entries);
+  const vault = useVault((state) => state.vault);
+  const folds = useMemo(
+    () => (vault && path ? readFolds(vault.path, path) : []),
+    [vault, path],
+  );
   const catalog = usePropertyCatalog((state) => state.catalog);
   const imageUrls = useImages((state) => state.urls);
   const bookmarks = useBookmarks((state) => state.items);
   const display = usePropertiesDisplay((state) => state.display);
   const filePicker = useRef<HTMLInputElement>(null);
   const cursor = useRef(0);
+  const [extracting, setExtracting] = useState<Selection | null>(null);
   const [pickingTemplate, setPickingTemplate] = useState(false);
   const [menu, setMenu] = useState<EditorMenuRequest | null>(null);
   const [mode, setMode] = useState<Mode>("edit");
   const [head, setHead] = useState<Head | null>(null);
+  const [tags, setTags] = useState<string[]>([]);
 
   useEffect(() => {
     void reportingErrors(() => usePropertyCatalog.getState().load());
   }, [path]);
+
+  useEffect(() => {
+    void reportingErrors(async () =>
+      setTags((await notesGateway.listTags()).map((tag) => tag.name)),
+    );
+  }, [entries]);
 
   useEffect(
     () =>
@@ -97,6 +118,7 @@ export function NoteView() {
   const bodyStart = source ? 0 : (head?.bodyStart ?? 0);
   const body = draft.slice(bodyStart);
 
+  const searchTag = (tag: string) => useSearch.getState().show(`#${tag}`);
   const editBody = (text: string) => {
     const current = useEditor.getState().draft;
     edit(current.slice(0, bodyStart) + text);
@@ -139,6 +161,19 @@ export function NoteView() {
       useReveal
         .getState()
         .place(inserted.cursor - (source ? 0 : read.bodyStart));
+    });
+  const extract = (selection: Selection, title: string) =>
+    void reportingErrors(async () => {
+      const created = await notesGateway.createNote(null, title);
+      await notesGateway.saveNote(created, selection.text);
+      const name = created.split("/").pop()?.replace(/\.md$/i, "") ?? title;
+      const current = useEditor.getState().draft.slice(bodyStart);
+      editBody(
+        current.slice(0, selection.from) +
+          `[[${name}]]` +
+          current.slice(selection.to),
+      );
+      await useVault.getState().refresh();
     });
   const changeType = (name: string, kind: PropertyTypeView) =>
     void reportingErrors(async () => {
@@ -231,26 +266,32 @@ export function NoteView() {
               value={body}
               notes={notes}
               files={files}
+              tags={tags}
               imageUrls={imageUrls}
               filePicker={filePicker}
               onChange={editBody}
               onFollow={followLink}
+              onTag={searchTag}
               onImageTargets={(targets) =>
                 void reportingErrors(() =>
                   useImages.getState().resolve(targets),
                 )
               }
               onAttach={attach}
+              onExtract={setExtracting}
               onCursor={(at) => {
                 cursor.current = at;
               }}
               onMenu={setMenu}
+              folds={folds}
+              onFolds={(lines) => vault && writeFolds(vault.path, path, lines)}
             />
           ) : (
             <Preview
               path={path}
               source={body}
               onFollow={followLink}
+              onTag={searchTag}
               onToggleTask={(line) => {
                 const lines = body.split("\n");
                 lines[line] = flipTask(lines[line] ?? "");
@@ -275,6 +316,18 @@ export function NoteView() {
           onClose={() => setPickingTemplate(false)}
         />
       )}
+      {extracting && (
+        <PromptDialog
+          title={t("composer.extract")}
+          submitLabel={t("common.create")}
+          onSubmit={(title) => {
+            setExtracting(null);
+            extract(extracting, title);
+          }}
+          onCancel={() => setExtracting(null)}
+        />
+      )}
+      <HoverPreview />
     </section>
   );
 }

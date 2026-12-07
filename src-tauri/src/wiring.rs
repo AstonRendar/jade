@@ -12,15 +12,25 @@ use jade_notes::application::delete_vault::{DeleteVault, DeleteVaultRequest};
 use jade_notes::application::edit_base_view::{EditBaseView, EditBaseViewRequest};
 use jade_notes::application::error::NotesError;
 use jade_notes::application::find_backlinks::{FindBacklinks, FindBacklinksRequest};
+use jade_notes::application::find_outgoing_mentions::{
+    FindOutgoingMentions, FindOutgoingMentionsRequest,
+};
+use jade_notes::application::find_unlinked_mentions::{
+    FindUnlinkedMentions, FindUnlinkedMentionsRequest,
+};
 use jade_notes::application::follow_link::{FollowLink, FollowLinkRequest};
 use jade_notes::application::insert_template::{InsertTemplate, InsertTemplateRequest};
+use jade_notes::application::link_mention::{LinkMention, LinkMentionRequest};
 use jade_notes::application::list_bookmarks::{ListBookmarks, ListBookmarksRequest};
 use jade_notes::application::list_properties::{ListProperties, ListPropertiesRequest};
 use jade_notes::application::list_tags::{ListTags, ListTagsRequest};
 use jade_notes::application::list_templates::{ListTemplates, ListTemplatesRequest};
 use jade_notes::application::list_vault_entries::{ListVaultEntries, ListVaultEntriesRequest};
+use jade_notes::application::merge_note::{MergeNote, MergeNoteRequest};
 use jade_notes::application::move_bookmark::{MoveBookmark, MoveBookmarkRequest};
-use jade_notes::application::open_daily_note::{OpenDailyNote, OpenDailyNoteRequest};
+use jade_notes::application::open_dated_note::{
+    DatedNoteKind, OpenDatedNote, OpenDatedNoteRequest, DAILY_NOTE, UNIQUE_NOTE,
+};
 use jade_notes::application::open_vault::{OpenVault, OpenVaultRequest};
 use jade_notes::application::query_base::{BaseSource, QueryBase, QueryBaseRequest};
 use jade_notes::application::read_note::{ReadNote, ReadNoteRequest};
@@ -76,10 +86,10 @@ use jade_sync::infrastructure::Git2VersionControl;
 use crate::errors::{ErrorCode, ErrorView};
 use crate::view_models::{
     AttachmentView, BacklinkView, BaseTableView, BookmarkView, BranchListView, EmbeddedBaseView,
-    EntryView, FollowedLinkView, InsertedTemplateView, NewBookmarkView, NotePropertiesView,
-    PreferencesView, PropertySummaryView, PropertyValueView, PropertyView, RepositoryStatusView,
-    ResolvedLinkView, RevisionView, SearchHitView, SyncReportView, TagView, TemplateInsertionView,
-    VaultView, ViewEditView,
+    EntryView, FollowedLinkView, InsertedTemplateView, MentionView, NewBookmarkView,
+    NotePropertiesView, OutgoingMentionView, PreferencesView, PropertySummaryView,
+    PropertyValueView, PropertyView, RepositoryStatusView, ResolvedLinkView, RevisionView,
+    SearchHitView, SyncReportView, TagView, TemplateInsertionView, VaultView, ViewEditView,
 };
 
 const HISTORY_LIMIT: usize = 100;
@@ -195,6 +205,16 @@ where
         Ok(path.as_str().to_string())
     }
 
+    pub fn merge_note(&self, source: &str, target: &str) -> Result<String, ErrorView> {
+        let _exclusive = self.exclusive()?;
+        let path = MergeNote::new(FsNoteRepository, YamlDataFormat).execute(MergeNoteRequest {
+            vault_root: self.vault()?,
+            source: source.to_string(),
+            target: target.to_string(),
+        })?;
+        Ok(path.as_str().to_string())
+    }
+
     pub fn delete_entry(&self, path: &str) -> Result<(), ErrorView> {
         let _exclusive = self.exclusive()?;
         Ok(
@@ -206,10 +226,11 @@ where
     }
 
     pub fn search(&self, query: &str) -> Result<Vec<SearchHitView>, ErrorView> {
-        let hits = SearchNotes::new(FsNoteRepository).execute(SearchNotesRequest {
-            vault_root: self.vault()?,
-            query: query.to_string(),
-        })?;
+        let hits =
+            SearchNotes::new(FsNoteRepository, YamlDataFormat).execute(SearchNotesRequest {
+                vault_root: self.vault()?,
+                query: query.to_string(),
+            })?;
         Ok(hits.into_iter().map(SearchHitView::from).collect())
     }
 
@@ -219,6 +240,49 @@ where
             path: path.to_string(),
         })?;
         Ok(backlinks.into_iter().map(BacklinkView::from).collect())
+    }
+
+    pub fn unlinked_mentions(&self, path: &str) -> Result<Vec<MentionView>, ErrorView> {
+        let mentions =
+            FindUnlinkedMentions::new(FsNoteRepository).execute(FindUnlinkedMentionsRequest {
+                vault_root: self.vault()?,
+                path: path.to_string(),
+            })?;
+        Ok(mentions.into_iter().map(MentionView::from).collect())
+    }
+
+    pub fn outgoing_mentions(
+        &self,
+        path: &str,
+        content: &str,
+    ) -> Result<Vec<OutgoingMentionView>, ErrorView> {
+        let mentions =
+            FindOutgoingMentions::new(FsNoteRepository).execute(FindOutgoingMentionsRequest {
+                vault_root: self.vault()?,
+                path: path.to_string(),
+                content: content.to_string(),
+            })?;
+        Ok(mentions
+            .into_iter()
+            .map(|mention| OutgoingMentionView::new(mention, content))
+            .collect())
+    }
+
+    pub fn link_mention(
+        &self,
+        source: &str,
+        target: &str,
+        start: usize,
+    ) -> Result<bool, ErrorView> {
+        let _exclusive = self.exclusive()?;
+        Ok(
+            LinkMention::new(FsNoteRepository).execute(LinkMentionRequest {
+                vault_root: self.vault()?,
+                source: source.to_string(),
+                target: target.to_string(),
+                start,
+            })?,
+        )
     }
 
     pub fn query_base(&self, path: &str, view: Option<String>) -> Result<BaseTableView, ErrorView> {
@@ -501,16 +565,35 @@ where
         hour: u32,
         minute: u32,
     ) -> Result<FollowedLinkView, ErrorView> {
+        self.open_dated_note(DAILY_NOTE, date, (hour, minute))
+    }
+
+    pub fn create_unique_note(
+        &self,
+        date: &str,
+        hour: u32,
+        minute: u32,
+    ) -> Result<FollowedLinkView, ErrorView> {
+        self.open_dated_note(UNIQUE_NOTE, date, (hour, minute))
+    }
+
+    fn open_dated_note(
+        &self,
+        kind: DatedNoteKind,
+        date: &str,
+        time: (u32, u32),
+    ) -> Result<FollowedLinkView, ErrorView> {
         let _exclusive = self.exclusive()?;
-        let daily =
-            OpenDailyNote::new(FsNoteRepository, YamlDataFormat).execute(OpenDailyNoteRequest {
+        let note = OpenDatedNote::new(FsNoteRepository, YamlDataFormat, kind).execute(
+            OpenDatedNoteRequest {
                 vault_root: self.vault()?,
                 date: date.to_string(),
-                time: (hour, minute),
-            })?;
+                time,
+            },
+        )?;
         Ok(FollowedLinkView {
-            path: daily.path.as_str().to_string(),
-            created: daily.created,
+            path: note.path.as_str().to_string(),
+            created: note.created,
         })
     }
 

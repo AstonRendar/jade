@@ -96,13 +96,20 @@
       "goToLine": "跳转到行",
       "go": "跳转"
     },
-    "toggleTask": "切换任务状态"
+    "toggleTask": "切换任务状态",
+    "folding": {
+      "toggle": "切换折叠",
+      "foldAll": "全部折叠",
+      "unfoldAll": "全部展开"
+    }
   },
   "navigation": {
     "quickSwitcher": "打开笔记",
     "quickSwitcherPlaceholder": "输入笔记名称…",
     "backlinks": "反向链接",
-    "noBacklinks": "没有其他笔记链接到这里。"
+    "noBacklinks": "没有其他笔记链接到这里。",
+    "unlinkedMentions": "未链接的提及（{{count}}）",
+    "linkMention": "链接"
   },
   "history": {
     "title": "历史记录",
@@ -309,6 +316,18 @@
     "nextTab": "转到下一个标签页",
     "previousTab": "转到上一个标签页",
     "sync": "立即同步",
-    "chooseBranch": "选择分支"
+    "chooseBranch": "选择分支",
+    "randomNote": "打开随机笔记",
+    "uniqueNote": "创建唯一笔记"
+  },
+  "footnotes": {
+    "title": "脚注",
+    "empty": "此笔记没有脚注。",
+    "inline": "行内"
+  },
+  "composer": {
+    "merge": "将当前文件合并到另一个文件…",
+    "mergeInto": "合并到…",
+    "extract": "提取当前选中内容…"
   }
 }

@@ -96,13 +96,20 @@
       "goToLine": "Go to line",
       "go": "Go"
     },
-    "toggleTask": "Toggle checkbox status"
+    "toggleTask": "Toggle checkbox status",
+    "folding": {
+      "toggle": "Toggle fold",
+      "foldAll": "Fold all",
+      "unfoldAll": "Unfold all"
+    }
   },
   "navigation": {
     "quickSwitcher": "Open note",
     "quickSwitcherPlaceholder": "Type a note name…",
     "backlinks": "Backlinks",
-    "noBacklinks": "No other note links here."
+    "noBacklinks": "No other note links here.",
+    "unlinkedMentions": "Unlinked mentions ({{count}})",
+    "linkMention": "Link"
   },
   "history": {
     "title": "History",
@@ -309,6 +316,18 @@
     "nextTab": "Go to next tab",
     "previousTab": "Go to previous tab",
     "sync": "Sync now",
-    "chooseBranch": "Choose branch"
+    "chooseBranch": "Choose branch",
+    "randomNote": "Open random note",
+    "uniqueNote": "Create new unique note"
+  },
+  "footnotes": {
+    "title": "Footnotes",
+    "empty": "This note has no footnotes.",
+    "inline": "Inline"
+  },
+  "composer": {
+    "merge": "Merge current file with another file…",
+    "mergeInto": "Merge into…",
+    "extract": "Extract current selection…"
   }
 }

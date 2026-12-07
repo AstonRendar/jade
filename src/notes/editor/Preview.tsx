@@ -12,6 +12,7 @@ import { reportingErrors } from "../../shared/ui/notificationStore";
 import { EmbeddedBase } from "../bases/EmbeddedBase";
 import { imageEmbedsIn } from "../images/imageFiles";
 import { ImageLightbox } from "../images/ImageLightbox";
+import { useHoverPreview } from "../store/hoverPreviewStore";
 import { useImages } from "../store/imageStore";
 import { useReveal } from "../store/revealStore";
 import styles from "./NoteView.module.css";
@@ -27,13 +28,24 @@ type PreviewProps = {
   source: string;
   onFollow: (target: string) => void;
   onToggleTask?: (line: number) => void;
+  onTag?: (tag: string) => void;
 };
+
+function showLinkPreview(event: MouseEvent<HTMLElement>) {
+  const target = (event.target as HTMLElement).closest<HTMLElement>(
+    "a[data-target]",
+  )?.dataset.target;
+  if (target && (event.metaKey || event.ctrlKey)) {
+    useHoverPreview.getState().show(target, event.clientX, event.clientY);
+  }
+}
 
 export function Preview({
   path,
   source,
   onFollow,
   onToggleTask,
+  onTag,
 }: PreviewProps) {
   const urls = useImages((state) => state.urls);
   const [enlarged, setEnlarged] = useState<{ src: string; alt: string } | null>(
@@ -80,6 +92,11 @@ export function Preview({
       onToggleTask?.(Number(element.dataset.line));
       return;
     }
+    const tag = element.closest<HTMLElement>("[data-tag]")?.dataset.tag;
+    if (tag) {
+      onTag?.(tag);
+      return;
+    }
     const anchor = element.closest("a");
     if (!anchor) {
       return;
@@ -98,6 +115,12 @@ export function Preview({
         ref={article}
         className={styles.preview}
         onClick={handleClick}
+        onMouseOver={showLinkPreview}
+        onMouseOut={(event) => {
+          if ((event.target as HTMLElement).closest("a[data-target]")) {
+            useHoverPreview.getState().leave();
+          }
+        }}
         dangerouslySetInnerHTML={{ __html: html }}
       />
       {bases.map((element, index) =>

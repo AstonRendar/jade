@@ -4,13 +4,14 @@ use jade_notes::application::create_note::{CreateNote, CreateNoteRequest};
 use jade_notes::application::delete_entry::{DeleteEntry, DeleteEntryRequest};
 use jade_notes::application::error::NotesError;
 use jade_notes::application::list_vault_entries::{ListVaultEntries, ListVaultEntriesRequest};
+use jade_notes::application::merge_note::{MergeNote, MergeNoteRequest};
 use jade_notes::application::open_vault::{OpenVault, OpenVaultRequest};
 use jade_notes::application::read_note::{ReadNote, ReadNoteRequest};
 use jade_notes::application::rename_entry::{RenameEntry, RenameEntryRequest};
 use jade_notes::application::save_note::{SaveNote, SaveNoteRequest};
 use jade_notes::domain::model::{EntryKind, VaultEntry};
 use jade_notes::domain::value_object::VaultPath;
-use jade_notes::infrastructure::FsNoteRepository;
+use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
 use jade_shared::application::use_case::UseCase;
 
 use crate::world::NotesWorld;
@@ -78,6 +79,16 @@ fn the_file_exists(world: &mut NotesWorld, path: String) {
 #[when(expr = "{string} is saved with {string}")]
 fn a_note_is_saved(world: &mut NotesWorld, path: String, content: String) {
     let result = save(world, path, content);
+    world.record(result);
+}
+
+#[when(expr = "{string} is merged into {string}")]
+fn a_note_is_merged(world: &mut NotesWorld, source: String, target: String) {
+    let result = MergeNote::new(FsNoteRepository, YamlDataFormat).execute(MergeNoteRequest {
+        vault_root: world.root(),
+        source,
+        target,
+    });
     world.record(result);
 }
 

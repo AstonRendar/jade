@@ -1,12 +1,13 @@
 use jade_notes::application::error::NotesError;
+use jade_notes::application::find_outgoing_mentions::OutgoingMention;
 use jade_notes::application::follow_link::FollowedLink;
 use jade_notes::application::list_properties::PropertySummary;
 use jade_notes::application::list_tags::TagSummary;
-use jade_notes::application::open_daily_note::DailyNote;
+use jade_notes::application::open_dated_note::DatedNote;
 use jade_notes::application::open_vault::VaultInfo;
 use jade_notes::application::query_base::QueryBaseResponse;
 use jade_notes::application::resolve_links::ResolvedLink;
-use jade_notes::domain::service::{Backlink, SearchHit};
+use jade_notes::domain::service::{Backlink, Mention, SearchHit};
 use jade_notes::domain::value_object::Data;
 use tempfile::TempDir;
 
@@ -28,7 +29,11 @@ pub struct NotesWorld {
     pub summaries: Vec<PropertySummary>,
     pub changed: usize,
     pub tags: Vec<TagSummary>,
-    pub daily: Option<DailyNote>,
+    pub daily: Option<DatedNote>,
+    pub mentions: Vec<Mention>,
+    pub linked: Option<bool>,
+    pub mentioned: Option<String>,
+    pub outgoing: Vec<OutgoingMention>,
 }
 
 impl NotesWorld {
@@ -50,6 +55,10 @@ impl NotesWorld {
             changed: 0,
             tags: Vec::new(),
             daily: None,
+            mentions: Vec::new(),
+            linked: None,
+            mentioned: None,
+            outgoing: Vec::new(),
         }
     }
 

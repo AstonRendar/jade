@@ -7,33 +7,52 @@ use crate::domain::value_object::{
     CalendarDate, Data, MomentFormat, NotePath, VaultPath, VaultRoot,
 };
 
-const SETTINGS_FILE: &str = ".obsidian/daily-notes.json";
 const NOTE_EXTENSION: &str = ".md";
 
-pub struct OpenDailyNoteRequest {
+pub struct DatedNoteKind {
+    settings_file: &'static str,
+    default_format: &'static str,
+}
+
+pub const DAILY_NOTE: DatedNoteKind = DatedNoteKind {
+    settings_file: ".obsidian/daily-notes.json",
+    default_format: "YYYY-MM-DD",
+};
+
+pub const UNIQUE_NOTE: DatedNoteKind = DatedNoteKind {
+    settings_file: ".obsidian/zk-prefixer.json",
+    default_format: "YYYYMMDDHHmm",
+};
+
+pub struct OpenDatedNoteRequest {
     pub vault_root: String,
     pub date: String,
     pub time: (u32, u32),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DailyNote {
+pub struct DatedNote {
     pub path: NotePath,
     pub created: bool,
 }
 
-pub struct OpenDailyNote<R, F> {
+pub struct OpenDatedNote<R, F> {
     repository: R,
     format: F,
+    kind: DatedNoteKind,
 }
 
-impl<R: NoteRepository, F: DataFormat> OpenDailyNote<R, F> {
-    pub fn new(repository: R, format: F) -> Self {
-        Self { repository, format }
+impl<R: NoteRepository, F: DataFormat> OpenDatedNote<R, F> {
+    pub fn new(repository: R, format: F, kind: DatedNoteKind) -> Self {
+        Self {
+            repository,
+            format,
+            kind,
+        }
     }
 
     fn settings(&self, root: &VaultRoot) -> Data {
-        VaultPath::parse(SETTINGS_FILE)
+        VaultPath::parse(self.kind.settings_file)
             .ok()
             .and_then(|path| self.repository.read_text(root, &path).ok())
             .and_then(|text| self.format.parse(&text).ok())
@@ -52,9 +71,9 @@ impl<R: NoteRepository, F: DataFormat> OpenDailyNote<R, F> {
     }
 }
 
-impl<R: NoteRepository, F: DataFormat> UseCase for OpenDailyNote<R, F> {
-    type Request = OpenDailyNoteRequest;
-    type Response = DailyNote;
+impl<R: NoteRepository, F: DataFormat> UseCase for OpenDatedNote<R, F> {
+    type Request = OpenDatedNoteRequest;
+    type Response = DatedNote;
     type Error = NotesError;
 
     fn execute(&self, request: Self::Request) -> Result<Self::Response, Self::Error> {
@@ -62,8 +81,12 @@ impl<R: NoteRepository, F: DataFormat> UseCase for OpenDailyNote<R, F> {
         let date =
             CalendarDate::parse(&request.date).map_err(|error| NotesError::InvalidDate(error.0))?;
         let settings = self.settings(&root);
-        let title = MomentFormat::new(settings.get("format").and_then(Data::as_text))
-            .format(date, request.time);
+        let pattern = settings
+            .get("format")
+            .and_then(Data::as_text)
+            .filter(|pattern| !pattern.trim().is_empty())
+            .unwrap_or(self.kind.default_format);
+        let title = MomentFormat::new(Some(pattern)).format(date, request.time);
         let folder = settings
             .get("folder")
             .and_then(Data::as_text)
@@ -74,7 +97,7 @@ impl<R: NoteRepository, F: DataFormat> UseCase for OpenDailyNote<R, F> {
             None => format!("{title}{NOTE_EXTENSION}"),
         })?;
         if self.repository.entry_exists(&root, path.as_vault_path())? {
-            return Ok(DailyNote {
+            return Ok(DatedNote {
                 path,
                 created: false,
             });
@@ -87,7 +110,7 @@ impl<R: NoteRepository, F: DataFormat> UseCase for OpenDailyNote<R, F> {
             request.time,
         );
         self.repository.write(&root, &path, &content)?;
-        Ok(DailyNote {
+        Ok(DatedNote {
             path,
             created: true,
         })

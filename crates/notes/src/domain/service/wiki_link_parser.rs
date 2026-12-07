@@ -16,32 +16,51 @@ pub struct WikiLinkParser;
 
 impl WikiLinkParser {
     pub fn parse(&self, content: &str) -> Vec<LocatedLink> {
-        let mut inside_fence = false;
-        let mut links = Vec::new();
-        let mut line_start = 0;
-        for (index, raw_line) in content.split_inclusive('\n').enumerate() {
-            let line = raw_line.trim_end_matches(['\n', '\r']);
-            if FENCES
-                .iter()
-                .any(|fence| line.trim_start().starts_with(fence))
-            {
-                inside_fence = !inside_fence;
-            } else if !inside_fence {
-                links.extend(links_in(&without_inline_code(line)).into_iter().map(
-                    |(link, span)| LocatedLink {
-                        line: index + 1,
+        prose_lines(content)
+            .into_iter()
+            .flat_map(|prose| {
+                links_in(&without_inline_code(prose.text))
+                    .into_iter()
+                    .map(move |(link, span)| LocatedLink {
+                        line: prose.number,
                         link,
-                        target_span: line_start + span.start..line_start + span.end,
-                    },
-                ));
-            }
-            line_start += raw_line.len();
-        }
-        links
+                        target_span: prose.start + span.start..prose.start + span.end,
+                    })
+            })
+            .collect()
     }
 }
 
-fn without_inline_code(line: &str) -> String {
+pub(crate) struct ProseLine<'a> {
+    pub number: usize,
+    pub start: usize,
+    pub text: &'a str,
+}
+
+pub(crate) fn prose_lines(content: &str) -> Vec<ProseLine<'_>> {
+    let mut inside_fence = false;
+    let mut lines = Vec::new();
+    let mut start = 0;
+    for (index, raw_line) in content.split_inclusive('\n').enumerate() {
+        let text = raw_line.trim_end_matches(['\n', '\r']);
+        if FENCES
+            .iter()
+            .any(|fence| text.trim_start().starts_with(fence))
+        {
+            inside_fence = !inside_fence;
+        } else if !inside_fence {
+            lines.push(ProseLine {
+                number: index + 1,
+                start,
+                text,
+            });
+        }
+        start += raw_line.len();
+    }
+    lines
+}
+
+pub(crate) fn without_inline_code(line: &str) -> String {
     let mut inside_code = false;
     line.chars()
         .map(|character| {

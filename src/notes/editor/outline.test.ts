@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { bodyOf, countWords, headingsOf, linkTargetsOf } from "./outline";
+import {
+  bodyOf,
+  countWords,
+  footnotesOf,
+  headingsOf,
+  linkTargetsOf,
+  moveSection,
+} from "./outline";
 
 describe("outline", () => {
   it("lists the headings of the body with their level and line, skipping code", () => {
@@ -59,5 +66,84 @@ describe("outline", () => {
 
     // Assert
     expect(count).toEqual({ words: 7, characters: 39 });
+  });
+
+  it("moves a section with its subsections before another heading", () => {
+    // Arrange
+    const content = [
+      "---",
+      "tipo: viaje",
+      "---",
+      "# Viaje",
+      "## Día 1",
+      "Llegada.",
+      "### Cena",
+      "Pasta.",
+      "## Día 2",
+      "Excursión.",
+    ].join("\n");
+
+    // Act
+    const moved = moveSection(content, 3, 1, "before");
+
+    // Assert
+    expect(moved).toBe(
+      [
+        "---",
+        "tipo: viaje",
+        "---",
+        "# Viaje",
+        "## Día 2",
+        "Excursión.",
+        "## Día 1",
+        "Llegada.",
+        "### Cena",
+        "Pasta.",
+      ].join("\n"),
+    );
+  });
+
+  it("moves a section after the whole section of another heading", () => {
+    // Arrange
+    const content = "## A\na\n## B\nb\n### B1\nb1\n";
+
+    // Act
+    const moved = moveSection(content, 0, 1, "after");
+
+    // Assert
+    expect(moved).toBe("## B\nb\n### B1\nb1\n## A\na\n");
+  });
+
+  it("does not move a section into itself", () => {
+    // Arrange
+    const content = "## A\n### A1\n## B\n";
+
+    // Act
+    const moved = moveSection(content, 0, 1, "after");
+
+    // Assert
+    expect(moved).toBe(content);
+  });
+
+  it("lists footnote definitions and inline footnotes, skipping code", () => {
+    // Arrange
+    const body = [
+      "Roma[^1] y Ostia[^nota].^[Escrito en tren]",
+      "```",
+      "[^x]: código",
+      "```",
+      "[^1]: Fundada en 753 a. C.",
+      "[^nota]: Puerto de Roma.",
+    ].join("\n");
+
+    // Act
+    const footnotes = footnotesOf(body);
+
+    // Assert
+    expect(footnotes).toEqual([
+      { label: "1", text: "Fundada en 753 a. C.", line: 5 },
+      { label: "nota", text: "Puerto de Roma.", line: 6 },
+      { label: null, text: "Escrito en tren", line: 1 },
+    ]);
   });
 });

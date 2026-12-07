@@ -11,6 +11,14 @@ Feature: Search notes
       | jade.md | 0    | jade             |
       | jade.md | 1    | Notes about JADE |
 
+  Scenario: Operators narrow the search to tags, properties and tasks
+    Given the note "viajes/Roma.md" contains "---\ntags: [lugar]\nestado: hecho\n---\nCiudad eterna\n- [ ] volver\n"
+    And the note "Roma.md" contains "- [ ] volver\n"
+    When the vault is searched for "tag:lugar [estado:hecho] task-todo:volver OR path:nada"
+    Then the search hits are:
+      | path           | line | text |
+      | viajes/Roma.md | 0    | Roma |
+
   Scenario: Blank searches are rejected
     When the vault is searched for "   "
     Then the operation fails because the query is empty

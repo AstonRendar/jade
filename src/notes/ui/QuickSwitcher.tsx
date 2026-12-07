@@ -8,28 +8,51 @@ const MAX_OPTIONS = 50;
 
 export function QuickSwitcher({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
+  return (
+    <NotePicker
+      label={t("navigation.quickSwitcher")}
+      placeholder={t("navigation.quickSwitcherPlaceholder")}
+      onPick={(path) => useVault.getState().select(path)}
+      onClose={onClose}
+    />
+  );
+}
+
+export function NotePicker({
+  label,
+  placeholder,
+  exclude,
+  onPick,
+  onClose,
+}: {
+  label: string;
+  placeholder: string;
+  exclude?: string;
+  onPick: (path: string) => void;
+  onClose: () => void;
+}) {
   const entries = useVault((state) => state.entries);
   const [query, setQuery] = useState("");
   const options = useMemo(
     () =>
       matchingNotes(
         entries
-          .filter((entry) => entry.kind === "note")
+          .filter((entry) => entry.kind === "note" && entry.path !== exclude)
           .map((entry) => entry.path),
         query,
       ),
-    [entries, query],
+    [entries, exclude, query],
   );
   return (
     <Palette
-      label={t("navigation.quickSwitcher")}
-      placeholder={t("navigation.quickSwitcherPlaceholder")}
+      label={label}
+      placeholder={placeholder}
       query={query}
       options={options}
       onQuery={setQuery}
       onPick={(option) => {
         onClose();
-        useVault.getState().select(option.id);
+        onPick(option.id);
       }}
       onClose={onClose}
     />

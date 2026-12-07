@@ -1,7 +1,15 @@
 import { create } from "zustand";
 
 export type EditorCommand =
-  "template" | "attachment" | "search" | "replace" | "task";
+  | "template"
+  | "attachment"
+  | "search"
+  | "replace"
+  | "task"
+  | "foldAll"
+  | "unfoldAll"
+  | "toggleFold"
+  | "extract";
 
 type EditorCommandsState = {
   pending: EditorCommand | null;
