@@ -2,6 +2,7 @@ import { clearMocks, mockConvertFileSrc, mockIPC } from "@tauri-apps/api/mocks";
 import { emit } from "@tauri-apps/api/event";
 import {
   cleanup,
+  fireEvent,
   render,
   screen,
   waitFor,
@@ -208,7 +209,7 @@ describe("BaseView", () => {
     await renderBase();
 
     // Act
-    const table = await screen.findByRole("table");
+    const table = await screen.findByRole("grid");
 
     // Assert
     const headers = within(table)
@@ -238,7 +239,7 @@ describe("BaseView", () => {
   it("opens notes from the file columns and follows links", async () => {
     // Arrange
     await renderBase();
-    await screen.findByRole("table");
+    await screen.findByRole("grid");
 
     // Act
     await userEvent.click(
@@ -260,7 +261,7 @@ describe("BaseView", () => {
   it("sorts by a column ascending, descending and back", async () => {
     // Arrange
     await renderBase();
-    await screen.findByRole("table");
+    await screen.findByRole("grid");
     const typeHeader = screen.getByRole("button", { name: "Type" });
 
     // Act
@@ -281,7 +282,7 @@ describe("BaseView", () => {
     // Arrange
     response = GROUPED;
     await renderBase();
-    await screen.findByRole("table");
+    await screen.findByRole("grid");
 
     // Act
     const headers = screen
@@ -404,7 +405,7 @@ describe("BaseView", () => {
   it("edits property cells in place and leaves computed ones alone", async () => {
     // Arrange
     await renderBase();
-    const table = await screen.findByRole("table");
+    const table = await screen.findByRole("grid");
 
     // Act
     await userEvent.click(
@@ -447,10 +448,101 @@ describe("BaseView", () => {
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 
+  it("moves around the table with the keyboard and edits the selected cell", async () => {
+    // Arrange
+    await renderBase();
+    const grid = await screen.findByRole("grid");
+    const property = (path: string, key: string) =>
+      moved.filter((edit) => edit.path === path && edit.key === key);
+
+    // Act
+    await userEvent.click(within(grid).getByText("personaje"));
+    await userEvent.keyboard("{ArrowRight}7");
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard("{ArrowDown}{ArrowLeft}{Delete}{Home}");
+
+    // Assert
+    await waitFor(() =>
+      expect(property("Places/Tower.md", "tipo")).toEqual([
+        { path: "Places/Tower.md", key: "tipo", value: { type: "null" } },
+      ]),
+    );
+    expect(property("Characters/Ana.md", "note.edad")).toEqual([
+      {
+        path: "Characters/Ana.md",
+        key: "note.edad",
+        value: { type: "number", value: 7 },
+      },
+    ]);
+    expect(
+      within(grid).getByRole("gridcell", { selected: true }),
+    ).toHaveTextContent("Tower.md");
+    expect(grid).toHaveFocus();
+  });
+
+  it("copies, cuts and pastes the selected cell", async () => {
+    // Arrange
+    await renderBase();
+    const grid = await screen.findByRole("grid");
+
+    // Act
+    await userEvent.click(within(grid).getByText("personaje"));
+    const copied = clipboard();
+    fireEvent.copy(grid, { clipboardData: copied });
+    await userEvent.keyboard("{ArrowDown}");
+    await userEvent.paste("personaje");
+    await userEvent.keyboard("{ArrowUp}{ArrowRight}");
+    const cut = clipboard();
+    fireEvent.cut(grid, { clipboardData: cut });
+
+    // Assert
+    expect(copied.getData("text/plain")).toBe("personaje");
+    expect(cut.getData("text/plain")).toBe("42");
+    await waitFor(() =>
+      expect(moved).toEqual([
+        {
+          path: "Places/Tower.md",
+          key: "tipo",
+          value: { type: "text", value: "personaje" },
+        },
+        {
+          path: "Characters/Ana.md",
+          key: "note.edad",
+          value: { type: "null" },
+        },
+      ]),
+    );
+  });
+
+  it("undoes and redoes edits made in the table", async () => {
+    // Arrange
+    await renderBase();
+    const grid = await screen.findByRole("grid");
+    const activo = within(grid).getAllByRole("checkbox")[0] as HTMLElement;
+
+    // Act
+    await userEvent.click(activo.closest("td") as HTMLElement);
+    await userEvent.keyboard(" ");
+    await userEvent.keyboard("{Control>}z{/Control}");
+    await userEvent.keyboard("{Meta>}{Shift>}z{/Shift}{/Meta}");
+    await userEvent.keyboard("{Meta>}z{/Meta}{Control>}y{/Control}");
+
+    // Assert
+    await waitFor(() =>
+      expect(moved.map((edit) => edit.value)).toEqual([
+        { type: "boolean", value: false },
+        { type: "boolean", value: true },
+        { type: "boolean", value: false },
+        { type: "boolean", value: true },
+        { type: "boolean", value: false },
+      ]),
+    );
+  });
+
   it("switches views and reloads when the vault changes", async () => {
     // Arrange
     await renderBase();
-    await screen.findByRole("table");
+    await screen.findByRole("grid");
 
     // Act
     await userEvent.click(screen.getByRole("tab", { name: "Everything" }));
@@ -471,7 +563,7 @@ describe("BaseView", () => {
   it("configures the current view and shows it under its new name", async () => {
     // Arrange
     await renderBase();
-    await screen.findByRole("table");
+    await screen.findByRole("grid");
     await userEvent.click(
       screen.getByRole("button", { name: "Configure view" }),
     );
@@ -545,7 +637,7 @@ describe("BaseView", () => {
   it("adds, duplicates and deletes views", async () => {
     // Arrange
     await renderBase();
-    await screen.findByRole("table");
+    await screen.findByRole("grid");
 
     // Act
     await userEvent.click(screen.getByRole("button", { name: "New view" }));
@@ -601,7 +693,7 @@ describe("BaseView", () => {
   it("adds a note from the current view and opens it", async () => {
     // Arrange
     await renderBase();
-    await screen.findByRole("table");
+    await screen.findByRole("grid");
 
     // Act
     await userEvent.click(screen.getByRole("button", { name: "New note" }));
@@ -626,7 +718,7 @@ describe("BaseView", () => {
       settings: { ...TABLE.settings, filters: { type: "complex" } },
     };
     await renderBase();
-    await screen.findByRole("table");
+    await screen.findByRole("grid");
 
     // Act
     await userEvent.click(
@@ -693,13 +785,21 @@ describe("BaseView", () => {
     );
   }
 
+  function clipboard() {
+    const data = new Map<string, string>();
+    return {
+      setData: (type: string, value: string) => data.set(type, value),
+      getData: (type: string) => data.get(type) ?? "",
+    };
+  }
+
   function firstColumn() {
     return screen
       .getAllByRole("row")
       .filter((row) => row.closest("tfoot") === null)
       .flatMap((row) =>
         within(row)
-          .queryAllByRole("cell")
+          .queryAllByRole("gridcell")
           .slice(0, 1)
           .map((cell) => cell.textContent),
       );

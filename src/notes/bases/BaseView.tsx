@@ -1,9 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { BaseColumnView } from "../../shared/bindings/BaseColumnView";
-import type { BaseRowView } from "../../shared/bindings/BaseRowView";
 import type { BaseTableView } from "../../shared/bindings/BaseTableView";
-import type { CellView } from "../../shared/bindings/CellView";
 import type { EmbeddedBaseView } from "../../shared/bindings/EmbeddedBaseView";
 import type { ErrorView } from "../../shared/bindings/ErrorView";
 import type { ViewEditView } from "../../shared/bindings/ViewEditView";
@@ -17,13 +14,9 @@ import styles from "./BaseView.module.css";
 import { BaseCards } from "./BaseCards";
 import { BaseKanban } from "./BaseKanban";
 import { BaseList } from "./BaseList";
-import { Cell, columnLabel, FILE_LINK_COLUMNS } from "./BaseCell";
-import { compareCells } from "./compareCells";
-import { EditableCell, isEditable } from "./EditableCell";
+import { BaseTable, type Sorting } from "./BaseTable";
 import { BASE_EXTENSION } from "./isBase";
 import { ViewSettingsDialog } from "./ViewSettingsDialog";
-
-const DEFAULT_COLUMN_WIDTH = 160;
 
 const FILE_PROPERTIES = [
   "file.name",
@@ -38,8 +31,6 @@ const FILE_PROPERTIES = [
 ];
 
 type Editing = "configure" | "add" | "note" | null;
-
-type Sorting = { column: number; descending: boolean } | null;
 
 type BaseViewProps = {
   path: string;
@@ -91,7 +82,6 @@ export function BaseView({ path, embed, initialView }: BaseViewProps) {
   const title = path
     .slice(path.lastIndexOf("/") + 1)
     .replace(BASE_EXTENSION, "");
-  const groups = table ? grouped(table.rows, sorting) : [];
   const toggle = (key: string) => {
     const next = new Set(collapsed);
     if (!next.delete(key)) {
@@ -248,101 +238,13 @@ export function BaseView({ path, embed, initialView }: BaseViewProps) {
         <BaseList table={table} />
       ) : (
         table && (
-          <div className={styles.scroller}>
-            <table
-              className={styles.table}
-              style={{ width: `${tableWidth(table.columns)}px` }}
-            >
-              <colgroup>
-                {table.columns.map((column) => (
-                  <col
-                    key={column.key}
-                    style={{
-                      width: `${column.width ?? DEFAULT_COLUMN_WIDTH}px`,
-                    }}
-                  />
-                ))}
-              </colgroup>
-              <thead>
-                <tr>
-                  {table.columns.map((column, index) => (
-                    <th
-                      key={column.key}
-                      scope="col"
-                      aria-sort={ariaSort(sorting, index)}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setSorting(nextSorting(sorting, index))}
-                      >
-                        {columnLabel(column, t)}
-                      </button>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              {groups.map((group) => (
-                <tbody key={group.key}>
-                  {table.groupBy !== null && (
-                    <tr className={styles.groupRow}>
-                      <th scope="rowgroup" colSpan={table.columns.length}>
-                        <button
-                          type="button"
-                          className={styles.groupTitle}
-                          aria-expanded={!collapsed.has(group.key)}
-                          onClick={() => toggle(group.key)}
-                        >
-                          {group.label.type === "null" ? (
-                            t("bases.noValue")
-                          ) : (
-                            <Cell cell={group.label} opensRow={false} />
-                          )}
-                          <span className={styles.groupCount}>
-                            {group.rows.length}
-                          </span>
-                        </button>
-                      </th>
-                    </tr>
-                  )}
-                  {!collapsed.has(group.key) &&
-                    group.rows.map((row) => (
-                      <tr key={row.path}>
-                        {row.cells.map((cell, index) => (
-                          <td key={table.columns[index]?.key ?? index}>
-                            <TableCell
-                              table={table}
-                              cell={cell}
-                              row={row}
-                              index={index}
-                            />
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                </tbody>
-              ))}
-              {table.summaries.some(Boolean) && (
-                <tfoot>
-                  <tr>
-                    {table.summaries.map((summary, index) => (
-                      <td key={table.columns[index]?.key ?? index}>
-                        {summary && (
-                          <span className={styles.summary}>
-                            <span className={styles.summaryName}>
-                              {t(`bases.summaries.${summary.name}`, {
-                                defaultValue: summary.name,
-                              })}
-                            </span>
-                            <Cell cell={summary.value} opensRow={false} />
-                          </span>
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                </tfoot>
-              )}
-            </table>
-          </div>
+          <BaseTable
+            table={table}
+            sorting={sorting}
+            onSort={setSorting}
+            collapsed={collapsed}
+            onToggle={toggle}
+          />
         )
       )}
     </section>
@@ -359,87 +261,4 @@ function newView(current: ViewSettingsView, name: string): ViewSettingsView {
     groupBy: null,
     limit: null,
   };
-}
-
-function TableCell({
-  table,
-  cell,
-  row,
-  index,
-}: {
-  table: BaseTableView;
-  cell: CellView;
-  row: BaseRowView;
-  index: number;
-}) {
-  const { t } = useTranslation();
-  const column = table.columns[index];
-  if (column && isEditable(column.key)) {
-    return (
-      <EditableCell
-        cell={cell}
-        row={row}
-        columnKey={column.key}
-        label={columnLabel(column, t)}
-      />
-    );
-  }
-  return (
-    <Cell
-      cell={cell}
-      row={row}
-      opensRow={FILE_LINK_COLUMNS.has(column?.key ?? "")}
-    />
-  );
-}
-
-function tableWidth(columns: BaseColumnView[]): number {
-  return columns.reduce(
-    (total, column) => total + (column.width ?? DEFAULT_COLUMN_WIDTH),
-    0,
-  );
-}
-
-function nextSorting(current: Sorting, column: number): Sorting {
-  if (current?.column !== column) {
-    return { column, descending: false };
-  }
-  return current.descending ? null : { column, descending: true };
-}
-
-function ariaSort(sorting: Sorting, column: number) {
-  if (sorting?.column !== column) {
-    return undefined;
-  }
-  return sorting.descending ? "descending" : "ascending";
-}
-
-type RowGroup = { key: string; label: CellView; rows: BaseRowView[] };
-
-function grouped(rows: BaseRowView[], sorting: Sorting): RowGroup[] {
-  const groups: RowGroup[] = [];
-  for (const row of rows) {
-    const key = JSON.stringify(row.group);
-    const last = groups[groups.length - 1];
-    if (last?.key === key) {
-      last.rows.push(row);
-    } else {
-      groups.push({ key, label: row.group, rows: [row] });
-    }
-  }
-  return groups.map((group) => ({
-    ...group,
-    rows: sorted(group.rows, sorting),
-  }));
-}
-
-function sorted(rows: BaseRowView[], sorting: Sorting): BaseRowView[] {
-  if (sorting === null) {
-    return rows;
-  }
-  const { column, descending } = sorting;
-  return [...rows].sort((a, b) => {
-    const order = compareCells(a.cells[column], b.cells[column]);
-    return descending ? -order : order;
-  });
 }

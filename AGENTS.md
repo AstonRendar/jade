@@ -398,6 +398,11 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
 - Editor context menu (mouse only; touch keeps the system's selection menu): cut, copy,
   paste (images in the clipboard become attachments), insert image or template, and on
   an embedded image open, copy link, rename and delete.
+- Base tables are a `grid`: click or arrows select a cell, `Home`/`End` jump in the row,
+  `Enter`/`F2`/typing edit it, `Delete` clears it, copy/cut/paste work on the selected
+  cell, and `Mod+Z` / `Mod+Shift+Z` / `Ctrl+Y` undo and redo the view's property edits
+  (`useEditHistory`). WebKit only enables Copy/Paste in the menu when `beforecopy`/
+  `beforepaste` are cancelled, so the grid cancels them while a cell is selected.
 - Tests use `mockIPC(..., { shouldMockEvents: true })`, record the commands invoked and
   assert on them; they unmount and flush pending promises before `clearMocks`.
 
