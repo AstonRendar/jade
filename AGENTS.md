@@ -401,7 +401,8 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   events instead of Tauri's native handler.
 - Editor context menu (mouse only; touch keeps the system's selection menu): cut, copy,
   paste (images in the clipboard become attachments), insert image or template, and on
-  an embedded image open, copy link, rename and delete.
+  an embedded image open, show in file tree (`useTreeReveal` opens its folders), copy link,
+  rename and delete.
 - Command palette (`Mod+P` or the sidebar button): every command in `workspace/commands.ts`
   with Obsidian's command ids where Obsidian has one (`jade:` otherwise). With no query it
   lists pinned commands, then recent ones, then the rest by name; a query ranks them with
