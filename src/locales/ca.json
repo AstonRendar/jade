@@ -400,5 +400,14 @@
     "save": "Desa i esborra la còpia",
     "banner": "Còpia en conflicte de «{{original}}».",
     "compare": "Compara i fusiona"
+  },
+  "recovery": {
+    "title": "Recuperació de fitxers",
+    "open": "Obre la recuperació de fitxers",
+    "filter": "Filtra les notes",
+    "empty": "Encara no hi ha instantànies.",
+    "deleted": "eliminada",
+    "choose": "Tria una instantània.",
+    "restore": "Restaura"
   }
 }

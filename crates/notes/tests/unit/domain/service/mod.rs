@@ -12,6 +12,7 @@ mod link_rewriter;
 mod mention_finder;
 mod note_defaults;
 mod note_search;
+mod snapshot_policy;
 mod tag_parser;
 mod template_renderer;
 mod wiki_link_parser;

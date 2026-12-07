@@ -86,6 +86,7 @@ impl From<NotesError> for ErrorView {
                 Self::with(ErrorCode::AlreadyExists, "path", path.as_str())
             }
             NotesError::NotFound(path) => Self::with(ErrorCode::NotFound, "path", path.as_str()),
+            NotesError::SnapshotNotFound => Self::new(ErrorCode::NotFound),
             NotesError::InvalidMove => Self::new(ErrorCode::InvalidMove),
             NotesError::InvalidProperty(value) => {
                 Self::with(ErrorCode::InvalidProperty, "value", value)

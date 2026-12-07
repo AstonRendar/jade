@@ -22,6 +22,7 @@ export type ShellActions = {
   chooseBranch: () => void;
   mergeNote: () => void;
   openGraph: () => void;
+  openFileRecovery: () => void;
   create: (kind: "newNote" | "newFolder" | "newBase") => void;
 };
 
@@ -130,6 +131,11 @@ export function shellCommands(
       id: "graph:open",
       label: "graph.open",
       run: actions.openGraph,
+    },
+    {
+      id: "file-recovery:open",
+      label: "recovery.open",
+      run: actions.openFileRecovery,
     },
     {
       id: "app:open-settings",

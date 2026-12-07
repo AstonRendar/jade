@@ -18,6 +18,7 @@ use crate::watcher::VaultWatcher;
 use crate::wiring::Jade;
 
 const PREFERENCES_FILE: &str = "preferences.json";
+const SNAPSHOTS_FOLDER: &str = "snapshots";
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -28,8 +29,10 @@ pub fn run() {
             #[cfg(target_os = "android")]
             jade_sync::infrastructure::SystemCertificates::trust_android_store();
             let preferences_file = app.path().app_config_dir()?.join(PREFERENCES_FILE);
+            let snapshots_folder = app.path().app_data_dir()?.join(SNAPSHOTS_FOLDER);
             let jade: Arc<AppJade> = Arc::new(Jade::new(
                 preferences_file,
+                snapshots_folder,
                 KeyringCredentialStore::new(&app.config().identifier),
                 SystemClock,
                 HostnameDeviceInfo,
@@ -82,6 +85,8 @@ pub fn run() {
             notes::notes_set_property_type,
             notes::notes_find_backlinks,
             notes::notes_graph,
+            notes::notes_list_snapshots,
+            notes::notes_read_snapshot,
             notes::notes_find_unlinked_mentions,
             notes::notes_find_outgoing_mentions,
             notes::notes_link_mention,

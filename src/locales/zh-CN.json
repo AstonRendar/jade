@@ -400,5 +400,14 @@
     "save": "保存并删除副本",
     "banner": "“{{original}}”的冲突副本。",
     "compare": "比较并合并"
+  },
+  "recovery": {
+    "title": "文件恢复",
+    "open": "打开文件恢复",
+    "filter": "筛选笔记",
+    "empty": "还没有快照。",
+    "deleted": "已删除",
+    "choose": "选择一个快照。",
+    "restore": "恢复"
   }
 }

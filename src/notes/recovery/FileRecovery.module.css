@@ -1,0 +1,93 @@
+.dialog {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 12px;
+  width: min(960px, calc(100vw - 32px));
+  height: min(600px, 75vh);
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.dialog:focus {
+  outline: none;
+}
+
+.dialog h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.panes {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(140px, 0.8fr) 2fr;
+  gap: 12px;
+  min-height: 0;
+}
+
+.notes {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 8px;
+  min-height: 0;
+}
+
+.panes ul {
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.panes li button {
+  width: 100%;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.panes li button[aria-pressed="true"] {
+  background: var(--selected);
+}
+
+.content {
+  margin: 0;
+  padding: 8px;
+  overflow: auto;
+  white-space: pre-wrap;
+  border-radius: 6px;
+  background: var(--bg);
+  font-family: ui-monospace, monospace;
+  font-size: 0.85em;
+}
+
+.empty {
+  margin: 0;
+  color: var(--muted);
+  text-align: start;
+}
+
+.dialog button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (max-width: 640px) {
+  .dialog {
+    height: 85vh;
+  }
+
+  .panes {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1.5fr);
+  }
+
+  .content,
+  .panes > .empty {
+    grid-column: 1 / -1;
+  }
+}

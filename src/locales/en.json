@@ -400,5 +400,14 @@
     "save": "Save and delete the copy",
     "banner": "Conflict copy of “{{original}}”.",
     "compare": "Compare and merge"
+  },
+  "recovery": {
+    "title": "File recovery",
+    "open": "Open file recovery",
+    "filter": "Filter notes",
+    "empty": "No snapshots yet.",
+    "deleted": "deleted",
+    "choose": "Choose a snapshot.",
+    "restore": "Restore"
   }
 }
