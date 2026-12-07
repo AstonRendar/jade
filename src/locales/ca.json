@@ -74,7 +74,28 @@
     "words": "{{words}} paraules · {{characters}} caràcters",
     "cut": "Retalla",
     "copy": "Copia",
-    "paste": "Enganxa"
+    "paste": "Enganxa",
+    "search": {
+      "findInNote": "Cerca a la nota",
+      "findAndReplace": "Cerca i substitueix",
+      "find": "Cerca",
+      "replace": "Substitueix",
+      "next": "Següent",
+      "previous": "Anterior",
+      "all": "Totes",
+      "matchCase": "Majúscules",
+      "regexp": "Regex",
+      "byWord": "Paraula sencera",
+      "replaceOne": "Substitueix",
+      "replaceAll": "Substitueix-ho tot",
+      "close": "Tanca",
+      "currentMatch": "coincidència actual",
+      "onLine": "a la línia",
+      "replacedMatches": "$ coincidències substituïdes",
+      "replacedOnLine": "coincidència substituïda a la línia $",
+      "goToLine": "Vés a la línia",
+      "go": "Vés"
+    }
   },
   "navigation": {
     "quickSwitcher": "Obrir nota",

@@ -9,8 +9,8 @@ import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { yamlFrontmatter } from "@codemirror/lang-yaml";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { languages } from "@codemirror/language-data";
-import { searchKeymap } from "@codemirror/search";
-import { EditorState } from "@codemirror/state";
+import { openSearchPanel, search, searchKeymap } from "@codemirror/search";
+import { Compartment, EditorState } from "@codemirror/state";
 import {
   Decoration,
   drawSelection,
@@ -23,7 +23,9 @@ import {
 } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 import { useEffect, useRef, type RefObject } from "react";
+import { useTranslation } from "react-i18next";
 import { imageEmbedsIn } from "../images/imageFiles";
+import { useEditorCommands } from "../store/editorCommandStore";
 import { useReveal, type RevealRequest } from "../store/revealStore";
 import { imagePreview, setImageUrls } from "./imageWidgets";
 import styles from "./NoteView.module.css";
@@ -65,8 +67,11 @@ export function MarkdownEditor({
   onCursor,
   onMenu,
 }: MarkdownEditorProps) {
+  const { t, i18n } = useTranslation();
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
+  const phrases = useRef(new Compartment());
+  const initialPhrases = useRef(searchPhrases(t));
   const initialValue = useRef(value);
   const latest = useRef({
     notes,
@@ -122,7 +127,10 @@ export function MarkdownEditor({
                 ),
             ],
           }),
+          search({ top: true }),
+          phrases.current.of(EditorState.phrases.of(initialPhrases.current)),
           keymap.of([
+            { key: "Mod-Alt-f", run: openReplacePanel },
             ...defaultKeymap,
             ...historyKeymap,
             ...searchKeymap,
@@ -172,6 +180,30 @@ export function MarkdownEditor({
   useEffect(() => {
     view.current?.dispatch({ effects: setImageUrls.of(imageUrls) });
   }, [imageUrls]);
+
+  useEffect(() => {
+    view.current?.dispatch({
+      effects: phrases.current.reconfigure(
+        EditorState.phrases.of(searchPhrases(t)),
+      ),
+    });
+  }, [i18n.language, t]);
+
+  useEffect(() => {
+    const run = (pending: string | null) => {
+      const editor = view.current;
+      if (editor && (pending === "search" || pending === "replace")) {
+        useEditorCommands.getState().handled();
+        if (pending === "search") {
+          openSearchPanel(editor);
+        } else {
+          openReplacePanel(editor);
+        }
+      }
+    };
+    run(useEditorCommands.getState().pending);
+    return useEditorCommands.subscribe(({ pending }) => run(pending));
+  }, []);
 
   useEffect(() => {
     const picker = filePicker.current;
@@ -352,6 +384,43 @@ const markdownStyle = HighlightStyle.define([
   { tag: [tags.processingInstruction, tags.meta], color: "var(--muted)" },
 ]);
 
+const SEARCH_PHRASES: Record<string, string> = {
+  Find: "find",
+  Replace: "replace",
+  next: "next",
+  previous: "previous",
+  all: "all",
+  "match case": "matchCase",
+  regexp: "regexp",
+  "by word": "byWord",
+  replace: "replaceOne",
+  "replace all": "replaceAll",
+  close: "close",
+  "current match": "currentMatch",
+  "on line": "onLine",
+  "replaced $ matches": "replacedMatches",
+  "replaced match on line $": "replacedOnLine",
+  "Go to line": "goToLine",
+  go: "go",
+};
+
+function searchPhrases(t: (key: string) => string): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(SEARCH_PHRASES).map(([phrase, key]) => [
+      phrase,
+      t(`editor.search.${key}`),
+    ]),
+  );
+}
+
+function openReplacePanel(editor: EditorView): boolean {
+  openSearchPanel(editor);
+  editor.dom
+    .querySelector<HTMLInputElement>(".cm-search [name=replace]")
+    ?.focus();
+  return true;
+}
+
 const editorTheme = EditorView.theme({
   "&": { height: "100%", color: "var(--text)", backgroundColor: "var(--bg)" },
   "&.cm-focused": { outline: "none" },
@@ -368,6 +437,37 @@ const editorTheme = EditorView.theme({
   },
   ".cm-wikilink": { color: "var(--accent-text)" },
   ".cm-image": { padding: "6px 0" },
+  ".cm-panels": { backgroundColor: "var(--surface)", color: "var(--text)" },
+  ".cm-panels.cm-panels-top": { borderBottom: "1px solid var(--border)" },
+  ".cm-search": { padding: "6px 12px", fontSize: "0.85rem" },
+  ".cm-search label": { color: "var(--muted)", fontSize: "0.85rem" },
+  ".cm-textfield": {
+    border: "1px solid var(--border)",
+    borderRadius: "6px",
+    backgroundColor: "var(--bg)",
+    color: "var(--text)",
+    padding: "3px 6px",
+    font: "inherit",
+  },
+  ".cm-button": {
+    backgroundImage: "none",
+    border: "1px solid var(--border)",
+    borderRadius: "6px",
+    backgroundColor: "transparent",
+    color: "var(--text)",
+    padding: "2px 8px",
+    font: "inherit",
+  },
+  ".cm-search button[name=close]": {
+    color: "var(--muted)",
+    fontSize: "1.1rem",
+  },
+  ".cm-searchMatch": {
+    backgroundColor: "color-mix(in srgb, var(--accent) 25%, transparent)",
+  },
+  ".cm-searchMatch.cm-searchMatch-selected": {
+    backgroundColor: "color-mix(in srgb, var(--accent) 55%, transparent)",
+  },
   ".cm-image img": {
     maxWidth: "100%",
     height: "auto",

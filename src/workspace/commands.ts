@@ -104,6 +104,18 @@ export function shellCommands(
   if (noteOpen) {
     commands.push(
       {
+        id: "editor:open-search",
+        label: "editor.search.findInNote",
+        hotkey: "Mod+F",
+        run: () => useEditorCommands.getState().request("search"),
+      },
+      {
+        id: "editor:open-search-replace",
+        label: "editor.search.findAndReplace",
+        hotkey: "Mod+Alt+F",
+        run: () => useEditorCommands.getState().request("replace"),
+      },
+      {
         id: "templates:insert-template",
         label: "templates.insert",
         run: () => useEditorCommands.getState().request("template"),

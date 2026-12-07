@@ -406,6 +406,9 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   with Obsidian's command ids where Obsidian has one (`jade:` otherwise). With no query it
   lists pinned commands, then recent ones, then the rest by name; a query ranks them with
   `fuzzyMatch`. Editor commands reach the open note through `useEditorCommands`.
+- Find and replace in a note is CodeMirror's search panel (`Mod+F`, `Mod+Alt+F` for
+  replace), translated through `EditorState.phrases` (`editor.search.*`) and styled in
+  `editorTheme`.
 - Base tables are a `grid`: click or arrows select a cell, `Home`/`End` jump in the row,
   `Enter`/`F2`/typing edit it, `Delete` clears it, copy/cut/paste work on the selected
   cell, and `Mod+Z` / `Mod+Shift+Z` / `Ctrl+Y` undo and redo the view's property edits

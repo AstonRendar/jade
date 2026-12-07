@@ -74,7 +74,28 @@
     "words": "{{words}} palabras · {{characters}} caracteres",
     "cut": "Cortar",
     "copy": "Copiar",
-    "paste": "Pegar"
+    "paste": "Pegar",
+    "search": {
+      "findInNote": "Buscar en la nota",
+      "findAndReplace": "Buscar y reemplazar",
+      "find": "Buscar",
+      "replace": "Reemplazar",
+      "next": "Siguiente",
+      "previous": "Anterior",
+      "all": "Todas",
+      "matchCase": "Mayúsculas",
+      "regexp": "Regex",
+      "byWord": "Palabra completa",
+      "replaceOne": "Reemplazar",
+      "replaceAll": "Reemplazar todo",
+      "close": "Cerrar",
+      "currentMatch": "coincidencia actual",
+      "onLine": "en la línea",
+      "replacedMatches": "$ coincidencias reemplazadas",
+      "replacedOnLine": "coincidencia reemplazada en la línea $",
+      "goToLine": "Ir a la línea",
+      "go": "Ir"
+    }
   },
   "navigation": {
     "quickSwitcher": "Abrir nota",
