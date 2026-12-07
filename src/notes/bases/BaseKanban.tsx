@@ -3,10 +3,10 @@ import { useTranslation } from "react-i18next";
 import type { BaseRowView } from "../../shared/bindings/BaseRowView";
 import type { BaseTableView } from "../../shared/bindings/BaseTableView";
 import type { CellView } from "../../shared/bindings/CellView";
-import type { PropertyValueView } from "../../shared/bindings/PropertyValueView";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { notesGateway } from "../gateway/notesGateway";
 import { CardBody } from "./CardBody";
+import { valueOf } from "./cellValues";
 import styles from "./BaseLayouts.module.css";
 
 const COMPUTED_KEYS = /^(file|formula)\./;
@@ -133,27 +133,5 @@ function labelOf(cell: CellView): string | null {
       return cell.path;
     case "list":
       return cell.items.map((item) => labelOf(item) ?? "").join(", ");
-  }
-}
-
-function valueOf(cell: CellView): PropertyValueView {
-  switch (cell.type) {
-    case "null":
-      return { type: "null" };
-    case "text":
-    case "number":
-    case "boolean":
-      return cell;
-    case "date":
-      return {
-        type: "text",
-        value: new Date(cell.milliseconds).toISOString().slice(0, 10),
-      };
-    case "link":
-      return { type: "text", value: `[[${cell.target}]]` };
-    case "file":
-      return { type: "text", value: `[[${cell.path}]]` };
-    case "list":
-      return { type: "list", items: cell.items.map(valueOf) };
   }
 }
