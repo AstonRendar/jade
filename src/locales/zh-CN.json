@@ -332,5 +332,10 @@
   },
   "embeds": {
     "missing": "找不到“{{name}}”。"
+  },
+  "recorder": {
+    "start": "开始录音",
+    "stop": "停止录音",
+    "toggle": "开始或停止录音"
   }
 }

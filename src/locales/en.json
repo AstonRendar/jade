@@ -332,5 +332,10 @@
   },
   "embeds": {
     "missing": "“{{name}}” could not be found."
+  },
+  "recorder": {
+    "start": "Start recording",
+    "stop": "Stop recording",
+    "toggle": "Start or stop recording audio"
   }
 }

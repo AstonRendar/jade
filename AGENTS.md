@@ -447,6 +447,10 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   videos in `<video controls>` and `![[file.pdf]]` (`#page=N` honoured) in an `<iframe>`;
   `mediaKind` picks the element and `useImages` resolves the asset URL (CSP allows
   `media-src`/`frame-src` for `asset:`). Canvas embeds stay as link cards.
+- Audio recorder: the microphone button in edit mode and the `audio-recorder:start` command
+  toggle `useRecorder` (`MediaRecorder`); the recording (`Recording YYYYMMDDHHmmss.webm|m4a`)
+  goes through `useAttachmentQueue`, which the editor drains at the cursor as an attachment
+  embed. Needs `RECORD_AUDIO` on Android and `NSMicrophoneUsageDescription` (`src-tauri/Info.plist`) on macOS.
 - Page preview: hovering a wikilink with `Mod` (editor or preview) shows the linked note
   in a popover (`HoverPreview`, `useHoverPreview`); it closes shortly after the pointer
   leaves the link and the popover, or with `Escape`.

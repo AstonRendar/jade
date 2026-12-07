@@ -14,6 +14,7 @@ import { createI18n } from "../../shared/i18n";
 import { resetStores } from "../../shared/testing/resetStores";
 import { NoteView } from "../editor/NoteView";
 import { Preview } from "../editor/Preview";
+import { useAttachmentQueue } from "../store/attachmentQueueStore";
 import { useEditor } from "../store/editorStore";
 import { useImages } from "../store/imageStore";
 import { useTreeReveal } from "../store/treeRevealStore";
@@ -175,6 +176,28 @@ describe("images", () => {
       expect(useEditor.getState().draft).toContain("![[foto.png]]"),
     );
     expect(saved).toEqual([3]);
+  });
+
+  it("inserts queued recordings at the cursor of the open note", async () => {
+    // Arrange
+    await useEditor.getState().load("Lore/Torre.md");
+    await renderWithI18n(<NoteView />);
+    await waitFor(() =>
+      expect(document.querySelector(".cm-content")).not.toBeNull(),
+    );
+    const recording = new File([new Uint8Array([1, 2])], "Recording.m4a", {
+      type: "audio/mp4",
+    });
+
+    // Act
+    useAttachmentQueue.getState().add([recording]);
+
+    // Assert
+    await waitFor(() =>
+      expect(useEditor.getState().draft).toContain("![[foto.png]]"),
+    );
+    expect(saved).toEqual([2]);
+    expect(useAttachmentQueue.getState().files).toEqual([]);
   });
 
   it("offers to open, copy, rename and delete an image from its context menu", async () => {

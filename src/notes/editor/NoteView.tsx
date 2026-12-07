@@ -30,6 +30,8 @@ import {
   type Selection,
 } from "./MarkdownEditor";
 import { PromptDialog } from "../../shared/ui/Dialog";
+import { canRecord } from "../recorder/recording";
+import { useRecorder } from "../recorder/recorderStore";
 import styles from "./NoteView.module.css";
 import { bodyOf, countWords, subpathLine } from "./outline";
 import { Preview } from "./Preview";
@@ -97,6 +99,9 @@ export function NoteView() {
         } else if (pending === "attachment") {
           handled();
           filePicker.current?.click();
+        } else if (pending === "record") {
+          handled();
+          void reportingErrors(() => useRecorder.getState().toggle());
         }
       }),
     [],
@@ -234,6 +239,7 @@ export function NoteView() {
             <Icon name="image" />
           </button>
         )}
+        {mode === "edit" && canRecord() && <RecordButton />}
         <input
           ref={filePicker}
           type="file"
@@ -342,6 +348,26 @@ export function NoteView() {
       )}
       <HoverPreview />
     </section>
+  );
+}
+
+function RecordButton() {
+  const { t } = useTranslation();
+  const recording = useRecorder((state) => state.recording);
+  const label = recording ? t("recorder.stop") : t("recorder.start");
+  return (
+    <button
+      type="button"
+      className={`${styles.attach} ${recording ? styles.recording : ""}`}
+      title={label}
+      aria-label={label}
+      aria-pressed={recording}
+      onClick={() =>
+        void reportingErrors(() => useRecorder.getState().toggle())
+      }
+    >
+      <Icon name={recording ? "stop" : "microphone"} />
+    </button>
   );
 }
 

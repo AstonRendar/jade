@@ -332,5 +332,10 @@
   },
   "embeds": {
     "missing": "No es troba «{{name}}»."
+  },
+  "recorder": {
+    "start": "Comença a enregistrar",
+    "stop": "Atura l'enregistrament",
+    "toggle": "Comença o atura l'enregistrament d'àudio"
   }
 }

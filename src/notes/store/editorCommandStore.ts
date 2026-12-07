@@ -3,6 +3,7 @@ import { create } from "zustand";
 export type EditorCommand =
   | "template"
   | "attachment"
+  | "record"
   | "search"
   | "replace"
   | "task"

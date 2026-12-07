@@ -332,5 +332,10 @@
   },
   "embeds": {
     "missing": "No se encuentra «{{name}}»."
+  },
+  "recorder": {
+    "start": "Empezar a grabar",
+    "stop": "Detener la grabación",
+    "toggle": "Empezar o detener la grabación de audio"
   }
 }

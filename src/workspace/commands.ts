@@ -168,6 +168,11 @@ export function shellCommands(
         label: "images.attach",
         run: () => useEditorCommands.getState().request("attachment"),
       },
+      {
+        id: "audio-recorder:start",
+        label: "recorder.toggle",
+        run: () => useEditorCommands.getState().request("record"),
+      },
     );
   }
   return commands;

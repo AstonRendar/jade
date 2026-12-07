@@ -1,3 +1,5 @@
+import { useAttachmentQueue } from "../../notes/store/attachmentQueueStore";
+import { useRecorder } from "../../notes/recorder/recorderStore";
 import { useBookmarks } from "../../notes/store/bookmarkStore";
 import { useEditor } from "../../notes/store/editorStore";
 import { useEditorCommands } from "../../notes/store/editorCommandStore";
@@ -32,6 +34,8 @@ export function resetStores() {
   useHoverPreview.setState(useHoverPreview.getInitialState(), true);
   usePreferences.setState(usePreferences.getInitialState(), true);
   useNotifications.setState(useNotifications.getInitialState(), true);
+  useAttachmentQueue.setState(useAttachmentQueue.getInitialState(), true);
+  useRecorder.setState(useRecorder.getInitialState(), true);
   useSync.setState(useSync.getInitialState(), true);
   usePlatform.setState(usePlatform.getInitialState(), true);
 }
