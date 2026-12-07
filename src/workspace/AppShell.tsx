@@ -15,7 +15,7 @@ import { useBookmarks } from "../notes/store/bookmarkStore";
 import { usePinnedCommands } from "../notes/store/pinnedCommandStore";
 import { usePropertiesDisplay } from "../notes/store/propertiesDisplayStore";
 import { useSearch } from "../notes/store/searchStore";
-import { openDailyNote } from "../notes/ui/dailyNote";
+import { openDailyNote } from "../notes/ui/datedNote";
 import { SearchPanel } from "../notes/ui/SearchPanel";
 import { TreeDialog, VaultTree } from "../notes/ui/VaultTree";
 import {

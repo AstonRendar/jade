@@ -313,6 +313,19 @@ pub async fn notes_open_daily_note(
 }
 
 #[tauri::command]
+pub async fn notes_create_unique_note(
+    jade: State<'_, Arc<AppJade>>,
+    date: String,
+    hour: u32,
+    minute: u32,
+) -> Result<FollowedLinkView, ErrorView> {
+    blocking(&jade, move |jade| {
+        jade.create_unique_note(&date, hour, minute)
+    })
+    .await
+}
+
+#[tauri::command]
 pub async fn notes_list_templates(jade: State<'_, Arc<AppJade>>) -> Result<Vec<String>, ErrorView> {
     blocking(&jade, |jade| jade.list_templates()).await
 }

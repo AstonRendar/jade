@@ -19,7 +19,7 @@ pub mod list_templates;
 pub mod list_vault_entries;
 pub mod move_bookmark;
 mod obsidian_settings;
-pub mod open_daily_note;
+pub mod open_dated_note;
 pub mod open_vault;
 pub mod query_base;
 pub mod read_note;

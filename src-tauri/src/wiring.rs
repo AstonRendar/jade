@@ -20,7 +20,9 @@ use jade_notes::application::list_tags::{ListTags, ListTagsRequest};
 use jade_notes::application::list_templates::{ListTemplates, ListTemplatesRequest};
 use jade_notes::application::list_vault_entries::{ListVaultEntries, ListVaultEntriesRequest};
 use jade_notes::application::move_bookmark::{MoveBookmark, MoveBookmarkRequest};
-use jade_notes::application::open_daily_note::{OpenDailyNote, OpenDailyNoteRequest};
+use jade_notes::application::open_dated_note::{
+    DatedNoteKind, OpenDatedNote, OpenDatedNoteRequest, DAILY_NOTE, UNIQUE_NOTE,
+};
 use jade_notes::application::open_vault::{OpenVault, OpenVaultRequest};
 use jade_notes::application::query_base::{BaseSource, QueryBase, QueryBaseRequest};
 use jade_notes::application::read_note::{ReadNote, ReadNoteRequest};
@@ -501,16 +503,35 @@ where
         hour: u32,
         minute: u32,
     ) -> Result<FollowedLinkView, ErrorView> {
+        self.open_dated_note(DAILY_NOTE, date, (hour, minute))
+    }
+
+    pub fn create_unique_note(
+        &self,
+        date: &str,
+        hour: u32,
+        minute: u32,
+    ) -> Result<FollowedLinkView, ErrorView> {
+        self.open_dated_note(UNIQUE_NOTE, date, (hour, minute))
+    }
+
+    fn open_dated_note(
+        &self,
+        kind: DatedNoteKind,
+        date: &str,
+        time: (u32, u32),
+    ) -> Result<FollowedLinkView, ErrorView> {
         let _exclusive = self.exclusive()?;
-        let daily =
-            OpenDailyNote::new(FsNoteRepository, YamlDataFormat).execute(OpenDailyNoteRequest {
+        let note = OpenDatedNote::new(FsNoteRepository, YamlDataFormat, kind).execute(
+            OpenDatedNoteRequest {
                 vault_root: self.vault()?,
                 date: date.to_string(),
-                time: (hour, minute),
-            })?;
+                time,
+            },
+        )?;
         Ok(FollowedLinkView {
-            path: daily.path.as_str().to_string(),
-            created: daily.created,
+            path: note.path.as_str().to_string(),
+            created: note.created,
         })
     }
 

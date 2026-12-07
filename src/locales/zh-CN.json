@@ -315,6 +315,7 @@
     "previousTab": "转到上一个标签页",
     "sync": "立即同步",
     "chooseBranch": "选择分支",
-    "randomNote": "打开随机笔记"
+    "randomNote": "打开随机笔记",
+    "uniqueNote": "创建唯一笔记"
   }
 }

@@ -285,8 +285,9 @@ jade/
   values used, for suggestions), `ListTags` (every tag of the vault with the notes that use it; case variants count
   as one), `ListTemplates` (notes in the folder of Obsidian's `.obsidian/templates.json`),
   `InsertTemplate` (renders a template with that file's date and time formats, inserts its
-  body at the cursor and adds its properties to the note's, joining lists), `OpenDailyNote` (today's note from Obsidian's `.obsidian/daily-notes.json` folder,
-  date format and template; created once), `ReadPropertiesDisplay`, `SetPropertiesDisplay` (`propertiesInDocument` in
+  body at the cursor and adds its properties to the note's, joining lists), `OpenDatedNote` (today's note from Obsidian's `.obsidian/daily-notes.json`, or a unique
+  note named after the minute from `.obsidian/zk-prefixer.json`: folder, date format and
+  template; created once), `ReadPropertiesDisplay`, `SetPropertiesDisplay` (`propertiesInDocument` in
   `.obsidian/app.json`, keeping its other settings), `ReadPinnedCommands`, `SetPinnedCommands`
   (`pinned` in `.obsidian/command-palette.json`, deduplicated, keeping its other settings), `RenameProperty` (in every note that has it and not the new name yet), `SetNoteProperty` (one property of a note, from a base view; computed `file.*` and
   `formula.*` keys are refused), `ResolveFiles`, `SaveAttachment` (writes pasted or

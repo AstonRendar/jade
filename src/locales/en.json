@@ -315,6 +315,7 @@
     "previousTab": "Go to previous tab",
     "sync": "Sync now",
     "chooseBranch": "Choose branch",
-    "randomNote": "Open random note"
+    "randomNote": "Open random note",
+    "uniqueNote": "Create new unique note"
   }
 }

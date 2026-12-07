@@ -315,6 +315,7 @@
     "previousTab": "Ir a la pestaña anterior",
     "sync": "Sincronizar ahora",
     "chooseBranch": "Elegir rama",
-    "randomNote": "Abrir nota aleatoria"
+    "randomNote": "Abrir nota aleatoria",
+    "uniqueNote": "Crear nota única"
   }
 }

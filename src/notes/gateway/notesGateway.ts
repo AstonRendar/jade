@@ -103,6 +103,8 @@ export const notesGateway = {
     call<null>("notes_save_note", { path, content }),
   openDailyNote: (date: string, hour: number, minute: number) =>
     call<FollowedLinkView>("notes_open_daily_note", { date, hour, minute }),
+  createUniqueNote: (date: string, hour: number, minute: number) =>
+    call<FollowedLinkView>("notes_create_unique_note", { date, hour, minute }),
   followLink: (target: string) =>
     call<FollowedLinkView>("notes_follow_link", { target }),
   acknowledgeFlush: (id: number) =>

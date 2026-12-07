@@ -1,3 +1,4 @@
+import type { FollowedLinkView } from "../../shared/bindings/FollowedLinkView";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { notesGateway } from "../gateway/notesGateway";
 import { useEditor } from "../store/editorStore";
@@ -9,17 +10,27 @@ export function localDate(now: Date) {
 }
 
 export function openDailyNote(now: Date = new Date()): Promise<void> {
-  const date = localDate(now);
+  return openDatedNote(notesGateway.openDailyNote, now);
+}
+
+export function createUniqueNote(now: Date = new Date()): Promise<void> {
+  return openDatedNote(notesGateway.createUniqueNote, now);
+}
+
+function openDatedNote(
+  open: (
+    date: string,
+    hour: number,
+    minute: number,
+  ) => Promise<FollowedLinkView>,
+  now: Date,
+): Promise<void> {
   return reportingErrors(async () => {
     await useEditor.getState().flush();
-    const daily = await notesGateway.openDailyNote(
-      date,
-      now.getHours(),
-      now.getMinutes(),
-    );
-    if (daily.created) {
+    const note = await open(localDate(now), now.getHours(), now.getMinutes());
+    if (note.created) {
       await useVault.getState().refresh();
     }
-    useVault.getState().select(daily.path);
+    useVault.getState().select(note.path);
   });
 }

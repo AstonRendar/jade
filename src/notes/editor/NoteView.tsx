@@ -12,7 +12,7 @@ import { findFileBookmark, useBookmarks } from "../store/bookmarkStore";
 import { usePropertiesDisplay } from "../store/propertiesDisplayStore";
 import { useReveal } from "../store/revealStore";
 import { useSearch } from "../store/searchStore";
-import { localDate } from "../ui/dailyNote";
+import { localDate } from "../ui/datedNote";
 import { readFolds, writeFolds } from "./foldMemory";
 import { flipTask } from "./taskLists";
 import { TemplatePicker } from "./TemplatePicker";
