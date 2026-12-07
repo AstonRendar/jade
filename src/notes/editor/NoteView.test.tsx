@@ -1,5 +1,11 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -19,6 +25,7 @@ const NOTES: Record<string, string> = {
   "ideas.md": "# Ideas\n\nSee [[Plan]].",
   "ana.md": `${HEAD}Ana's story`,
   "broken.md": "---\n: [\n---\nbody",
+  "tasks.md": `${HEAD}- [ ] Write\n- [x] Publish`,
 };
 const PROPERTIES: PropertyView[] = [
   { key: "tipo", value: { type: "text", value: "personaje" } },
@@ -156,6 +163,36 @@ describe("NoteView", () => {
     // Assert
     await waitFor(() => expect(useVault.getState().selected).toBe("plan.md"));
     expect(followed).toEqual(["Plan"]);
+  });
+
+  it("checks tasks from the editor, its shortcut and the preview", async () => {
+    // Arrange
+    await renderNote("tasks.md");
+    const boxes = () =>
+      Array.from(document.querySelectorAll<HTMLInputElement>("input.cm-task"));
+    await waitFor(() => expect(boxes()).toHaveLength(2));
+    const shown = boxes().map((box) => box.checked);
+
+    // Act
+    fireEvent.mouseDown(boxes()[0] as HTMLElement);
+    const clicked = useEditor.getState().draft;
+    (document.querySelector(".cm-content") as HTMLElement).focus();
+    await userEvent.keyboard("{Control>}l{/Control}");
+    const toggled = useEditor.getState().draft;
+    await userEvent.click(screen.getByRole("button", { name: "Preview" }));
+    await userEvent.click(
+      document.querySelectorAll<HTMLInputElement>(
+        "input.task",
+      )[1] as HTMLElement,
+    );
+
+    // Assert
+    expect(shown).toEqual([false, true]);
+    expect(clicked).toBe(`${HEAD}- [x] Write\n- [x] Publish`);
+    expect(toggled).toBe(`${HEAD}- [ ] Write\n- [x] Publish`);
+    expect(useEditor.getState().draft).toBe(
+      `${HEAD}- [ ] Write\n- [ ] Publish`,
+    );
   });
 
   it("opens notes in the editor by default", async () => {

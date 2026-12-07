@@ -26,9 +26,15 @@ type PreviewProps = {
   path: string;
   source: string;
   onFollow: (target: string) => void;
+  onToggleTask?: (line: number) => void;
 };
 
-export function Preview({ path, source, onFollow }: PreviewProps) {
+export function Preview({
+  path,
+  source,
+  onFollow,
+  onToggleTask,
+}: PreviewProps) {
   const urls = useImages((state) => state.urls);
   const [enlarged, setEnlarged] = useState<{ src: string; alt: string } | null>(
     null,
@@ -67,6 +73,11 @@ export function Preview({ path, source, onFollow }: PreviewProps) {
     const element = event.target as HTMLElement;
     if (element instanceof HTMLImageElement) {
       setEnlarged({ src: element.src, alt: element.alt });
+      return;
+    }
+    if (element instanceof HTMLInputElement && element.dataset.line) {
+      event.preventDefault();
+      onToggleTask?.(Number(element.dataset.line));
       return;
     }
     const anchor = element.closest("a");

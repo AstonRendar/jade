@@ -118,7 +118,7 @@ describe("renderMarkdown", () => {
     expect(html).toBe("<blockquote>\n<p>Just a quote</p>\n</blockquote>\n");
   });
 
-  it("renders task lists with checkboxes", () => {
+  it("renders task lists with checkboxes that know their source line", () => {
     // Arrange
     const source = "- [ ] Write\n- [x] Publish\n- Plain";
 
@@ -127,10 +127,10 @@ describe("renderMarkdown", () => {
 
     // Assert
     expect(html).toContain(
-      '<li class="task-item"><input class="task" type="checkbox" disabled> Write</li>',
+      '<li class="task-item"><input class="task" type="checkbox" data-line="0"> Write</li>',
     );
     expect(html).toContain(
-      '<li class="task-item done"><input class="task" type="checkbox" disabled checked> Publish</li>',
+      '<li class="task-item done"><input class="task" type="checkbox" data-line="1" checked> Publish</li>',
     );
     expect(html).toContain("<li>Plain</li>");
   });

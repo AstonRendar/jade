@@ -95,7 +95,8 @@
       "replacedOnLine": "replaced match on line $",
       "goToLine": "Go to line",
       "go": "Go"
-    }
+    },
+    "toggleTask": "Toggle checkbox status"
   },
   "navigation": {
     "quickSwitcher": "Open note",
