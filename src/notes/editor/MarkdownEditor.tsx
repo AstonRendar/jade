@@ -202,6 +202,7 @@ export function MarkdownEditor({
           taskLists,
           folding,
           editorTheme,
+          EditorView.perLineTextDirection.of(true),
           EditorView.updateListener.of((update) => {
             if (update.docChanged) {
               const text = update.state.doc.toString();
@@ -576,6 +577,7 @@ function openReplacePanel(editor: EditorView): boolean {
 const editorTheme = EditorView.theme({
   "&": { height: "100%", color: "var(--text)", backgroundColor: "var(--bg)" },
   "&.cm-focused": { outline: "none" },
+  ".cm-line": { unicodeBidi: "plaintext" },
   ".cm-scroller": {
     fontFamily: "inherit",
     lineHeight: "1.6",
