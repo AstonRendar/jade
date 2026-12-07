@@ -162,8 +162,10 @@ describe("renderMarkdown", () => {
     const html = renderMarkdown(source);
 
     // Assert
-    expect(html).toContain('<span class="tag">#idea</span>');
-    expect(html).toContain('<span class="tag">#saga/norte</span>');
+    expect(html).toContain('<span class="tag" data-tag="idea">#idea</span>');
+    expect(html).toContain(
+      '<span class="tag" data-tag="saga/norte">#saga/norte</span>',
+    );
     expect(html).toContain("issue #12");
     expect(html).toContain("<code>#code</code>");
     expect(html.match(/class="tag"/g)).toHaveLength(2);

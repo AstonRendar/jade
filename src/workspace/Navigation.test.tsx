@@ -594,6 +594,7 @@ describe("navigation, history, sync and settings", () => {
         return "visible";
       case "notes_list_bookmarks":
       case "notes_list_properties":
+      case "notes_list_tags":
         return [];
       case "notes_read_note":
         return args.path === "ideas.md"

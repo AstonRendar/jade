@@ -59,6 +59,7 @@ describe("images", () => {
         }
         if (
           command === "notes_list_properties" ||
+          command === "notes_list_tags" ||
           command === "notes_list_entries"
         ) {
           return [];

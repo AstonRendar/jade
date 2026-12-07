@@ -102,7 +102,17 @@ export function AppShell() {
     [],
   );
 
-  useEffect(() => useTreeReveal.subscribe(() => setNavigationOpen(true)), []);
+  useEffect(() => {
+    const unsubscribes = [
+      useTreeReveal.subscribe(() => setNavigationOpen(true)),
+      useSearch.subscribe((state, previous) => {
+        if (state.open && (!previous.open || state.query !== previous.query)) {
+          setNavigationOpen(true);
+        }
+      }),
+    ];
+    return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
+  }, []);
 
   useEffect(() => {
     if (selectedNote !== null) {

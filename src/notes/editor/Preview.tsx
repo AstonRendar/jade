@@ -27,6 +27,7 @@ type PreviewProps = {
   source: string;
   onFollow: (target: string) => void;
   onToggleTask?: (line: number) => void;
+  onTag?: (tag: string) => void;
 };
 
 export function Preview({
@@ -34,6 +35,7 @@ export function Preview({
   source,
   onFollow,
   onToggleTask,
+  onTag,
 }: PreviewProps) {
   const urls = useImages((state) => state.urls);
   const [enlarged, setEnlarged] = useState<{ src: string; alt: string } | null>(
@@ -78,6 +80,11 @@ export function Preview({
     if (element instanceof HTMLInputElement && element.dataset.line) {
       event.preventDefault();
       onToggleTask?.(Number(element.dataset.line));
+      return;
+    }
+    const tag = element.closest<HTMLElement>("[data-tag]")?.dataset.tag;
+    if (tag) {
+      onTag?.(tag);
       return;
     }
     const anchor = element.closest("a");

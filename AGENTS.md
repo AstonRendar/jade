@@ -414,6 +414,9 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   editor (done tasks are struck through), `Mod+L` toggles the selected lines
   (`toggleTask`), and preview checkboxes carry their source line (`data-line`) so a click
   flips that line (`flipTask`). Enter continues lists (`insertNewlineContinueMarkup`).
+- Tags (`#name`, not in code, headings or numbers) are highlighted in the editor and
+  suggested after `#` from `notes_list_tags`. `Mod`+click in the editor or a click in the
+  preview searches the tag (`useSearch.show("#tag")`).
 - Base tables are a `grid`: click or arrows select a cell, `Home`/`End` jump in the row,
   `Enter`/`F2`/typing edit it, `Delete` clears it, copy/cut/paste work on the selected
   cell, and `Mod+Z` / `Mod+Shift+Z` / `Ctrl+Y` undo and redo the view's property edits

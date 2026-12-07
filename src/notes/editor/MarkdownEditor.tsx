@@ -29,6 +29,7 @@ import { useEditorCommands } from "../store/editorCommandStore";
 import { useReveal, type RevealRequest } from "../store/revealStore";
 import { imagePreview, setImageUrls } from "./imageWidgets";
 import styles from "./NoteView.module.css";
+import { completeTag, tagAt, tagHighlighter } from "./tags";
 import { taskLists, toggleTasks } from "./taskLists";
 import { completeNote, WIKILINK, wikilinkAt } from "./wikilinks";
 
@@ -45,10 +46,12 @@ type MarkdownEditorProps = {
   value: string;
   notes: string[];
   files: string[];
+  tags: string[];
   imageUrls: Record<string, string | null>;
   filePicker: RefObject<HTMLInputElement | null>;
   onChange: (text: string) => void;
   onFollow: (target: string) => void;
+  onTag: (tag: string) => void;
   onImageTargets: (targets: string[]) => void;
   onAttach: (file: File) => Promise<string | null>;
   onCursor?: (at: number) => void;
@@ -59,10 +62,12 @@ export function MarkdownEditor({
   value,
   notes,
   files,
+  tags,
   imageUrls,
   filePicker,
   onChange,
   onFollow,
+  onTag,
   onImageTargets,
   onAttach,
   onCursor,
@@ -77,8 +82,10 @@ export function MarkdownEditor({
   const latest = useRef({
     notes,
     files,
+    tags,
     onChange,
     onFollow,
+    onTag,
     onImageTargets,
     onAttach,
     onCursor,
@@ -89,8 +96,10 @@ export function MarkdownEditor({
     latest.current = {
       notes,
       files,
+      tags,
       onChange,
       onFollow,
+      onTag,
       onImageTargets,
       onAttach,
       onCursor,
@@ -126,6 +135,7 @@ export function MarkdownEditor({
                   latest.current.notes,
                   latest.current.files,
                 ),
+              (context) => completeTag(context, latest.current.tags),
             ],
           }),
           search({ top: true }),
@@ -139,6 +149,7 @@ export function MarkdownEditor({
             indentWithTab,
           ]),
           wikilinkHighlighter,
+          tagHighlighter,
           imagePreview,
           taskLists,
           editorTheme,
@@ -154,7 +165,7 @@ export function MarkdownEditor({
           }),
           EditorView.domEventHandlers({
             mousedown: (event, editor) =>
-              followOnModifierClick(event, editor, latest.current.onFollow),
+              followOnModifierClick(event, editor, latest.current),
             contextmenu: (event, editor) =>
               openMenu(event, editor, latest.current),
             paste: (event, editor) =>
@@ -333,7 +344,10 @@ function openMenu(
 function followOnModifierClick(
   event: MouseEvent,
   editor: EditorView,
-  onFollow: (target: string) => void,
+  handlers: {
+    onFollow: (target: string) => void;
+    onTag: (tag: string) => void;
+  },
 ): boolean {
   if (!(event.metaKey || event.ctrlKey)) {
     return false;
@@ -344,11 +358,15 @@ function followOnModifierClick(
   }
   const line = editor.state.doc.lineAt(position);
   const target = wikilinkAt(line.text, position - line.from);
-  if (target === null) {
+  const tag = target === null ? tagAt(editor.state, position) : null;
+  if (target !== null) {
+    handlers.onFollow(target);
+  } else if (tag !== null) {
+    handlers.onTag(tag);
+  } else {
     return false;
   }
   event.preventDefault();
-  onFollow(target);
   return true;
 }
 
@@ -445,6 +463,12 @@ const editorTheme = EditorView.theme({
     backgroundColor: "var(--selected)",
   },
   ".cm-wikilink": { color: "var(--accent-text)" },
+  ".cm-tag": {
+    color: "var(--accent-text)",
+    backgroundColor: "var(--selected)",
+    borderRadius: "999px",
+    padding: "0 4px",
+  },
   ".cm-image": { padding: "6px 0" },
   ".cm-task": {
     accentColor: "var(--accent)",
@@ -453,6 +477,24 @@ const editorTheme = EditorView.theme({
     cursor: "pointer",
   },
   ".cm-task-done": { color: "var(--muted)", textDecoration: "line-through" },
+  ".cm-tooltip": {
+    border: "1px solid var(--border)",
+    borderRadius: "6px",
+    backgroundColor: "var(--surface)",
+    color: "var(--text)",
+    boxShadow: "var(--shadow)",
+  },
+  ".cm-tooltip.cm-tooltip-autocomplete > ul": { fontFamily: "inherit" },
+  ".cm-tooltip.cm-tooltip-autocomplete > ul > li": { padding: "2px 8px" },
+  ".cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]": {
+    backgroundColor: "var(--selected)",
+    color: "var(--text)",
+  },
+  ".cm-completionDetail": { color: "var(--muted)", marginInlineStart: "8px" },
+  ".cm-completionMatchedText": {
+    textDecoration: "none",
+    color: "var(--accent-text)",
+  },
   ".cm-panels": { backgroundColor: "var(--surface)", color: "var(--text)" },
   ".cm-panels.cm-panels-top": { borderBottom: "1px solid var(--border)" },
   ".cm-search": { padding: "6px 12px", fontSize: "0.85rem" },

@@ -14,6 +14,7 @@ import { resetStores } from "../../shared/testing/resetStores";
 import { useEditor } from "../store/editorStore";
 import { usePropertiesDisplay } from "../store/propertiesDisplayStore";
 import { useReveal } from "../store/revealStore";
+import { useSearch } from "../store/searchStore";
 import { useVault } from "../store/vaultStore";
 import type { NotePropertiesView } from "../../shared/bindings/NotePropertiesView";
 import type { PropertySummaryView } from "../../shared/bindings/PropertySummaryView";
@@ -26,6 +27,7 @@ const NOTES: Record<string, string> = {
   "ana.md": `${HEAD}Ana's story`,
   "broken.md": "---\n: [\n---\nbody",
   "tasks.md": `${HEAD}- [ ] Write\n- [x] Publish`,
+  "tags.md": "Idea #saga/norte and `#code`",
 };
 const PROPERTIES: PropertyView[] = [
   { key: "tipo", value: { type: "text", value: "personaje" } },
@@ -102,6 +104,9 @@ describe("NoteView", () => {
         if (command === "notes_list_properties") {
           return CATALOG;
         }
+        if (command === "notes_list_tags") {
+          return [{ name: "saga", count: 1 }];
+        }
         if (command === "notes_set_property_type") {
           typed.push(values);
           return null;
@@ -152,6 +157,21 @@ describe("NoteView", () => {
     ).toBeInTheDocument();
   });
 
+  it("searches a tag clicked in the preview", async () => {
+    // Arrange
+    await renderNote("tags.md");
+    await userEvent.click(screen.getByRole("button", { name: "Preview" }));
+
+    // Act
+    await userEvent.click(screen.getByText("#saga/norte"));
+
+    // Assert
+    expect(useSearch.getState()).toMatchObject({
+      open: true,
+      query: "#saga/norte",
+    });
+  });
+
   it("follows a wikilink from the preview", async () => {
     // Arrange
     await renderNote("ideas.md");
@@ -193,6 +213,21 @@ describe("NoteView", () => {
     expect(useEditor.getState().draft).toBe(
       `${HEAD}- [ ] Write\n- [ ] Publish`,
     );
+  });
+
+  it("highlights tags in the editor outside code", async () => {
+    // Arrange
+    await renderNote("tags.md");
+
+    // Act
+    const highlighted = await waitFor(() => {
+      const found = Array.from(document.querySelectorAll(".cm-tag"));
+      expect(found).not.toHaveLength(0);
+      return found.map((tag) => tag.textContent);
+    });
+
+    // Assert
+    expect(highlighted).toEqual(["#saga/norte"]);
   });
 
   it("opens notes in the editor by default", async () => {

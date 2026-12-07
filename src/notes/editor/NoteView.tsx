@@ -11,6 +11,7 @@ import { PropertiesPanel } from "../properties/PropertiesPanel";
 import { findFileBookmark, useBookmarks } from "../store/bookmarkStore";
 import { usePropertiesDisplay } from "../store/propertiesDisplayStore";
 import { useReveal } from "../store/revealStore";
+import { useSearch } from "../store/searchStore";
 import { localDate } from "../ui/dailyNote";
 import { flipTask } from "./taskLists";
 import { TemplatePicker } from "./TemplatePicker";
@@ -45,10 +46,17 @@ export function NoteView() {
   const [menu, setMenu] = useState<EditorMenuRequest | null>(null);
   const [mode, setMode] = useState<Mode>("edit");
   const [head, setHead] = useState<Head | null>(null);
+  const [tags, setTags] = useState<string[]>([]);
 
   useEffect(() => {
     void reportingErrors(() => usePropertyCatalog.getState().load());
   }, [path]);
+
+  useEffect(() => {
+    void reportingErrors(async () =>
+      setTags((await notesGateway.listTags()).map((tag) => tag.name)),
+    );
+  }, [entries]);
 
   useEffect(
     () =>
@@ -97,6 +105,7 @@ export function NoteView() {
   const bodyStart = source ? 0 : (head?.bodyStart ?? 0);
   const body = draft.slice(bodyStart);
 
+  const searchTag = (tag: string) => useSearch.getState().show(`#${tag}`);
   const editBody = (text: string) => {
     const current = useEditor.getState().draft;
     edit(current.slice(0, bodyStart) + text);
@@ -231,10 +240,12 @@ export function NoteView() {
               value={body}
               notes={notes}
               files={files}
+              tags={tags}
               imageUrls={imageUrls}
               filePicker={filePicker}
               onChange={editBody}
               onFollow={followLink}
+              onTag={searchTag}
               onImageTargets={(targets) =>
                 void reportingErrors(() =>
                   useImages.getState().resolve(targets),
@@ -251,6 +262,7 @@ export function NoteView() {
               path={path}
               source={body}
               onFollow={followLink}
+              onTag={searchTag}
               onToggleTask={(line) => {
                 const lines = body.split("\n");
                 lines[line] = flipTask(lines[line] ?? "");

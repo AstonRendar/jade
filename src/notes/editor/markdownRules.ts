@@ -63,7 +63,7 @@ export function installRules(markdown: MarkdownIt): void {
   markdown.renderer.rules.highlight_close = () => "</mark>";
   markdown.renderer.rules.tag = (tokens, index) => {
     const name = tokens[index]?.content ?? "";
-    return `<span class="tag">#${escape(name)}</span>`;
+    return `<span class="tag" data-tag="${escape(name)}">#${escape(name)}</span>`;
   };
   markdown.renderer.rules.task_checkbox = (tokens, index) => {
     const token = tokens[index];

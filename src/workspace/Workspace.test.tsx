@@ -226,6 +226,7 @@ describe("Workspace", () => {
         return { properties: [], bodyStart: 0, valid: true };
       case "notes_list_bookmarks":
       case "notes_list_properties":
+      case "notes_list_tags":
         return [];
       case "notes_read_note":
         return "";
