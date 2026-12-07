@@ -7,10 +7,10 @@ use super::{blocking, expose_vault_files, percent_decode, AppJade};
 use crate::errors::ErrorView;
 use crate::view_models::{
     AttachmentView, BacklinkView, BaseTableView, BookmarkView, EmbeddedBaseView, EntryView,
-    FollowedLinkView, InsertedTemplateView, MentionView, NewBookmarkView, NotePropertiesView,
-    OutgoingMentionView, PreferencesView, PropertySummaryView, PropertyValueView, PropertyView,
-    ResolvedLinkView, SearchHitView, SearchOrderView, TagView, TemplateInsertionView, VaultView,
-    ViewEditView,
+    FollowedLinkView, GraphView, InsertedTemplateView, MentionView, NewBookmarkView,
+    NotePropertiesView, OutgoingMentionView, PreferencesView, PropertySummaryView,
+    PropertyValueView, PropertyView, ResolvedLinkView, SearchHitView, SearchOrderView, TagView,
+    TemplateInsertionView, VaultView, ViewEditView,
 };
 use crate::watcher::VaultWatcher;
 
@@ -295,6 +295,11 @@ pub async fn notes_query_embedded_base(
         jade.query_embedded_base(&note, base, view)
     })
     .await
+}
+
+#[tauri::command]
+pub async fn notes_graph(jade: State<'_, Arc<AppJade>>) -> Result<GraphView, ErrorView> {
+    blocking(&jade, |jade| jade.graph()).await
 }
 
 #[tauri::command]

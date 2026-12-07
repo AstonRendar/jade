@@ -3,6 +3,7 @@ use std::sync::{Mutex, MutexGuard};
 
 use jade_notes::application::add_bookmark::{AddBookmark, AddBookmarkRequest};
 use jade_notes::application::add_note_to_base::{AddNoteToBase, AddNoteToBaseRequest};
+use jade_notes::application::build_graph::{BuildGraph, BuildGraphRequest};
 use jade_notes::application::create_base::{CreateBase, CreateBaseRequest};
 use jade_notes::application::create_folder::{CreateFolder, CreateFolderRequest};
 use jade_notes::application::create_note::{CreateNote, CreateNoteRequest};
@@ -86,7 +87,7 @@ use jade_sync::infrastructure::Git2VersionControl;
 use crate::errors::{ErrorCode, ErrorView};
 use crate::view_models::{
     AttachmentView, BacklinkView, BaseTableView, BookmarkView, BranchListView, EmbeddedBaseView,
-    EntryView, FollowedLinkView, InsertedTemplateView, MentionView, NewBookmarkView,
+    EntryView, FollowedLinkView, GraphView, InsertedTemplateView, MentionView, NewBookmarkView,
     NotePropertiesView, OutgoingMentionView, PreferencesView, PropertySummaryView,
     PropertyValueView, PropertyView, RepositoryStatusView, ResolvedLinkView, RevisionView,
     SearchHitView, SearchOrderView, SyncReportView, TagView, TemplateInsertionView, VaultView,
@@ -238,6 +239,13 @@ where
                 order: order.into(),
             })?;
         Ok(hits.into_iter().map(SearchHitView::from).collect())
+    }
+
+    pub fn graph(&self) -> Result<GraphView, ErrorView> {
+        let graph = BuildGraph::new(FsNoteRepository).execute(BuildGraphRequest {
+            vault_root: self.vault()?,
+        })?;
+        Ok(GraphView::from(graph))
     }
 
     pub fn backlinks(&self, path: &str) -> Result<Vec<BacklinkView>, ErrorView> {

@@ -458,6 +458,11 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
 - Slides (`slides:start`): `SlidesView` presents the open note full screen, one `---`-separated
   part at a time (`slidesOf`, ignoring `---` inside code), with arrows/space/PageUp/PageDown and
   `Escape` to leave.
+- Graph: `BuildGraph` (`GraphBuilder`: notes sorted by path, then unresolved targets; links
+  deduplicated, without self links or attachments) behind `notes_graph`; `graph:open` shows the
+  whole vault (`GraphDialog`) and the side panel's local graph keeps the notes within 1–3 links
+  of the open one (`localGraph`). `GraphCanvas` draws an SVG with a deterministic force layout
+  (`layoutGraph`), wheel zoom, drag to pan and hover highlighting; clicking a note opens it.
 - Tables (`tables.ts`): `Tab`/`Shift-Tab` inside a table reformat it (`parseTable`,
   `formatTable`: padded cells, alignment row) and move between cells, adding a row after the
   last one; palette commands insert a table, add/delete rows and columns and align the column

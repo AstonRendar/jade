@@ -1,3 +1,4 @@
+import type { GraphView } from "../../shared/bindings/GraphView";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { BookmarkView } from "../../shared/bindings/BookmarkView";
@@ -47,6 +48,7 @@ export const notesGateway = {
   mergeNote: (source: string, target: string) =>
     call<string>("notes_merge_note", { source, target }),
   readNote: (path: string) => call<string>("notes_read_note", { path }),
+  graph: () => call<GraphView>("notes_graph"),
   search: (query: string, order: SearchOrderView) =>
     call<SearchHitView[]>("notes_search", { query, order }),
   listTemplates: () => call<string[]>("notes_list_templates"),

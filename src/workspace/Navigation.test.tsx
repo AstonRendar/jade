@@ -208,6 +208,23 @@ describe("navigation, history, sync and settings", () => {
     expect(called("app_print")).toHaveLength(1);
   });
 
+  it("opens a note from the graph view", async () => {
+    // Arrange
+    await openVault();
+
+    // Act
+    await userEvent.keyboard("{Meta>}p{/Meta}");
+    await userEvent.type(screen.getByRole("combobox"), "graph view{Enter}");
+    const graph = await screen.findByRole("dialog", { name: "Graph view" });
+    await userEvent.click(
+      await within(graph).findByRole("button", { name: "plan" }),
+    );
+
+    // Assert
+    expect(useVault.getState().selected).toBe("projects/plan.md");
+    expect(screen.queryByRole("dialog", { name: "Graph view" })).toBeNull();
+  });
+
   it("inserts a table into the open note from the palette", async () => {
     // Arrange
     await openVault();
@@ -750,6 +767,14 @@ describe("navigation, history, sync and settings", () => {
         return searchHits;
       case "notes_find_backlinks":
         return [{ source: "ideas.md", line: 3, text: "see [[plan]]" }];
+      case "notes_graph":
+        return {
+          nodes: [
+            { id: "ideas.md", resolved: true },
+            { id: "projects/plan.md", resolved: true },
+          ],
+          links: [[0, 1]],
+        };
       case "notes_find_unlinked_mentions":
         return [{ source: "ideas.md", line: 2, start: 12, text: "the plan" }];
       case "notes_link_mention":

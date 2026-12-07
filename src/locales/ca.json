@@ -380,5 +380,11 @@
     "start": "Inicia la presentació",
     "previous": "Diapositiva anterior",
     "next": "Diapositiva següent"
+  },
+  "graph": {
+    "title": "Vista de graf",
+    "open": "Obre la vista de graf",
+    "local": "Graf local",
+    "depth": "Profunditat"
   }
 }

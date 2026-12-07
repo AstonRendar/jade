@@ -380,5 +380,11 @@
     "start": "Start presentation",
     "previous": "Previous slide",
     "next": "Next slide"
+  },
+  "graph": {
+    "title": "Graph view",
+    "open": "Open graph view",
+    "local": "Local graph",
+    "depth": "Depth"
   }
 }

@@ -7,7 +7,7 @@ use jade_notes::application::open_dated_note::DatedNote;
 use jade_notes::application::open_vault::VaultInfo;
 use jade_notes::application::query_base::QueryBaseResponse;
 use jade_notes::application::resolve_links::ResolvedLink;
-use jade_notes::domain::service::{Backlink, Mention, SearchHit};
+use jade_notes::domain::service::{Backlink, LinkGraph, Mention, SearchHit};
 use jade_notes::domain::value_object::Data;
 use tempfile::TempDir;
 
@@ -34,6 +34,7 @@ pub struct NotesWorld {
     pub linked: Option<bool>,
     pub mentioned: Option<String>,
     pub outgoing: Vec<OutgoingMention>,
+    pub graph: Option<LinkGraph>,
 }
 
 impl NotesWorld {
@@ -59,6 +60,7 @@ impl NotesWorld {
             linked: None,
             mentioned: None,
             outgoing: Vec::new(),
+            graph: None,
         }
     }
 

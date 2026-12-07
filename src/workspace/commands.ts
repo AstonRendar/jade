@@ -21,6 +21,7 @@ export type ShellActions = {
   openSettings: () => void;
   chooseBranch: () => void;
   mergeNote: () => void;
+  openGraph: () => void;
   create: (kind: "newNote" | "newFolder" | "newBase") => void;
 };
 
@@ -124,6 +125,11 @@ export function shellCommands(
       id: "jade:choose-branch",
       label: "commands.chooseBranch",
       run: actions.chooseBranch,
+    },
+    {
+      id: "graph:open",
+      label: "graph.open",
+      run: actions.openGraph,
     },
     {
       id: "app:open-settings",

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { LocalGraphPanel } from "../notes/graph/LocalGraphPanel";
 import { PropertiesView } from "../notes/properties/PropertiesView";
 import { BookmarksPanel } from "../notes/ui/BookmarksPanel";
 import { BacklinksPanel } from "../notes/ui/BacklinksPanel";
@@ -13,6 +14,7 @@ import styles from "./SidePanel.module.css";
 type Tab =
   | "backlinks"
   | "outgoing"
+  | "graph"
   | "outline"
   | "footnotes"
   | "tags"
@@ -23,6 +25,7 @@ type Tab =
 const TABS: Array<{ tab: Tab; icon: string }> = [
   { tab: "backlinks", icon: "↩" },
   { tab: "outgoing", icon: "↪" },
+  { tab: "graph", icon: "⋰" },
   { tab: "outline", icon: "☰" },
   { tab: "footnotes", icon: "¹" },
   { tab: "tags", icon: "#" },
@@ -37,6 +40,7 @@ export function SidePanel({ path }: { path: string }) {
   const labels: Record<Tab, string> = {
     backlinks: t("navigation.backlinks"),
     outgoing: t("outgoing.title"),
+    graph: t("graph.local"),
     outline: t("outline.title"),
     footnotes: t("footnotes.title"),
     tags: t("tags.title"),
@@ -47,6 +51,7 @@ export function SidePanel({ path }: { path: string }) {
   const panels: Record<Tab, ReactNode> = {
     backlinks: <BacklinksPanel path={path} />,
     outgoing: <OutgoingLinksPanel />,
+    graph: <LocalGraphPanel path={path} />,
     outline: <OutlinePanel />,
     footnotes: <FootnotesPanel />,
     tags: <TagsPanel />,
