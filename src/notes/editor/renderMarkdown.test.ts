@@ -11,7 +11,7 @@ describe("renderMarkdown", () => {
 
     // Assert
     expect(html).toContain(
-      '<a class="wikilink" href="#" data-target="Plan">the plan</a>',
+      '<a class="wikilink" href="#" data-target="Plan" data-subpath="Goals">the plan</a>',
     );
     expect(html).toContain(
       '<a class="wikilink" href="#" data-target="Ideas">Ideas</a>',
@@ -196,7 +196,7 @@ describe("renderMarkdown", () => {
 
     // Assert
     expect(html).toContain(
-      '<span class="embedded-note" data-embed-target="Capítulo 1" data-embed-subpath="^cita"><a class="wikilink embed" href="#" data-target="Capítulo 1">',
+      '<span class="embedded-note" data-embed-target="Capítulo 1" data-embed-subpath="^cita"><a class="wikilink embed" href="#" data-target="Capítulo 1" data-subpath="^cita">',
     );
     expect(html).toContain(
       '<a class="wikilink embed" href="#" data-target="guion.pdf">guion.pdf</a>',

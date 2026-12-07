@@ -31,7 +31,7 @@ import {
 } from "./MarkdownEditor";
 import { PromptDialog } from "../../shared/ui/Dialog";
 import styles from "./NoteView.module.css";
-import { countWords } from "./outline";
+import { bodyOf, countWords, subpathLine } from "./outline";
 import { Preview } from "./Preview";
 
 type Mode = "edit" | "preview";
@@ -55,6 +55,7 @@ export function NoteView() {
   const filePicker = useRef<HTMLInputElement>(null);
   const cursor = useRef(0);
   const [extracting, setExtracting] = useState<Selection | null>(null);
+  const pendingReveal = useReveal((state) => state.pending);
   const [pickingTemplate, setPickingTemplate] = useState(false);
   const [menu, setMenu] = useState<EditorMenuRequest | null>(null);
   const [mode, setMode] = useState<Mode>("edit");
@@ -64,6 +65,18 @@ export function NoteView() {
   useEffect(() => {
     void reportingErrors(() => usePropertyCatalog.getState().load());
   }, [path]);
+
+  useEffect(() => {
+    if (pendingReveal === null || pendingReveal.path !== path) {
+      return;
+    }
+    const { settle, reveal } = useReveal.getState();
+    settle();
+    const found = subpathLine(bodyOf(draft), pendingReveal.subpath);
+    if (found) {
+      reveal(found.line, found.heading);
+    }
+  }, [pendingReveal, path, draft]);
 
   useEffect(() => {
     void reportingErrors(async () =>

@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   bodyOf,
+  blockIdsOf,
   countWords,
   embeddedPart,
   footnotesOf,
   headingsOf,
   linkTargetsOf,
   moveSection,
+  subpathLine,
 } from "./outline";
 
 describe("outline", () => {
@@ -190,5 +192,24 @@ describe("outline", () => {
       null,
       body,
     ]);
+  });
+
+  it("finds the line of a heading or block and lists block ids", () => {
+    // Arrange
+    const body = "# Roma\nIntro ^intro\n## Hoy\n- Foro ^foro";
+
+    // Act
+    const found = ["hoy", "^foro", "^nada", "Nada"].map((subpath) =>
+      subpathLine(body, subpath),
+    );
+
+    // Assert
+    expect(found).toEqual([
+      { line: 3, heading: 1 },
+      { line: 4, heading: -1 },
+      null,
+      null,
+    ]);
+    expect(blockIdsOf(body)).toEqual(["intro", "foro"]);
   });
 });

@@ -22,6 +22,7 @@ import type { NotePropertiesView } from "../../shared/bindings/NotePropertiesVie
 import type { PropertySummaryView } from "../../shared/bindings/PropertySummaryView";
 import type { PropertyView } from "../../shared/bindings/PropertyView";
 import { NoteView } from "./NoteView";
+import { followLink } from "../ui/followLink";
 
 const HEAD = "---\ntipo: personaje\n---\n";
 const NOTES: Record<string, string> = {
@@ -262,6 +263,23 @@ describe("NoteView", () => {
     expect(
       screen.getByRole("button", { name: "Viaje › Día 2" }),
     ).toBeInTheDocument();
+  });
+
+  it("follows a link to a heading and reveals it", async () => {
+    // Arrange
+    await renderNote("sections.md");
+
+    // Act
+    followLink("#Two");
+
+    // Assert
+    await waitFor(() =>
+      expect(useReveal.getState().request).toMatchObject({
+        line: 3,
+        heading: 1,
+      }),
+    );
+    expect(useReveal.getState().pending).toBeNull();
   });
 
   it("checks tasks from the editor, its shortcut and the preview", async () => {

@@ -117,9 +117,9 @@ export function Preview({
       return;
     }
     event.preventDefault();
-    const target = anchor.dataset.target;
+    const { target, subpath } = anchor.dataset;
     if (target) {
-      onFollow(target);
+      onFollow(subpath ? `${target}#${subpath}` : target);
     } else if (/^https?:\/\//.test(anchor.href)) {
       void openUrl(anchor.href);
     }

@@ -173,6 +173,33 @@ function paragraphStart(lines: string[], end: number): number {
   return start;
 }
 
+export function blockIdsOf(body: string): string[] {
+  return [...body.matchAll(/(?:^|\s)\^([\w-]+)[ \t]*$/gm)].map(
+    (match) => match[1] ?? "",
+  );
+}
+
+export function subpathLine(
+  body: string,
+  subpath: string,
+): { line: number; heading: number } | null {
+  if (subpath.startsWith("^")) {
+    const id = subpath.slice(1);
+    const index = body.split("\n").findIndex((line) => {
+      const trimmed = line.trimEnd();
+      return trimmed === `^${id}` || trimmed.endsWith(` ^${id}`);
+    });
+    return index < 0 ? null : { line: index + 1, heading: -1 };
+  }
+  const wanted = subpath.trim().toLocaleLowerCase();
+  const headings = headingsOf(body);
+  const heading = headings.findIndex(
+    (candidate) => candidate.text.toLocaleLowerCase() === wanted,
+  );
+  const found = headings[heading];
+  return found ? { line: found.line, heading } : null;
+}
+
 export function linkTargetsOf(body: string): string[] {
   const targets: string[] = [];
   let inFence = false;

@@ -46,7 +46,8 @@ markdown.renderer.rules.wikilink = (tokens, index) => {
   };
   const escape = markdown.utils.escapeHtml;
   const kind = embed ? "wikilink embed" : "wikilink";
-  const card = `<a class="${kind}" href="#" data-target="${escape(target)}">${escape(label)}</a>`;
+  const linked = heading ? ` data-subpath="${escape(heading)}"` : "";
+  const card = `<a class="${kind}" href="#" data-target="${escape(target)}"${linked}>${escape(label)}</a>`;
   if (!embed || !isNote(target)) {
     return card;
   }
