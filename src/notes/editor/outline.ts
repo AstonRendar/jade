@@ -30,6 +30,55 @@ export function headingsOf(body: string): Heading[] {
   return headings;
 }
 
+export function moveSection(
+  content: string,
+  from: number,
+  to: number,
+  place: "before" | "after",
+): string {
+  const offset = content.length - bodyOf(content).length;
+  const body = content.slice(offset);
+  const headings = headingsOf(body);
+  const source = sectionOf(headings, from, body);
+  const target = sectionOf(headings, to, body);
+  if (
+    !source ||
+    !target ||
+    (target.start >= source.start && target.start < source.end)
+  ) {
+    return content;
+  }
+  const lines = body.split("\n");
+  const finalNewline = lines.at(-1) === "";
+  if (finalNewline) {
+    lines.pop();
+  }
+  const section = lines.slice(source.start, source.end);
+  const at = place === "before" ? target.start : target.end;
+  const insertAt = at > source.start ? at - section.length : at;
+  lines.splice(source.start, section.length);
+  lines.splice(insertAt, 0, ...section);
+  return (
+    content.slice(0, offset) + lines.join("\n") + (finalNewline ? "\n" : "")
+  );
+}
+
+function sectionOf(
+  headings: Heading[],
+  index: number,
+  body: string,
+): { start: number; end: number } | null {
+  const heading = headings[index];
+  if (!heading) {
+    return null;
+  }
+  const next = headings
+    .slice(index + 1)
+    .find((candidate) => candidate.level <= heading.level);
+  const lineCount = body.split("\n").length - (body.endsWith("\n") ? 1 : 0);
+  return { start: heading.line - 1, end: next ? next.line - 1 : lineCount };
+}
+
 export function linkTargetsOf(body: string): string[] {
   const targets: string[] = [];
   let inFence = false;

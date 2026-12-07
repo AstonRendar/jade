@@ -426,6 +426,8 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
 - Tags (`#name`, not in code, headings or numbers) are highlighted in the editor and
   suggested after `#` from `notes_list_tags`. `Mod`+click in the editor or a click in the
   preview searches the tag (`useSearch.show("#tag")`).
+- Outline: headings can be dragged onto another one to move their whole section
+  before it or after its section (`moveSection`).
 - Folding: chevrons in the editor gutter fold headings and lists (`foldKeymap`, palette
   commands `editor:toggle-fold`, `editor:fold-all`, `editor:unfold-all`). Folded lines
   are remembered per note in `localStorage` (`jade:folds:<vault>:<path>`).

@@ -36,6 +36,14 @@
   padding-block: 3px;
 }
 
+.list .before {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.list .after {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
 .heading {
   margin: 8px 12px 0;
   color: var(--muted);

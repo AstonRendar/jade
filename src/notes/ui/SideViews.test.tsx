@@ -1,5 +1,11 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
@@ -85,6 +91,22 @@ describe("side views", () => {
       offset: null,
       id: 1,
     });
+  });
+
+  it("drags a section of the outline below another one", async () => {
+    // Arrange
+    useEditor.setState({ draft: "# A\na\n# B\nb\n" });
+    await renderWith(<OutlinePanel />);
+    const a = screen.getByRole("button", { name: "A" });
+    const b = screen.getByRole("button", { name: "B" });
+
+    // Act
+    fireEvent.dragStart(a);
+    fireEvent.dragOver(b, { clientY: 10 });
+    fireEvent.drop(b, { clientY: 10 });
+
+    // Assert
+    expect(useEditor.getState().draft).toBe("# B\nb\n# A\na\n");
   });
 
   it("lists outgoing links, opening resolved ones and creating missing ones", async () => {
