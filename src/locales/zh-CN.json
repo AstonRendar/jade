@@ -374,5 +374,11 @@
     "includeTitle": "将笔记名称作为标题",
     "export": "导出",
     "command": "导出为 PDF"
+  },
+  "slides": {
+    "title": "幻灯片",
+    "start": "开始演示",
+    "previous": "上一张",
+    "next": "下一张"
   }
 }

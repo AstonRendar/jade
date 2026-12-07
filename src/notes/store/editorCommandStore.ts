@@ -5,6 +5,7 @@ export type EditorCommand =
   | "attachment"
   | "record"
   | "exportPdf"
+  | "slides"
   | "insertTable"
   | "tableAddRow"
   | "tableAddColumn"

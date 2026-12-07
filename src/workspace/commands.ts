@@ -197,6 +197,11 @@ export function shellCommands(
         run: () => useEditorCommands.getState().request("attachment"),
       },
       {
+        id: "slides:start",
+        label: "slides.start",
+        run: () => useEditorCommands.getState().request("slides"),
+      },
+      {
         id: "audio-recorder:start",
         label: "recorder.toggle",
         run: () => useEditorCommands.getState().request("record"),

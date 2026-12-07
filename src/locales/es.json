@@ -374,5 +374,11 @@
     "includeTitle": "Incluir el nombre de la nota como título",
     "export": "Exportar",
     "command": "Exportar a PDF"
+  },
+  "slides": {
+    "title": "Diapositivas",
+    "start": "Iniciar presentación",
+    "previous": "Diapositiva anterior",
+    "next": "Diapositiva siguiente"
   }
 }

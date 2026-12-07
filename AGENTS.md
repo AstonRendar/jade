@@ -455,6 +455,9 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   embed. Needs `RECORD_AUDIO` on Android and `NSMicrophoneUsageDescription` (`src-tauri/Info.plist`) on macOS.
 - Right-to-left text: each editor line (`perLineTextDirection`, `unicode-bidi: plaintext`)
   and each preview block takes the direction of its own text.
+- Slides (`slides:start`): `SlidesView` presents the open note full screen, one `---`-separated
+  part at a time (`slidesOf`, ignoring `---` inside code), with arrows/space/PageUp/PageDown and
+  `Escape` to leave.
 - Tables (`tables.ts`): `Tab`/`Shift-Tab` inside a table reformat it (`parseTable`,
   `formatTable`: padded cells, alignment row) and move between cells, adding a row after the
   last one; palette commands insert a table, add/delete rows and columns and align the column

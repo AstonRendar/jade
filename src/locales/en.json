@@ -374,5 +374,11 @@
     "includeTitle": "Include the note name as title",
     "export": "Export",
     "command": "Export to PDF"
+  },
+  "slides": {
+    "title": "Slides",
+    "start": "Start presentation",
+    "previous": "Previous slide",
+    "next": "Next slide"
   }
 }
