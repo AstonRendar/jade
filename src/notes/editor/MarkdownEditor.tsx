@@ -39,10 +39,21 @@ import { notesGateway } from "../gateway/notesGateway";
 import { useEditor } from "../store/editorStore";
 import { useHoverPreview } from "../store/hoverPreviewStore";
 import { useSlashCommands } from "../store/slashCommandStore";
+import { reportingErrors } from "../../shared/ui/notificationStore";
 import styles from "./NoteView.module.css";
 import { changesFolds, folding, foldedLines, restoreFolds } from "./folding";
 import { completeSlash } from "./slashCommands";
 import { completeTag, tagAt, tagHighlighter } from "./tags";
+import {
+  addColumn,
+  addRow,
+  alignColumn,
+  deleteColumn,
+  deleteRow,
+  insertTable,
+  nextCell,
+  previousCell,
+} from "./tables";
 import { taskLists, toggleTasks } from "./taskLists";
 import {
   completeNote,
@@ -167,7 +178,7 @@ export function MarkdownEditor({
                   latest.current.notes,
                   latest.current.files,
                 ),
-              (context) => completeSubpath(context, readLinked),
+              (context) => completeSubpath(context, readLinked, writeLinked),
               (context) => completeTag(context, latest.current.tags),
               (context) =>
                 completeSlash(context, useSlashCommands.getState().commands),
@@ -178,6 +189,8 @@ export function MarkdownEditor({
           keymap.of([
             { key: "Mod-Alt-f", run: openReplacePanel },
             { key: "Mod-l", run: toggleTasks },
+            { key: "Tab", run: nextCell },
+            { key: "Shift-Tab", run: previousCell },
             ...defaultKeymap,
             ...historyKeymap,
             ...searchKeymap,
@@ -189,6 +202,7 @@ export function MarkdownEditor({
           taskLists,
           folding,
           editorTheme,
+          EditorView.perLineTextDirection.of(true),
           EditorView.updateListener.of((update) => {
             if (update.docChanged) {
               const text = update.state.doc.toString();
@@ -419,6 +433,14 @@ async function readLinked(target: string): Promise<string | null> {
   return resolved?.path ? notesGateway.readNote(resolved.path) : null;
 }
 
+async function writeLinked(target: string, content: string) {
+  const [resolved] = await notesGateway.resolveLinks([target]);
+  const path = resolved?.path;
+  if (path) {
+    await reportingErrors(() => notesGateway.saveNote(path, content));
+  }
+}
+
 function previewLinkUnder(event: MouseEvent, editor: EditorView): boolean {
   const position = editor.posAtCoords({ x: event.clientX, y: event.clientY });
   const line = position === null ? null : editor.state.doc.lineAt(position);
@@ -505,6 +527,14 @@ const EDITOR_ACTIONS = {
     editor.focus();
     return toggleTasks(editor);
   },
+  insertTable,
+  tableAddRow: addRow,
+  tableAddColumn: addColumn,
+  tableDeleteRow: deleteRow,
+  tableDeleteColumn: deleteColumn,
+  tableAlignLeft: alignColumn("left"),
+  tableAlignCenter: alignColumn("center"),
+  tableAlignRight: alignColumn("right"),
 };
 
 const SEARCH_PHRASES: Record<string, string> = {
@@ -547,6 +577,7 @@ function openReplacePanel(editor: EditorView): boolean {
 const editorTheme = EditorView.theme({
   "&": { height: "100%", color: "var(--text)", backgroundColor: "var(--bg)" },
   "&.cm-focused": { outline: "none" },
+  ".cm-line": { unicodeBidi: "plaintext" },
   ".cm-scroller": {
     fontFamily: "inherit",
     lineHeight: "1.6",

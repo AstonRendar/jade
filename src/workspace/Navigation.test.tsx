@@ -13,6 +13,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useTreeReveal } from "../notes/store/treeRevealStore";
 import { usePlatform } from "./platformStore";
+import { useEditor } from "../notes/store/editorStore";
 import { useVault } from "../notes/store/vaultStore";
 import type { PreferencesView } from "../shared/bindings/PreferencesView";
 import type { RepositoryStatusView } from "../shared/bindings/RepositoryStatusView";
@@ -207,6 +208,41 @@ describe("navigation, history, sync and settings", () => {
     expect(called("app_print")).toHaveLength(1);
   });
 
+  it("opens a note from the graph view", async () => {
+    // Arrange
+    await openVault();
+
+    // Act
+    await userEvent.keyboard("{Meta>}p{/Meta}");
+    await userEvent.type(screen.getByRole("combobox"), "graph view{Enter}");
+    const graph = await screen.findByRole("dialog", { name: "Graph view" });
+    await userEvent.click(
+      await within(graph).findByRole("button", { name: "plan" }),
+    );
+
+    // Assert
+    expect(useVault.getState().selected).toBe("projects/plan.md");
+    expect(screen.queryByRole("dialog", { name: "Graph view" })).toBeNull();
+  });
+
+  it("inserts a table into the open note from the palette", async () => {
+    // Arrange
+    await openVault();
+    await userEvent.click(screen.getByRole("treeitem", { name: "ideas" }));
+    await screen.findByRole("heading", { level: 1, name: "ideas" });
+
+    // Act
+    await userEvent.keyboard("{Meta>}p{/Meta}");
+    await userEvent.type(screen.getByRole("combobox"), "insert table{Enter}");
+
+    // Assert
+    await waitFor(() =>
+      expect(useEditor.getState().draft).toContain(
+        "|     |     |\n| --- | --- |\n|     |     |",
+      ),
+    );
+  });
+
   it("finds and replaces in the open note from the palette", async () => {
     // Arrange
     await openVault();
@@ -340,7 +376,35 @@ describe("navigation, history, sync and settings", () => {
 
     // Assert
     await waitFor(() => expect(useVault.getState().selected).toBe("ideas.md"));
-    expect(called("notes_search")).toContainEqual({ query: "jade" });
+    expect(called("notes_search")).toContainEqual({
+      query: "jade",
+      order: "fileName",
+    });
+  });
+
+  it("searches again in the chosen order", async () => {
+    // Arrange
+    await openVault();
+    await userEvent.keyboard("{Meta>}{Shift>}f{/Shift}{/Meta}");
+    await userEvent.type(
+      screen.getByRole("searchbox", { name: "Search files and text…" }),
+      "jade",
+    );
+    await screen.findByRole("button", { name: /Notes about jade/ });
+
+    // Act
+    await userEvent.selectOptions(
+      screen.getByRole("combobox", { name: "Sort results" }),
+      "modifiedNewest",
+    );
+
+    // Assert
+    await waitFor(() =>
+      expect(called("notes_search")).toContainEqual({
+        query: "jade",
+        order: "modifiedNewest",
+      }),
+    );
   });
 
   it("finds files by name and opens them, also in a new tab", async () => {
@@ -703,6 +767,14 @@ describe("navigation, history, sync and settings", () => {
         return searchHits;
       case "notes_find_backlinks":
         return [{ source: "ideas.md", line: 3, text: "see [[plan]]" }];
+      case "notes_graph":
+        return {
+          nodes: [
+            { id: "ideas.md", resolved: true },
+            { id: "projects/plan.md", resolved: true },
+          ],
+          links: [[0, 1]],
+        };
       case "notes_find_unlinked_mentions":
         return [{ source: "ideas.md", line: 2, start: 12, text: "the plan" }];
       case "notes_link_mention":

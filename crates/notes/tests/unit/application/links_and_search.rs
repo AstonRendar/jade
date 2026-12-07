@@ -1,7 +1,8 @@
 use jade_notes::application::error::NotesError;
 use jade_notes::application::find_backlinks::{FindBacklinks, FindBacklinksRequest};
 use jade_notes::application::resolve_links::{ResolveLinks, ResolveLinksRequest, ResolvedLink};
-use jade_notes::application::search_notes::{SearchNotes, SearchNotesRequest};
+use jade_notes::application::search_notes::{SearchNotes, SearchNotesRequest, SearchOrder};
+use jade_notes::domain::model::FileMetadata;
 use jade_notes::domain::service::Backlink;
 use jade_shared::application::use_case::UseCase;
 
@@ -74,6 +75,7 @@ fn rejects_blank_search_queries() {
     let result = SearchNotes::new(repository, MockDataFormat::new()).execute(SearchNotesRequest {
         vault_root: VAULT.to_string(),
         query: "  ".to_string(),
+        order: SearchOrder::FileName,
     });
 
     // Assert
@@ -91,11 +93,73 @@ fn searches_every_note() {
         .execute(SearchNotesRequest {
             vault_root: VAULT.to_string(),
             query: "jade".to_string(),
+            order: SearchOrder::FileName,
         })
         .expect("search succeeds");
 
     // Assert
     assert_eq!(hits.len(), 1);
+}
+
+#[test]
+fn sorts_the_hits_by_name_or_by_modified_and_created_time() {
+    // Arrange
+    let orders = [
+        SearchOrder::FileName,
+        SearchOrder::FileNameReverse,
+        SearchOrder::ModifiedNewest,
+        SearchOrder::ModifiedOldest,
+        SearchOrder::CreatedNewest,
+        SearchOrder::CreatedOldest,
+    ];
+
+    // Act
+    let found = orders.map(|order| {
+        let mut repository = MockNoteRepository::new();
+        given_notes(
+            &mut repository,
+            vec![
+                NoteMother::note("b/Beta.md", "jade"),
+                NoteMother::note("alpha.md", "jade"),
+                NoteMother::note("Gamma.md", "jade"),
+            ],
+        );
+        repository.expect_metadata().returning(|_, path| {
+            let (created_ms, modified_ms) = match path.as_str() {
+                "b/Beta.md" => (1, 30),
+                "alpha.md" => (2, 10),
+                _ => (3, 20),
+            };
+            Ok(FileMetadata {
+                size: 0,
+                created_ms,
+                modified_ms,
+            })
+        });
+        SearchNotes::new(repository, MockDataFormat::new())
+            .execute(SearchNotesRequest {
+                vault_root: VAULT.to_string(),
+                query: "jade".to_string(),
+                order,
+            })
+            .expect("search succeeds")
+            .iter()
+            .map(|hit| hit.path.as_str().to_string())
+            .collect::<Vec<_>>()
+    });
+
+    // Assert
+    assert_eq!(
+        found,
+        [
+            ["alpha.md", "b/Beta.md", "Gamma.md"],
+            ["Gamma.md", "b/Beta.md", "alpha.md"],
+            ["b/Beta.md", "Gamma.md", "alpha.md"],
+            ["alpha.md", "Gamma.md", "b/Beta.md"],
+            ["Gamma.md", "alpha.md", "b/Beta.md"],
+            ["b/Beta.md", "alpha.md", "Gamma.md"],
+        ]
+    );
 }
 
 fn given_notes(repository: &mut MockNoteRepository, notes: Vec<jade_notes::domain::model::Note>) {

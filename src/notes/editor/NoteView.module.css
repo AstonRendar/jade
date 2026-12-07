@@ -69,6 +69,10 @@
   height: 100%;
 }
 
+.preview :global(:is(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th)) {
+  unicode-bidi: plaintext;
+}
+
 .preview {
   overflow: auto;
   padding: 24px 16px 40vh;

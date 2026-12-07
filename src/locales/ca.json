@@ -101,6 +101,16 @@
       "toggle": "Plega o desplega",
       "foldAll": "Plega-ho tot",
       "unfoldAll": "Desplega-ho tot"
+    },
+    "table": {
+      "insert": "Insereix una taula",
+      "addRow": "Afegeix una fila a sota",
+      "addColumn": "Afegeix una columna a la dreta",
+      "deleteRow": "Suprimeix la fila",
+      "deleteColumn": "Suprimeix la columna",
+      "alignLeft": "Alinea la columna a l'esquerra",
+      "alignCenter": "Centra la columna",
+      "alignRight": "Alinea la columna a la dreta"
     }
   },
   "navigation": {
@@ -262,7 +272,16 @@
     "files": "Fitxers",
     "content": "A les notes",
     "hint": "Escriu per trobar fitxers pel nom i notes pel text.",
-    "searching": "Cercant…"
+    "searching": "Cercant…",
+    "order": {
+      "label": "Ordena els resultats",
+      "fileName": "Nom (A a Z)",
+      "fileNameReverse": "Nom (Z a A)",
+      "modifiedNewest": "Modificació (recent primer)",
+      "modifiedOldest": "Modificació (antiga primer)",
+      "createdNewest": "Creació (recent primer)",
+      "createdOldest": "Creació (antiga primer)"
+    }
   },
   "images": {
     "attach": "Insereix una imatge",
@@ -355,5 +374,17 @@
     "includeTitle": "Inclou el nom de la nota com a títol",
     "export": "Exporta",
     "command": "Exporta a PDF"
+  },
+  "slides": {
+    "title": "Diapositives",
+    "start": "Inicia la presentació",
+    "previous": "Diapositiva anterior",
+    "next": "Diapositiva següent"
+  },
+  "graph": {
+    "title": "Vista de graf",
+    "open": "Obre la vista de graf",
+    "local": "Graf local",
+    "depth": "Profunditat"
   }
 }

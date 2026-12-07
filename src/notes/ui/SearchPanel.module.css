@@ -155,3 +155,20 @@
   color: var(--muted);
   font-size: 0.9em;
 }
+
+.order {
+  min-width: 0;
+  max-width: 50%;
+  margin-inline-start: auto;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.order + .count {
+  margin-inline-start: 0;
+}

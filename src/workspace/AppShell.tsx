@@ -33,11 +33,15 @@ import { shellCommands } from "./commands";
 import { useSlashCommands } from "../notes/store/slashCommandStore";
 import { SettingsDialog } from "./SettingsDialog";
 import { TabBar } from "./TabBar";
+import { GraphDialog } from "../notes/graph/GraphDialog";
 import { SidePanel } from "./SidePanel";
 import { Icon } from "../shared/ui/Icon";
 
 type Overlay =
-  | { kind: "switcher" | "palette" | "settings" | "branches" | "merge" }
+  | {
+      kind:
+        "switcher" | "palette" | "settings" | "branches" | "merge" | "graph";
+    }
   | { kind: "newNote" | "newFolder" | "newBase"; folder: null };
 
 export function AppShell() {
@@ -176,6 +180,7 @@ export function AppShell() {
       openSettings: () => setOverlay({ kind: "settings" }),
       chooseBranch: () => setOverlay({ kind: "branches" }),
       mergeNote: () => setOverlay({ kind: "merge" }),
+      openGraph: () => setOverlay({ kind: "graph" }),
       create: (kind) => setOverlay({ kind, folder: null }),
     },
     selectedNote !== null,
@@ -312,6 +317,7 @@ export function AppShell() {
           onClose={closeOverlay}
         />
       )}
+      {overlay?.kind === "graph" && <GraphDialog onClose={closeOverlay} />}
       {overlay?.kind === "settings" && (
         <SettingsDialog onClose={closeOverlay} />
       )}

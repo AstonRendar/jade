@@ -252,7 +252,10 @@ fn a_note_reads(world: &mut AppWorld, path: String, device: String, content: Str
 
 #[then(expr = "searching {string} on {string} finds {string}")]
 fn searching_finds(world: &mut AppWorld, query: String, device: String, path: String) {
-    let hits = world.app(&device).search(&query).expect("search runs");
+    let hits = world
+        .app(&device)
+        .search(&query, jade_lib::view_models::SearchOrderView::FileName)
+        .expect("search runs");
     assert!(hits.iter().any(|hit| hit.path == path));
 }
 

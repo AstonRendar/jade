@@ -101,6 +101,16 @@
       "toggle": "Toggle fold",
       "foldAll": "Fold all",
       "unfoldAll": "Unfold all"
+    },
+    "table": {
+      "insert": "Insert table",
+      "addRow": "Add row after",
+      "addColumn": "Add column after",
+      "deleteRow": "Delete row",
+      "deleteColumn": "Delete column",
+      "alignLeft": "Align column left",
+      "alignCenter": "Align column center",
+      "alignRight": "Align column right"
     }
   },
   "navigation": {
@@ -262,7 +272,16 @@
     "files": "Files",
     "content": "In notes",
     "hint": "Type to find files by name and notes by their text.",
-    "searching": "Searching…"
+    "searching": "Searching…",
+    "order": {
+      "label": "Sort results",
+      "fileName": "File name (A to Z)",
+      "fileNameReverse": "File name (Z to A)",
+      "modifiedNewest": "Modified time (new to old)",
+      "modifiedOldest": "Modified time (old to new)",
+      "createdNewest": "Created time (new to old)",
+      "createdOldest": "Created time (old to new)"
+    }
   },
   "images": {
     "attach": "Insert image",
@@ -355,5 +374,17 @@
     "includeTitle": "Include the note name as title",
     "export": "Export",
     "command": "Export to PDF"
+  },
+  "slides": {
+    "title": "Slides",
+    "start": "Start presentation",
+    "previous": "Previous slide",
+    "next": "Next slide"
+  },
+  "graph": {
+    "title": "Graph view",
+    "open": "Open graph view",
+    "local": "Local graph",
+    "depth": "Depth"
   }
 }

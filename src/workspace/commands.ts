@@ -1,4 +1,7 @@
-import { useEditorCommands } from "../notes/store/editorCommandStore";
+import {
+  useEditorCommands,
+  type EditorCommand,
+} from "../notes/store/editorCommandStore";
 import { useVault } from "../notes/store/vaultStore";
 import { createUniqueNote, openDailyNote } from "../notes/ui/datedNote";
 import { openRandomNote } from "../notes/ui/randomNote";
@@ -18,8 +21,28 @@ export type ShellActions = {
   openSettings: () => void;
   chooseBranch: () => void;
   mergeNote: () => void;
+  openGraph: () => void;
   create: (kind: "newNote" | "newFolder" | "newBase") => void;
 };
+
+const TABLE_COMMANDS: [string, string, EditorCommand][] = [
+  ["editor:insert-table", "editor.table.insert", "insertTable"],
+  ["editor:table-row-after", "editor.table.addRow", "tableAddRow"],
+  ["editor:table-col-after", "editor.table.addColumn", "tableAddColumn"],
+  ["editor:table-row-delete", "editor.table.deleteRow", "tableDeleteRow"],
+  ["editor:table-col-delete", "editor.table.deleteColumn", "tableDeleteColumn"],
+  ["editor:table-col-align-left", "editor.table.alignLeft", "tableAlignLeft"],
+  [
+    "editor:table-col-align-center",
+    "editor.table.alignCenter",
+    "tableAlignCenter",
+  ],
+  [
+    "editor:table-col-align-right",
+    "editor.table.alignRight",
+    "tableAlignRight",
+  ],
+];
 
 export function shellCommands(
   actions: ShellActions,
@@ -104,6 +127,11 @@ export function shellCommands(
       run: actions.chooseBranch,
     },
     {
+      id: "graph:open",
+      label: "graph.open",
+      run: actions.openGraph,
+    },
+    {
       id: "app:open-settings",
       label: "settings.title",
       run: actions.openSettings,
@@ -134,6 +162,11 @@ export function shellCommands(
         hotkey: "Mod+L",
         run: () => useEditorCommands.getState().request("task"),
       },
+      ...TABLE_COMMANDS.map(([id, label, command]) => ({
+        id,
+        label,
+        run: () => useEditorCommands.getState().request(command),
+      })),
       {
         id: "editor:toggle-fold",
         label: "editor.folding.toggle",
@@ -168,6 +201,11 @@ export function shellCommands(
         id: "editor:attach-file",
         label: "images.attach",
         run: () => useEditorCommands.getState().request("attachment"),
+      },
+      {
+        id: "slides:start",
+        label: "slides.start",
+        run: () => useEditorCommands.getState().request("slides"),
       },
       {
         id: "audio-recorder:start",

@@ -7,6 +7,10 @@ const INLINE_FOOTNOTE = /\^\[([^\]]+)\]/g;
 
 export type Heading = { level: number; text: string; line: number };
 export type Footnote = { label: string | null; text: string; line: number };
+export type Block = { line: number; text: string; id: string | null };
+
+const LIST_ITEM = /^\s*([-*+]|\d+[.)])\s+(?:\[.\]\s+)?/;
+const BLOCK_ID = /\s\^([\w-]+)[ \t]*$/;
 
 export function bodyOf(content: string): string {
   const match = /^---\r?\n[\s\S]*?\r?\n---\r?\n/.exec(content);
@@ -173,10 +177,52 @@ function paragraphStart(lines: string[], end: number): number {
   return start;
 }
 
-export function blockIdsOf(body: string): string[] {
-  return [...body.matchAll(/(?:^|\s)\^([\w-]+)[ \t]*$/gm)].map(
-    (match) => match[1] ?? "",
-  );
+export function blocksOf(body: string): Block[] {
+  const blocks: Block[] = [];
+  let open: string[] = [];
+  let inFence = false;
+  const close = (line: number) => {
+    if (open.length > 0) {
+      const joined = open.join(" ");
+      const id = BLOCK_ID.exec(joined)?.[1] ?? null;
+      blocks.push({ line, text: joined.replace(BLOCK_ID, "").trim(), id });
+      open = [];
+    }
+  };
+  body.split("\n").forEach((text, index) => {
+    if (FENCE.test(text)) {
+      close(index - 1);
+      inFence = !inFence;
+      return;
+    }
+    if (inFence) {
+      return;
+    }
+    if (text.trim() === "" || HEADING.test(text)) {
+      close(index - 1);
+      return;
+    }
+    if (LIST_ITEM.test(text)) {
+      close(index - 1);
+      open = [text.replace(LIST_ITEM, "").trim()];
+      close(index);
+      return;
+    }
+    open.push(text.trim());
+  });
+  close(body.split("\n").length - 1);
+  return blocks;
+}
+
+export function withBlockId(
+  content: string,
+  bodyLine: number,
+  id: string,
+): string {
+  const lines = content.split("\n");
+  const at = lines.length - bodyOf(content).split("\n").length + bodyLine;
+  lines[at] = `${lines[at]?.trimEnd() ?? ""} ^${id}`;
+  return lines.join("\n");
 }
 
 export function subpathLine(

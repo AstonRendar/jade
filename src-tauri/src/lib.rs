@@ -81,6 +81,7 @@ pub fn run() {
             notes::notes_set_pinned_commands,
             notes::notes_set_property_type,
             notes::notes_find_backlinks,
+            notes::notes_graph,
             notes::notes_find_unlinked_mentions,
             notes::notes_find_outgoing_mentions,
             notes::notes_link_mention,

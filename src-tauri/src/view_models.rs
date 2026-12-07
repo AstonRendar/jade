@@ -8,12 +8,13 @@ use jade_notes::application::read_properties::NoteProperties;
 use jade_notes::application::resolve_files::ResolvedFile;
 use jade_notes::application::resolve_links::ResolvedLink;
 use jade_notes::application::save_attachment::SavedAttachment;
+use jade_notes::application::search_notes::SearchOrder;
 use jade_notes::domain::model::Bookmark;
 use jade_notes::domain::model::{
     Cell, EntryKind, FilterSettings, SortSetting, TableColumn, TableRow, VaultEntry, ViewEdit,
     ViewSettings,
 };
-use jade_notes::domain::service::{Backlink, Mention, SearchHit};
+use jade_notes::domain::service::{Backlink, LinkGraph, Mention, SearchHit};
 use jade_notes::domain::value_object::{Data, PropertyType};
 use jade_preferences::domain::model::Preferences;
 use jade_sync::application::get_repository_status::RepositoryState;
@@ -64,6 +65,42 @@ pub struct BacklinkView {
     pub source: String,
     pub line: usize,
     pub text: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct GraphView {
+    pub nodes: Vec<GraphNodeView>,
+    pub links: Vec<[usize; 2]>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct GraphNodeView {
+    pub id: String,
+    pub resolved: bool,
+}
+
+impl From<LinkGraph> for GraphView {
+    fn from(graph: LinkGraph) -> Self {
+        Self {
+            nodes: graph
+                .nodes
+                .into_iter()
+                .map(|node| GraphNodeView {
+                    id: node.id,
+                    resolved: node.resolved,
+                })
+                .collect(),
+            links: graph
+                .links
+                .into_iter()
+                .map(|link| [link.source, link.target])
+                .collect(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
@@ -870,6 +907,31 @@ impl From<SavedAttachment> for AttachmentView {
         Self {
             path: saved.path.as_str().to_string(),
             link: saved.link,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub enum SearchOrderView {
+    FileName,
+    FileNameReverse,
+    ModifiedNewest,
+    ModifiedOldest,
+    CreatedNewest,
+    CreatedOldest,
+}
+
+impl From<SearchOrderView> for SearchOrder {
+    fn from(order: SearchOrderView) -> Self {
+        match order {
+            SearchOrderView::FileName => Self::FileName,
+            SearchOrderView::FileNameReverse => Self::FileNameReverse,
+            SearchOrderView::ModifiedNewest => Self::ModifiedNewest,
+            SearchOrderView::ModifiedOldest => Self::ModifiedOldest,
+            SearchOrderView::CreatedNewest => Self::CreatedNewest,
+            SearchOrderView::CreatedOldest => Self::CreatedOldest,
         }
     }
 }

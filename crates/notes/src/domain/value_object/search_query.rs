@@ -35,6 +35,7 @@ enum Expression {
 #[derive(Debug, Clone)]
 enum Matcher {
     Text(String),
+    Exact(String),
     Pattern(Regex),
 }
 
@@ -44,6 +45,7 @@ enum Scope {
     Path,
     Content,
     Line,
+    Block,
     Section,
 }
 
@@ -148,6 +150,7 @@ impl Matcher {
     fn matches(&self, text: &str) -> bool {
         match self {
             Self::Text(folded) => fold(text).contains(folded),
+            Self::Exact(exact) => text.contains(exact.as_str()),
             Self::Pattern(pattern) => pattern.is_match(text),
         }
     }
@@ -160,7 +163,7 @@ fn highlighted(expression: &Expression, text: &str, negated: bool) -> bool {
         }
         Expression::Not(term) => highlighted(term, text, !negated),
         Expression::Term(matcher) => !negated && matcher.matches(text),
-        Expression::Scoped(Scope::Content | Scope::Line | Scope::Section, term) => {
+        Expression::Scoped(Scope::Content | Scope::Line | Scope::Block | Scope::Section, term) => {
             highlighted(term, text, negated)
         }
         Expression::Tag(tag) => !negated && fold(text).contains(&format!("#{tag}")),
@@ -194,8 +197,35 @@ fn scoped_texts<'a>(scope: Scope, document: &'a SearchDocument) -> Vec<&'a str> 
         Scope::Path => vec![document.path],
         Scope::Content => vec![document.content],
         Scope::Line => document.content.lines().collect(),
+        Scope::Block => blocks(document.content),
         Scope::Section => sections(document.content),
     }
+}
+
+fn blocks(content: &str) -> Vec<&str> {
+    let mut found = Vec::new();
+    let mut start: Option<usize> = None;
+    let mut offset = 0;
+    for line in content.split_inclusive('\n') {
+        let trimmed = line.trim();
+        let item =
+            trimmed.starts_with("- ") || trimmed.starts_with("* ") || trimmed.starts_with("+ ");
+        if trimmed.is_empty() || item {
+            if let Some(begin) = start.take() {
+                found.push(&content[begin..offset]);
+            }
+        }
+        if item {
+            found.push(line);
+        } else if !trimmed.is_empty() && start.is_none() {
+            start = Some(offset);
+        }
+        offset += line.len();
+    }
+    if let Some(begin) = start {
+        found.push(&content[begin..]);
+    }
+    found
 }
 
 fn sections(content: &str) -> Vec<&str> {
@@ -226,11 +256,15 @@ fn texts_of(data: &Data) -> Vec<String> {
 
 struct Parser<'a> {
     rest: &'a str,
+    match_case: bool,
 }
 
 impl<'a> Parser<'a> {
     fn new(text: &'a str) -> Self {
-        Self { rest: text }
+        Self {
+            rest: text,
+            match_case: false,
+        }
     }
 
     fn disjunction(&mut self) -> Expression {
@@ -299,7 +333,15 @@ impl<'a> Parser<'a> {
         }
         let word = word(self.rest);
         self.rest = &self.rest[word.len().max(1).min(self.rest.len())..];
-        (!word.is_empty()).then(|| Expression::Term(Matcher::Text(fold(word))))
+        (!word.is_empty()).then(|| Expression::Term(self.text_matcher(word)))
+    }
+
+    fn text_matcher(&self, text: &str) -> Matcher {
+        if self.match_case {
+            Matcher::Exact(text.to_string())
+        } else {
+            Matcher::Text(fold(text))
+        }
     }
 
     fn operator(&mut self) -> Option<Expression> {
@@ -309,6 +351,7 @@ impl<'a> Parser<'a> {
             "path" => Some(Scope::Path),
             "content" => Some(Scope::Content),
             "line" => Some(Scope::Line),
+            "block" => Some(Scope::Block),
             "section" => Some(Scope::Section),
             _ => None,
         };
@@ -318,10 +361,21 @@ impl<'a> Parser<'a> {
             "task-done" => Some(TaskState::Done),
             _ => None,
         };
-        if scope.is_none() && task.is_none() && name != "tag" {
+        let case = match name {
+            "match-case" => Some(true),
+            "ignore-case" => Some(false),
+            _ => None,
+        };
+        if scope.is_none() && task.is_none() && case.is_none() && name != "tag" {
             return None;
         }
         self.rest = rest;
+        if let Some(match_case) = case {
+            let outer = std::mem::replace(&mut self.match_case, match_case);
+            let value = self.atom();
+            self.match_case = outer;
+            return value;
+        }
         if name == "tag" {
             let value = rest.trim_start_matches('#');
             let word = word(value);
@@ -350,12 +404,13 @@ impl<'a> Parser<'a> {
             return None;
         }
         Some(if quote == '/' {
-            match Regex::new(&format!("(?i){inside}")) {
+            let flags = if self.match_case { "" } else { "(?i)" };
+            match Regex::new(&format!("{flags}{inside}")) {
                 Ok(pattern) => Matcher::Pattern(pattern),
-                Err(_) => Matcher::Text(fold(inside)),
+                Err(_) => self.text_matcher(inside),
             }
         } else {
-            Matcher::Text(fold(inside))
+            self.text_matcher(inside)
         })
     }
 

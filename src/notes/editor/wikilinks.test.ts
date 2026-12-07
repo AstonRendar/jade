@@ -1,6 +1,7 @@
 import { CompletionContext } from "@codemirror/autocomplete";
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
+import { waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   completeNote,
@@ -39,7 +40,7 @@ describe("completeSubpath", () => {
     // Act
     const headings = await completeSubpath(contextAt("see [[Plan#Go"), read);
     const blocks = await completeSubpath(contextAt("see [[Plan#^s"), read);
-    const here = await completeSubpath(contextAt("[[#"), read);
+    const here = await completeSubpath(contextAt("# Here\n[[#"), read);
 
     // Assert
     expect(headings?.from).toBe(11);
@@ -50,6 +51,63 @@ describe("completeSubpath", () => {
     expect(blocks?.from).toBe(12);
     expect(blocks?.options.map((option) => option.label)).toEqual(["ship"]);
     expect(here?.options.map((option) => option.label)).toEqual(["Here"]);
+  });
+});
+
+describe("completeSubpath blocks", () => {
+  it("links a block without an id, writing a new id into the linked note", async () => {
+    // Arrange
+    const plan = "# Plan\n\nFirst idea\n\n- item two ^two\n";
+    const written: [string, string][] = [];
+    const doc = "see [[Plan#^fir";
+    const view = new EditorView({ state: EditorState.create({ doc }) });
+    const result = await completeSubpath(
+      contextAt(doc),
+      async () => plan,
+      async (target, content) => void written.push([target, content]),
+      () => "abc123",
+    );
+    const option = result?.options.find((each) => each.label === "First idea");
+
+    // Act
+    if (option && typeof option.apply === "function") {
+      option.apply(view, option, result?.from ?? 0, doc.length);
+    }
+
+    // Assert
+    expect(result?.options.map((each) => [each.label, each.detail])).toEqual([
+      ["First idea", undefined],
+      ["two", "item two"],
+    ]);
+    expect(view.state.doc.toString()).toBe("see [[Plan#^abc123");
+    await waitFor(() =>
+      expect(written).toEqual([
+        ["Plan", "# Plan\n\nFirst idea ^abc123\n\n- item two ^two\n"],
+      ]),
+    );
+    view.destroy();
+  });
+
+  it("adds the new id to a block of the note being edited", async () => {
+    // Arrange
+    const doc = "Para one\n\n[[#^";
+    const view = new EditorView({ state: EditorState.create({ doc }) });
+    const result = await completeSubpath(
+      contextAt(doc),
+      async () => null,
+      async () => {},
+      () => "abc123",
+    );
+    const [option] = result?.options ?? [];
+
+    // Act
+    if (option && typeof option.apply === "function") {
+      option.apply(view, option, result?.from ?? 0, doc.length);
+    }
+
+    // Assert
+    expect(view.state.doc.toString()).toBe("Para one ^abc123\n\n[[#^abc123");
+    view.destroy();
   });
 });
 

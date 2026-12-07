@@ -229,9 +229,9 @@ jade/
   no `..`/absolute/empty components), `NotePath` (a `VaultPath` whose file name ends in
   `.md`; title derived from the file name), `WikiLink` (target, heading, alias, embed
   flag), `SearchQuery` (Obsidian's search syntax: words, `"phrases"`, `/regex/`, `-` to
-  exclude, `OR`, parentheses, `file:`, `path:`, `content:`, `line:`, `section:`, `tag:`/`#tag`,
-  `task:`, `task-todo:`, `task-done:`, `[property]` and `[property:value]`; Unicode- and
-  case-insensitive), `Data` (a parsed
+  exclude, `OR`, parentheses, `file:`, `path:`, `content:`, `line:`, `block:`, `section:`,
+  `tag:`/`#tag`, `task:`, `task-todo:`, `task-done:`, `[property]` and `[property:value]`;
+  Unicode- and case-insensitive unless `match-case:`), `Data` (a parsed
   YAML document: null, boolean, number, text, list, map), `Expression` (the Bases
   expression language, parsed with operator precedence), `PropertyType` (Obsidian's
   property types, read from `.obsidian/types.json` or inferred from the value),
@@ -276,7 +276,7 @@ jade/
   vault directly inside a given container: the app storage on mobile), `ListVaultEntries`, `ReadNote`, `SaveNote`, `CreateNote`,
   `CreateFolder`, `RenameEntry` (always updates links to the moved notes in the whole
   vault — decision of 2026-11-22), `DeleteEntry`, `SearchNotes` (the notes the query matches, with their lines that
-  contain a searched term, or their title), `MergeNote` (appends a note's body to another, joins their properties,
+  contain a searched term, or their title; sorted by `SearchOrder`: name, modified or created time), `MergeNote` (appends a note's body to another, joins their properties,
   points its links to the other and deletes it), `FindBacklinks`,
   `FindUnlinkedMentions` (whole-word mentions of the title, ignoring case, outside
   frontmatter, code and links), `LinkMention` (turns one into `[[Title]]`, or
@@ -437,7 +437,9 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   (`useVault.merge`); `note-composer:split-file` asks for a title and moves the selection to
   a new note, leaving `[[title]]` in its place.
 - Heading and block links: after `[[Note#` the editor suggests the note's headings, after
-  `[[Note#^` its block ids (`completeSubpath`); following `Note#Heading` or `Note#^id`
+  `[[Note#^` its blocks (`blocksOf`: paragraphs and list items); picking one without an id
+  appends a new ` ^abc123` to it (`withBlockId`, saved to the linked note or edited in place
+  for the open note) (`completeSubpath`); following `Note#Heading` or `Note#^id`
   (also `#Heading` in the same note) opens the note and reveals the line
   (`useReveal.revealIn`, settled by `NoteView` once the note is loaded).
 - Embedded notes: `![[Note]]`, `![[Note#Heading]]` and `![[Note#^block]]` leave an
@@ -451,6 +453,20 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   toggle `useRecorder` (`MediaRecorder`); the recording (`Recording YYYYMMDDHHmmss.webm|m4a`)
   goes through `useAttachmentQueue`, which the editor drains at the cursor as an attachment
   embed. Needs `RECORD_AUDIO` on Android and `NSMicrophoneUsageDescription` (`src-tauri/Info.plist`) on macOS.
+- Right-to-left text: each editor line (`perLineTextDirection`, `unicode-bidi: plaintext`)
+  and each preview block takes the direction of its own text.
+- Slides (`slides:start`): `SlidesView` presents the open note full screen, one `---`-separated
+  part at a time (`slidesOf`, ignoring `---` inside code), with arrows/space/PageUp/PageDown and
+  `Escape` to leave.
+- Graph: `BuildGraph` (`GraphBuilder`: notes sorted by path, then unresolved targets; links
+  deduplicated, without self links or attachments) behind `notes_graph`; `graph:open` shows the
+  whole vault (`GraphDialog`) and the side panel's local graph keeps the notes within 1–3 links
+  of the open one (`localGraph`). `GraphCanvas` draws an SVG with a deterministic force layout
+  (`layoutGraph`), wheel zoom, drag to pan and hover highlighting; clicking a note opens it.
+- Tables (`tables.ts`): `Tab`/`Shift-Tab` inside a table reformat it (`parseTable`,
+  `formatTable`: padded cells, alignment row) and move between cells, adding a row after the
+  last one; palette commands insert a table, add/delete rows and columns and align the column
+  under the cursor (Obsidian's `editor:insert-table`, `editor:table-*` ids).
 - Export to PDF (`workspace:export-pdf`, desktop only: `canPrint`): `ExportPdfDialog` picks page
   size, orientation, margins and title, renders the note into a `[data-print-root]` portal
   shown only under `@media print` with a `pageStyle` `@page` rule, and `app_print` opens the

@@ -101,6 +101,16 @@
       "toggle": "切换折叠",
       "foldAll": "全部折叠",
       "unfoldAll": "全部展开"
+    },
+    "table": {
+      "insert": "插入表格",
+      "addRow": "在下方添加行",
+      "addColumn": "在右侧添加列",
+      "deleteRow": "删除行",
+      "deleteColumn": "删除列",
+      "alignLeft": "列左对齐",
+      "alignCenter": "列居中",
+      "alignRight": "列右对齐"
     }
   },
   "navigation": {
@@ -262,7 +272,16 @@
     "files": "文件",
     "content": "笔记内容",
     "hint": "输入以按名称查找文件，或按文本查找笔记。",
-    "searching": "正在搜索…"
+    "searching": "正在搜索…",
+    "order": {
+      "label": "结果排序",
+      "fileName": "文件名（A 到 Z）",
+      "fileNameReverse": "文件名（Z 到 A）",
+      "modifiedNewest": "修改时间（新到旧）",
+      "modifiedOldest": "修改时间（旧到新）",
+      "createdNewest": "创建时间（新到旧）",
+      "createdOldest": "创建时间（旧到新）"
+    }
   },
   "images": {
     "attach": "插入图片",
@@ -355,5 +374,17 @@
     "includeTitle": "将笔记名称作为标题",
     "export": "导出",
     "command": "导出为 PDF"
+  },
+  "slides": {
+    "title": "幻灯片",
+    "start": "开始演示",
+    "previous": "上一张",
+    "next": "下一张"
+  },
+  "graph": {
+    "title": "关系图谱",
+    "open": "打开关系图谱",
+    "local": "局部关系图谱",
+    "depth": "深度"
   }
 }

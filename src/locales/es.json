@@ -101,6 +101,16 @@
       "toggle": "Plegar o desplegar",
       "foldAll": "Plegar todo",
       "unfoldAll": "Desplegar todo"
+    },
+    "table": {
+      "insert": "Insertar tabla",
+      "addRow": "Añadir fila debajo",
+      "addColumn": "Añadir columna a la derecha",
+      "deleteRow": "Eliminar fila",
+      "deleteColumn": "Eliminar columna",
+      "alignLeft": "Alinear columna a la izquierda",
+      "alignCenter": "Centrar columna",
+      "alignRight": "Alinear columna a la derecha"
     }
   },
   "navigation": {
@@ -262,7 +272,16 @@
     "files": "Archivos",
     "content": "En las notas",
     "hint": "Escribe para encontrar archivos por su nombre y notas por su texto.",
-    "searching": "Buscando…"
+    "searching": "Buscando…",
+    "order": {
+      "label": "Ordenar resultados",
+      "fileName": "Nombre (A a Z)",
+      "fileNameReverse": "Nombre (Z a A)",
+      "modifiedNewest": "Modificación (reciente primero)",
+      "modifiedOldest": "Modificación (antigua primero)",
+      "createdNewest": "Creación (reciente primero)",
+      "createdOldest": "Creación (antigua primero)"
+    }
   },
   "images": {
     "attach": "Insertar imagen",
@@ -355,5 +374,17 @@
     "includeTitle": "Incluir el nombre de la nota como título",
     "export": "Exportar",
     "command": "Exportar a PDF"
+  },
+  "slides": {
+    "title": "Diapositivas",
+    "start": "Iniciar presentación",
+    "previous": "Diapositiva anterior",
+    "next": "Diapositiva siguiente"
+  },
+  "graph": {
+    "title": "Vista de grafo",
+    "open": "Abrir vista de grafo",
+    "local": "Grafo local",
+    "depth": "Profundidad"
   }
 }

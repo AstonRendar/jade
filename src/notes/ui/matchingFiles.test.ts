@@ -60,12 +60,19 @@ describe("searchedWords", () => {
   it("keeps the words and phrases to highlight, not operators or exclusions", () => {
     // Arrange
     const query =
-      'roma "ciudad eterna" -draft OR path:viajes [estado:hecho] line:(pan vino) /re/';
+      'roma "ciudad eterna" -draft OR path:viajes [estado:hecho] line:(pan vino) /re/ match-case:HappyCat block:queso';
 
     // Act
     const words = searchedWords(query);
 
     // Assert
-    expect(words).toEqual(["roma", "ciudad eterna", "pan", "vino"]);
+    expect(words).toEqual([
+      "roma",
+      "ciudad eterna",
+      "pan",
+      "vino",
+      "HappyCat",
+      "queso",
+    ]);
   });
 });
