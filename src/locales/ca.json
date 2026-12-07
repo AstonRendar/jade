@@ -329,5 +329,8 @@
     "merge": "Fusiona el fitxer actual amb un altre…",
     "mergeInto": "Fusiona a…",
     "extract": "Extreu la selecció actual…"
+  },
+  "embeds": {
+    "missing": "No es troba «{{name}}»."
   }
 }

@@ -10,7 +10,8 @@ import {
 import { createPortal } from "react-dom";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { EmbeddedBase } from "../bases/EmbeddedBase";
-import { imageEmbedsIn } from "../images/imageFiles";
+import { EmbeddedNote } from "./EmbeddedNote";
+import { imageEmbedsIn, mediaEmbedsIn } from "../images/imageFiles";
 import { ImageLightbox } from "../images/ImageLightbox";
 import { useHoverPreview } from "../store/hoverPreviewStore";
 import { useImages } from "../store/imageStore";
@@ -22,6 +23,8 @@ const HEADINGS =
   ":scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > h5, :scope > h6";
 
 const EMBEDDED_BASES = "[data-base-file], [data-base-code]";
+const EMBEDDED_NOTES = "[data-embed-target]";
+const MAX_EMBED_DEPTH = 3;
 
 type PreviewProps = {
   path: string;
@@ -29,6 +32,7 @@ type PreviewProps = {
   onFollow: (target: string) => void;
   onToggleTask?: (line: number) => void;
   onTag?: (tag: string) => void;
+  depth?: number;
 };
 
 function showLinkPreview(event: MouseEvent<HTMLElement>) {
@@ -46,6 +50,7 @@ export function Preview({
   onFollow,
   onToggleTask,
   onTag,
+  depth = 0,
 }: PreviewProps) {
   const urls = useImages((state) => state.urls);
   const [enlarged, setEnlarged] = useState<{ src: string; alt: string } | null>(
@@ -55,6 +60,7 @@ export function Preview({
   const article = useRef<HTMLElement>(null);
   const reveal = useReveal((state) => state.request);
   const [bases, setBases] = useState<HTMLElement[]>([]);
+  const [notes, setNotes] = useState<HTMLElement[]>([]);
 
   useLayoutEffect(() => {
     setBases(
@@ -62,7 +68,16 @@ export function Preview({
         article.current?.querySelectorAll<HTMLElement>(EMBEDDED_BASES) ?? [],
       ),
     );
-  }, [html]);
+    const embedded =
+      depth < MAX_EMBED_DEPTH
+        ? Array.from(
+            article.current?.querySelectorAll<HTMLElement>(EMBEDDED_NOTES) ??
+              [],
+          ).filter((element) => !element.parentElement?.closest(EMBEDDED_NOTES))
+        : [];
+    embedded.forEach((element) => element.replaceChildren());
+    setNotes(embedded);
+  }, [html, depth]);
 
   useEffect(() => {
     if (reveal === null || !article.current) {
@@ -73,11 +88,13 @@ export function Preview({
   }, [reveal]);
 
   useEffect(() => {
-    const targets = source.split("\n").flatMap(imageEmbedsIn);
+    const lines = source.split("\n");
+    const targets = [
+      ...lines.flatMap(imageEmbedsIn).map((embed) => embed.target),
+      ...lines.flatMap(mediaEmbedsIn),
+    ];
     if (targets.length > 0) {
-      void reportingErrors(() =>
-        useImages.getState().resolve(targets.map((embed) => embed.target)),
-      );
+      void reportingErrors(() => useImages.getState().resolve(targets));
     }
   }, [source]);
 
@@ -102,9 +119,9 @@ export function Preview({
       return;
     }
     event.preventDefault();
-    const target = anchor.dataset.target;
+    const { target, subpath } = anchor.dataset;
     if (target) {
-      onFollow(target);
+      onFollow(subpath ? `${target}#${subpath}` : target);
     } else if (/^https?:\/\//.test(anchor.href)) {
       void openUrl(anchor.href);
     }
@@ -133,6 +150,18 @@ export function Preview({
           />,
           element,
           index,
+        ),
+      )}
+      {notes.map((element, index) =>
+        createPortal(
+          <EmbeddedNote
+            target={element.dataset.embedTarget ?? ""}
+            subpath={element.dataset.embedSubpath}
+            depth={depth}
+            onFollow={onFollow}
+          />,
+          element,
+          `note-${index}`,
         ),
       )}
       {enlarged && (

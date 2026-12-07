@@ -2,7 +2,12 @@ import { CompletionContext } from "@codemirror/autocomplete";
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { describe, expect, it } from "vitest";
-import { completeNote, wikilinkAt } from "./wikilinks";
+import {
+  completeNote,
+  completeSubpath,
+  wikilinkAt,
+  wikilinkReferenceAt,
+} from "./wikilinks";
 
 describe("wikilinkAt", () => {
   it("finds the target of the link under the cursor", () => {
@@ -18,6 +23,33 @@ describe("wikilinkAt", () => {
 
     // Assert
     expect(targets).toEqual(["Plan", "Ideas", null]);
+    expect(wikilinkReferenceAt(line, 8)).toBe("Plan#Goals");
+  });
+});
+
+describe("completeSubpath", () => {
+  it("offers the headings or block ids of the linked note", async () => {
+    // Arrange
+    const notes: Record<string, string> = {
+      Plan: "# Plan\n## Goals\nShip it ^ship\n",
+      "": "# Here\n",
+    };
+    const read = (target: string) => Promise.resolve(notes[target] ?? null);
+
+    // Act
+    const headings = await completeSubpath(contextAt("see [[Plan#Go"), read);
+    const blocks = await completeSubpath(contextAt("see [[Plan#^s"), read);
+    const here = await completeSubpath(contextAt("[[#"), read);
+
+    // Assert
+    expect(headings?.from).toBe(11);
+    expect(headings?.options.map((option) => option.label)).toEqual([
+      "Plan",
+      "Goals",
+    ]);
+    expect(blocks?.from).toBe(12);
+    expect(blocks?.options.map((option) => option.label)).toEqual(["ship"]);
+    expect(here?.options.map((option) => option.label)).toEqual(["Here"]);
   });
 });
 

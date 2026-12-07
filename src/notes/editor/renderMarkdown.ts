@@ -3,6 +3,7 @@ import {
   imageSize,
   isExternal,
   isImage,
+  mediaKind,
   safeDecode,
 } from "../images/imageFiles";
 import { isBase } from "../bases/isBase";
@@ -28,6 +29,9 @@ markdown.inline.ruler.before("link", "wikilink", (state, silent) => {
   if (!silent && embed && isBase(link.target)) {
     const token = state.push("base_embed", "", 0);
     token.meta = link;
+  } else if (!silent && embed && mediaKind(link.target) !== null) {
+    const token = state.push("media_embed", "", 0);
+    token.meta = link;
   } else if (!silent && embed && isImage(link.target)) {
     const [, alias] = state.src.slice(start + 2, end).split("|");
     const token = state.push("image_embed", "img", 0);
@@ -41,13 +45,23 @@ markdown.inline.ruler.before("link", "wikilink", (state, silent) => {
 });
 
 markdown.renderer.rules.wikilink = (tokens, index) => {
-  const { target, label, embed } = tokens[index]?.meta as Wikilink & {
+  const { target, label, heading, embed } = tokens[index]?.meta as Wikilink & {
     embed: boolean;
   };
   const escape = markdown.utils.escapeHtml;
   const kind = embed ? "wikilink embed" : "wikilink";
-  return `<a class="${kind}" href="#" data-target="${escape(target)}">${escape(label)}</a>`;
+  const linked = heading ? ` data-subpath="${escape(heading)}"` : "";
+  const card = `<a class="${kind}" href="#" data-target="${escape(target)}"${linked}>${escape(label)}</a>`;
+  if (!embed || !isNote(target)) {
+    return card;
+  }
+  const subpath = heading ? ` data-embed-subpath="${escape(heading)}"` : "";
+  return `<span class="embedded-note" data-embed-target="${escape(target)}"${subpath}>${card}</span>`;
 };
+
+function isNote(target: string): boolean {
+  return !/\.canvas$/i.test(target);
+}
 
 markdown.renderer.rules.base_embed = (tokens, index) => {
   const { target, heading } = tokens[index]?.meta as Wikilink;
@@ -73,6 +87,26 @@ markdown.renderer.rules.image_embed = (tokens, index, _options, env) => {
     width,
     height,
   );
+};
+
+markdown.renderer.rules.media_embed = (tokens, index, _options, env) => {
+  const { target, heading } = tokens[index]?.meta as Wikilink;
+  const escape = markdown.utils.escapeHtml;
+  const url = (env as ImageEnv | undefined)?.images?.[target];
+  if (!url) {
+    return `<span class="embed-image missing" data-media="${escape(target)}">${escape(target)}</span>`;
+  }
+  const source = escape(url);
+  switch (mediaKind(target)) {
+    case "audio":
+      return `<audio class="embed-audio" controls src="${source}" data-media="${escape(target)}"></audio>`;
+    case "video":
+      return `<video class="embed-video" controls src="${source}" data-media="${escape(target)}"></video>`;
+    default: {
+      const page = heading?.startsWith("page=") ? `#${escape(heading)}` : "";
+      return `<iframe class="embed-pdf" src="${source}${page}" title="${escape(target)}" data-media="${escape(target)}"></iframe>`;
+    }
+  }
 };
 
 markdown.renderer.rules.image = (tokens, index, _options, env) => {

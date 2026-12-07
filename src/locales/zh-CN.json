@@ -329,5 +329,8 @@
     "merge": "将当前文件合并到另一个文件…",
     "mergeInto": "合并到…",
     "extract": "提取当前选中内容…"
+  },
+  "embeds": {
+    "missing": "找不到“{{name}}”。"
   }
 }

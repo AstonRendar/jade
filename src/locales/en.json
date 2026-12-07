@@ -329,5 +329,8 @@
     "merge": "Merge current file with another file…",
     "mergeInto": "Merge into…",
     "extract": "Extract current selection…"
+  },
+  "embeds": {
+    "missing": "“{{name}}” could not be found."
   }
 }

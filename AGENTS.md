@@ -436,6 +436,17 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
 - Note composer: `note-composer:merge-file` picks a note to merge the open one into
   (`useVault.merge`); `note-composer:split-file` asks for a title and moves the selection to
   a new note, leaving `[[title]]` in its place.
+- Heading and block links: after `[[Note#` the editor suggests the note's headings, after
+  `[[Note#^` its block ids (`completeSubpath`); following `Note#Heading` or `Note#^id`
+  (also `#Heading` in the same note) opens the note and reveals the line
+  (`useReveal.revealIn`, settled by `NoteView` once the note is loaded).
+- Embedded notes: `![[Note]]`, `![[Note#Heading]]` and `![[Note#^block]]` leave an
+  `.embedded-note` placeholder (with the link card as fallback) that `Preview` fills with
+  `EmbeddedNote` (`embeddedPart` cuts the section or block), up to three levels deep.
+- Media embeds: `![[file.mp3]]` and the other audio formats play in `<audio controls>`,
+  videos in `<video controls>` and `![[file.pdf]]` (`#page=N` honoured) in an `<iframe>`;
+  `mediaKind` picks the element and `useImages` resolves the asset URL (CSP allows
+  `media-src`/`frame-src` for `asset:`). Canvas embeds stay as link cards.
 - Page preview: hovering a wikilink with `Mod` (editor or preview) shows the linked note
   in a popover (`HoverPreview`, `useHoverPreview`); it closes shortly after the pointer
   leaves the link and the popover, or with `Escape`.

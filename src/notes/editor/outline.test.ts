@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   bodyOf,
+  blockIdsOf,
   countWords,
+  embeddedPart,
   footnotesOf,
   headingsOf,
   linkTargetsOf,
   moveSection,
+  subpathLine,
 } from "./outline";
 
 describe("outline", () => {
@@ -145,5 +148,68 @@ describe("outline", () => {
       { label: "nota", text: "Puerto de Roma.", line: 6 },
       { label: null, text: "Escrito en tren", line: 1 },
     ]);
+  });
+
+  it("cuts the embedded heading section or block out of a note", () => {
+    // Arrange
+    const body = [
+      "# Roma",
+      "Intro.",
+      "## Historia",
+      "Fundada en 753.",
+      "### Imperio",
+      "Augusto.",
+      "## Hoy",
+      "Capital de Italia. ^capital",
+      "",
+      "- Coliseo ^coliseo",
+      "- Foro",
+      "",
+      "| a | b |",
+      "| - | - |",
+      "",
+      "^tabla",
+    ].join("\n");
+
+    // Act
+    const parts = [
+      "Historia",
+      "historia",
+      "^capital",
+      "^coliseo",
+      "^tabla",
+      "Nada",
+      undefined,
+    ].map((subpath) => embeddedPart(body, subpath));
+
+    // Assert
+    expect(parts).toEqual([
+      "## Historia\nFundada en 753.\n### Imperio\nAugusto.",
+      "## Historia\nFundada en 753.\n### Imperio\nAugusto.",
+      "Capital de Italia.",
+      "- Coliseo",
+      "| a | b |\n| - | - |",
+      null,
+      body,
+    ]);
+  });
+
+  it("finds the line of a heading or block and lists block ids", () => {
+    // Arrange
+    const body = "# Roma\nIntro ^intro\n## Hoy\n- Foro ^foro";
+
+    // Act
+    const found = ["hoy", "^foro", "^nada", "Nada"].map((subpath) =>
+      subpathLine(body, subpath),
+    );
+
+    // Assert
+    expect(found).toEqual([
+      { line: 3, heading: 1 },
+      { line: 4, heading: -1 },
+      null,
+      null,
+    ]);
+    expect(blockIdsOf(body)).toEqual(["intro", "foro"]);
   });
 });

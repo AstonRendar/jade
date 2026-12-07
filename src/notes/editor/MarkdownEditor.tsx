@@ -34,6 +34,8 @@ import { imageEmbedsIn } from "../images/imageFiles";
 import { useEditorCommands } from "../store/editorCommandStore";
 import { useReveal, type RevealRequest } from "../store/revealStore";
 import { imagePreview, setImageUrls } from "./imageWidgets";
+import { notesGateway } from "../gateway/notesGateway";
+import { useEditor } from "../store/editorStore";
 import { useHoverPreview } from "../store/hoverPreviewStore";
 import { useSlashCommands } from "../store/slashCommandStore";
 import styles from "./NoteView.module.css";
@@ -41,7 +43,13 @@ import { changesFolds, folding, foldedLines, restoreFolds } from "./folding";
 import { completeSlash } from "./slashCommands";
 import { completeTag, tagAt, tagHighlighter } from "./tags";
 import { taskLists, toggleTasks } from "./taskLists";
-import { completeNote, WIKILINK, wikilinkAt } from "./wikilinks";
+import {
+  completeNote,
+  completeSubpath,
+  WIKILINK,
+  wikilinkAt,
+  wikilinkReferenceAt,
+} from "./wikilinks";
 
 export type EditorMenuRequest = {
   x: number;
@@ -158,6 +166,7 @@ export function MarkdownEditor({
                   latest.current.notes,
                   latest.current.files,
                 ),
+              (context) => completeSubpath(context, readLinked),
               (context) => completeTag(context, latest.current.tags),
               (context) =>
                 completeSlash(context, useSlashCommands.getState().commands),
@@ -385,6 +394,14 @@ function openMenu(
   return true;
 }
 
+async function readLinked(target: string): Promise<string | null> {
+  if (target === "") {
+    return useEditor.getState().draft;
+  }
+  const [resolved] = await notesGateway.resolveLinks([target]);
+  return resolved?.path ? notesGateway.readNote(resolved.path) : null;
+}
+
 function previewLinkUnder(event: MouseEvent, editor: EditorView): boolean {
   const position = editor.posAtCoords({ x: event.clientX, y: event.clientY });
   const line = position === null ? null : editor.state.doc.lineAt(position);
@@ -416,7 +433,7 @@ function followOnModifierClick(
     return false;
   }
   const line = editor.state.doc.lineAt(position);
-  const target = wikilinkAt(line.text, position - line.from);
+  const target = wikilinkReferenceAt(line.text, position - line.from);
   const tag = target === null ? tagAt(editor.state, position) : null;
   if (target !== null) {
     handlers.onFollow(target);

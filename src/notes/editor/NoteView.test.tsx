@@ -22,6 +22,7 @@ import type { NotePropertiesView } from "../../shared/bindings/NotePropertiesVie
 import type { PropertySummaryView } from "../../shared/bindings/PropertySummaryView";
 import type { PropertyView } from "../../shared/bindings/PropertyView";
 import { NoteView } from "./NoteView";
+import { followLink } from "../ui/followLink";
 
 const HEAD = "---\ntipo: personaje\n---\n";
 const NOTES: Record<string, string> = {
@@ -31,6 +32,8 @@ const NOTES: Record<string, string> = {
   "tasks.md": `${HEAD}- [ ] Write\n- [x] Publish`,
   "tags.md": "Idea #saga/norte and `#code`",
   "sections.md": "# One\nfirst\n# Two\nsecond",
+  "embeds.md": "Antes\n\n![[Viaje#Día 2]]\n",
+  "viaje.md": "# Viaje\n## Día 1\nLlegada\n## Día 2\nExcursión a Ostia\n",
 };
 const PROPERTIES: PropertyView[] = [
   { key: "tipo", value: { type: "text", value: "personaje" } },
@@ -136,7 +139,7 @@ describe("NoteView", () => {
         if (command === "notes_resolve_links") {
           return (values.targets as string[]).map((target) => ({
             target,
-            path: "plan.md",
+            path: target === "Plan" ? "plan.md" : `${target.toLowerCase()}.md`,
           }));
         }
         if (command === "notes_list_templates") {
@@ -245,6 +248,38 @@ describe("NoteView", () => {
     );
     expect(created).toEqual([{ folder: null, title: "Visto" }]);
     expect(saved).toContainEqual({ path: "Visto.md", content: "See" });
+  });
+
+  it("embeds the section of another note in the preview", async () => {
+    // Arrange
+    await renderNote("embeds.md");
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Preview" }));
+
+    // Assert
+    expect(await screen.findByText(/Excursión a Ostia/)).toBeInTheDocument();
+    expect(screen.queryByText("Llegada")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Viaje › Día 2" }),
+    ).toBeInTheDocument();
+  });
+
+  it("follows a link to a heading and reveals it", async () => {
+    // Arrange
+    await renderNote("sections.md");
+
+    // Act
+    followLink("#Two");
+
+    // Assert
+    await waitFor(() =>
+      expect(useReveal.getState().request).toMatchObject({
+        line: 3,
+        heading: 1,
+      }),
+    );
+    expect(useReveal.getState().pending).toBeNull();
   });
 
   it("checks tasks from the editor, its shortcut and the preview", async () => {
