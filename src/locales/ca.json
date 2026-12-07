@@ -337,5 +337,23 @@
     "start": "Comença a enregistrar",
     "stop": "Atura l'enregistrament",
     "toggle": "Comença o atura l'enregistrament d'àudio"
+  },
+  "exportPdf": {
+    "title": "Exporta a PDF",
+    "size": "Mida de pàgina",
+    "orientation": "Orientació",
+    "margin": "Marges",
+    "orientations": {
+      "portrait": "Vertical",
+      "landscape": "Horitzontal"
+    },
+    "margins": {
+      "normal": "Normals",
+      "narrow": "Estrets",
+      "none": "Cap"
+    },
+    "includeTitle": "Inclou el nom de la nota com a títol",
+    "export": "Exporta",
+    "command": "Exporta a PDF"
   }
 }

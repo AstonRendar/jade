@@ -43,6 +43,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             app_commands::app_capabilities,
+            app_commands::app_print,
             notes::notes_open_vault,
             notes::notes_create_vault,
             notes::notes_list_entries,

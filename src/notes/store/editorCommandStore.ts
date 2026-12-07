@@ -4,6 +4,7 @@ export type EditorCommand =
   | "template"
   | "attachment"
   | "record"
+  | "exportPdf"
   | "search"
   | "replace"
   | "task"

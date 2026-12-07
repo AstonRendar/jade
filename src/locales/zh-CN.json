@@ -337,5 +337,23 @@
     "start": "开始录音",
     "stop": "停止录音",
     "toggle": "开始或停止录音"
+  },
+  "exportPdf": {
+    "title": "导出为 PDF",
+    "size": "页面尺寸",
+    "orientation": "方向",
+    "margin": "页边距",
+    "orientations": {
+      "portrait": "纵向",
+      "landscape": "横向"
+    },
+    "margins": {
+      "normal": "标准",
+      "narrow": "窄",
+      "none": "无"
+    },
+    "includeTitle": "将笔记名称作为标题",
+    "export": "导出",
+    "command": "导出为 PDF"
   }
 }

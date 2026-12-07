@@ -1,0 +1,37 @@
+.field {
+  display: grid;
+  gap: 4px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page {
+  display: none;
+}
+
+@media print {
+  :global(body > :not([data-print-root])) {
+    display: none !important;
+  }
+
+  :global(body) {
+    background: #fff;
+  }
+
+  .page {
+    --bg: #fbfaf7;
+    --surface: #ffffff;
+    --text: #1f2421;
+    --muted: #6b726e;
+    --border: #e2e0da;
+    --accent-text: #23704f;
+    --highlight: rgba(250, 204, 21, 0.4);
+    display: block;
+    color: var(--text);
+    color-scheme: light;
+  }
+}

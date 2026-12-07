@@ -337,5 +337,23 @@
     "start": "Empezar a grabar",
     "stop": "Detener la grabación",
     "toggle": "Empezar o detener la grabación de audio"
+  },
+  "exportPdf": {
+    "title": "Exportar a PDF",
+    "size": "Tamaño de página",
+    "orientation": "Orientación",
+    "margin": "Márgenes",
+    "orientations": {
+      "portrait": "Vertical",
+      "landscape": "Horizontal"
+    },
+    "margins": {
+      "normal": "Normales",
+      "narrow": "Estrechos",
+      "none": "Ninguno"
+    },
+    "includeTitle": "Incluir el nombre de la nota como título",
+    "export": "Exportar",
+    "command": "Exportar a PDF"
   }
 }

@@ -12,6 +12,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useTreeReveal } from "../notes/store/treeRevealStore";
+import { usePlatform } from "./platformStore";
 import { useVault } from "../notes/store/vaultStore";
 import type { PreferencesView } from "../shared/bindings/PreferencesView";
 import type { RepositoryStatusView } from "../shared/bindings/RepositoryStatusView";
@@ -180,6 +181,30 @@ describe("navigation, history, sync and settings", () => {
     expect(
       await screen.findByRole("dialog", { name: "Insert template" }),
     ).toBeInTheDocument();
+  });
+
+  it("exports the open note to PDF from the palette where printing works", async () => {
+    // Arrange
+    await openVault();
+    usePlatform.setState({
+      capabilities: {
+        canOpenFolders: true,
+        canPrint: true,
+        managedVaultsFolder: null,
+      },
+    });
+    await userEvent.click(screen.getByRole("treeitem", { name: "ideas" }));
+    await screen.findByRole("heading", { level: 1, name: "ideas" });
+
+    // Act
+    await userEvent.keyboard("{Meta>}p{/Meta}");
+    await userEvent.type(screen.getByRole("combobox"), "export to pdf{Enter}");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Export" }),
+    );
+
+    // Assert
+    expect(called("app_print")).toHaveLength(1);
   });
 
   it("finds and replaces in the open note from the palette", async () => {
