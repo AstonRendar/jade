@@ -2,8 +2,11 @@ const FENCE = /^\s*(```|~~~)/;
 const HEADING = /^(#{1,6})\s+(.+?)\s*#*\s*$/;
 const LINK = /!?\[\[([^\]\n]+)\]\]/g;
 const INLINE_CODE = /`[^`\n]*`/g;
+const FOOTNOTE = /^\[\^([^\]\s]+)\]:\s*(.*)$/;
+const INLINE_FOOTNOTE = /\^\[([^\]]+)\]/g;
 
 export type Heading = { level: number; text: string; line: number };
+export type Footnote = { label: string | null; text: string; line: number };
 
 export function bodyOf(content: string): string {
   const match = /^---\r?\n[\s\S]*?\r?\n---\r?\n/.exec(content);
@@ -77,6 +80,35 @@ function sectionOf(
     .find((candidate) => candidate.level <= heading.level);
   const lineCount = body.split("\n").length - (body.endsWith("\n") ? 1 : 0);
   return { start: heading.line - 1, end: next ? next.line - 1 : lineCount };
+}
+
+export function footnotesOf(body: string): Footnote[] {
+  const defined: Footnote[] = [];
+  const inline: Footnote[] = [];
+  let inFence = false;
+  body.split("\n").forEach((text, index) => {
+    if (FENCE.test(text)) {
+      inFence = !inFence;
+      return;
+    }
+    if (inFence) {
+      return;
+    }
+    const definition = FOOTNOTE.exec(text);
+    if (definition?.[1] !== undefined) {
+      defined.push({
+        label: definition[1],
+        text: definition[2] ?? "",
+        line: index + 1,
+      });
+    }
+    for (const match of text
+      .replace(INLINE_CODE, "")
+      .matchAll(INLINE_FOOTNOTE)) {
+      inline.push({ label: null, text: match[1] ?? "", line: index + 1 });
+    }
+  });
+  return [...defined, ...inline];
 }
 
 export function linkTargetsOf(body: string): string[] {

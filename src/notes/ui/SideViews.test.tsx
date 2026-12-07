@@ -16,6 +16,7 @@ import { useEditor } from "../store/editorStore";
 import { useReveal } from "../store/revealStore";
 import { useSearch } from "../store/searchStore";
 import { useVault } from "../store/vaultStore";
+import { FootnotesPanel } from "./FootnotesPanel";
 import { OutgoingLinksPanel } from "./OutgoingLinksPanel";
 import { OutlinePanel } from "./OutlinePanel";
 import { TagsPanel } from "./TagsPanel";
@@ -91,6 +92,18 @@ describe("side views", () => {
       offset: null,
       id: 1,
     });
+  });
+
+  it("jumps to a footnote", async () => {
+    // Arrange
+    useEditor.setState({ draft: "Roma[^1]\n\n[^1]: Fundada en 753 a. C.\n" });
+    await renderWith(<FootnotesPanel />);
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: /\[\^1\]/ }));
+
+    // Assert
+    expect(useReveal.getState().request).toMatchObject({ line: 3 });
   });
 
   it("drags a section of the outline below another one", async () => {

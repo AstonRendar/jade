@@ -319,5 +319,10 @@
     "chooseBranch": "Elegir rama",
     "randomNote": "Abrir nota aleatoria",
     "uniqueNote": "Crear nota única"
+  },
+  "footnotes": {
+    "title": "Notas al pie",
+    "empty": "Esta nota no tiene notas al pie.",
+    "inline": "En línea"
   }
 }

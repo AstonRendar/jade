@@ -319,5 +319,10 @@
     "chooseBranch": "选择分支",
     "randomNote": "打开随机笔记",
     "uniqueNote": "创建唯一笔记"
+  },
+  "footnotes": {
+    "title": "脚注",
+    "empty": "此笔记没有脚注。",
+    "inline": "行内"
   }
 }

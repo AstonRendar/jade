@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { PropertiesView } from "../notes/properties/PropertiesView";
 import { BookmarksPanel } from "../notes/ui/BookmarksPanel";
 import { BacklinksPanel } from "../notes/ui/BacklinksPanel";
+import { FootnotesPanel } from "../notes/ui/FootnotesPanel";
 import { OutgoingLinksPanel } from "../notes/ui/OutgoingLinksPanel";
 import { OutlinePanel } from "../notes/ui/OutlinePanel";
 import { TagsPanel } from "../notes/ui/TagsPanel";
@@ -13,6 +14,7 @@ type Tab =
   | "backlinks"
   | "outgoing"
   | "outline"
+  | "footnotes"
   | "tags"
   | "bookmarks"
   | "properties"
@@ -22,6 +24,7 @@ const TABS: Array<{ tab: Tab; icon: string }> = [
   { tab: "backlinks", icon: "↩" },
   { tab: "outgoing", icon: "↪" },
   { tab: "outline", icon: "☰" },
+  { tab: "footnotes", icon: "¹" },
   { tab: "tags", icon: "#" },
   { tab: "bookmarks", icon: "🔖" },
   { tab: "properties", icon: "≡" },
@@ -35,6 +38,7 @@ export function SidePanel({ path }: { path: string }) {
     backlinks: t("navigation.backlinks"),
     outgoing: t("outgoing.title"),
     outline: t("outline.title"),
+    footnotes: t("footnotes.title"),
     tags: t("tags.title"),
     bookmarks: t("bookmarks.title"),
     properties: t("properties.title"),
@@ -44,6 +48,7 @@ export function SidePanel({ path }: { path: string }) {
     backlinks: <BacklinksPanel path={path} />,
     outgoing: <OutgoingLinksPanel />,
     outline: <OutlinePanel />,
+    footnotes: <FootnotesPanel />,
     tags: <TagsPanel />,
     bookmarks: <BookmarksPanel />,
     properties: <PropertiesView />,

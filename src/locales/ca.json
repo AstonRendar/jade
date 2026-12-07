@@ -319,5 +319,10 @@
     "chooseBranch": "Tria la branca",
     "randomNote": "Obre una nota aleatòria",
     "uniqueNote": "Crea una nota única"
+  },
+  "footnotes": {
+    "title": "Notes al peu",
+    "empty": "Aquesta nota no té notes al peu.",
+    "inline": "En línia"
   }
 }

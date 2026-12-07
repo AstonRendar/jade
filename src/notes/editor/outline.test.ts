@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   bodyOf,
   countWords,
+  footnotesOf,
   headingsOf,
   linkTargetsOf,
   moveSection,
@@ -122,5 +123,27 @@ describe("outline", () => {
 
     // Assert
     expect(moved).toBe(content);
+  });
+
+  it("lists footnote definitions and inline footnotes, skipping code", () => {
+    // Arrange
+    const body = [
+      "Roma[^1] y Ostia[^nota].^[Escrito en tren]",
+      "```",
+      "[^x]: código",
+      "```",
+      "[^1]: Fundada en 753 a. C.",
+      "[^nota]: Puerto de Roma.",
+    ].join("\n");
+
+    // Act
+    const footnotes = footnotesOf(body);
+
+    // Assert
+    expect(footnotes).toEqual([
+      { label: "1", text: "Fundada en 753 a. C.", line: 5 },
+      { label: "nota", text: "Puerto de Roma.", line: 6 },
+      { label: null, text: "Escrito en tren", line: 1 },
+    ]);
   });
 });

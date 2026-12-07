@@ -319,5 +319,10 @@
     "chooseBranch": "Choose branch",
     "randomNote": "Open random note",
     "uniqueNote": "Create new unique note"
+  },
+  "footnotes": {
+    "title": "Footnotes",
+    "empty": "This note has no footnotes.",
+    "inline": "Inline"
   }
 }
