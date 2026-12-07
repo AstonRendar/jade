@@ -1,0 +1,78 @@
+.dialog {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 8px;
+  width: min(960px, calc(100vw - 32px));
+  max-height: 80vh;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.dialog h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.hunks {
+  overflow: auto;
+}
+
+.hunks pre {
+  margin: 0;
+  padding: 2px 8px;
+  white-space: pre-wrap;
+  font-family: ui-monospace, monospace;
+  font-size: 0.85em;
+}
+
+.same {
+  color: var(--muted);
+}
+
+.change {
+  margin: 4px 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.ours {
+  background: var(--danger-surface);
+}
+
+.theirs {
+  background: var(--selected);
+}
+
+.choices {
+  display: flex;
+  gap: 12px;
+  padding: 4px 8px;
+  font-size: 0.85rem;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 16px;
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  background: var(--danger-surface);
+  color: var(--danger-text);
+  font-size: 0.85rem;
+}
+
+.banner button {
+  margin-inline-start: auto;
+}

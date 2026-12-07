@@ -7,6 +7,10 @@
   min-height: 0;
 }
 
+.note.conflicted {
+  grid-template-rows: auto auto 1fr;
+}
+
 .header {
   display: flex;
   align-items: center;
