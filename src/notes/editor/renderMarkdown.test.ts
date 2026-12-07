@@ -189,7 +189,7 @@ describe("renderMarkdown", () => {
 
   it("leaves a placeholder with a card for embedded notes", () => {
     // Arrange
-    const source = "![[Capítulo 1#^cita]] and [[Plan]] and ![[guion.pdf]]";
+    const source = "![[Capítulo 1#^cita]] and [[Plan]] and ![[Mapa.canvas]]";
 
     // Act
     const html = renderMarkdown(source);
@@ -199,7 +199,7 @@ describe("renderMarkdown", () => {
       '<span class="embedded-note" data-embed-target="Capítulo 1" data-embed-subpath="^cita"><a class="wikilink embed" href="#" data-target="Capítulo 1" data-subpath="^cita">',
     );
     expect(html).toContain(
-      '<a class="wikilink embed" href="#" data-target="guion.pdf">guion.pdf</a>',
+      '<a class="wikilink embed" href="#" data-target="Mapa.canvas">Mapa.canvas</a>',
     );
     expect(html).toContain('<a class="wikilink" href="#" data-target="Plan">');
     expect(html).not.toContain("!<a");
@@ -239,5 +239,33 @@ describe("renderMarkdown", () => {
       '<span class="embed-image missing" data-image="Missing.png">Missing.png</span>',
     );
     expect(html).toContain('data-image="nope.jpg">nope.jpg</span>');
+  });
+
+  it("plays audio and video embeds and shows PDFs at the requested page", () => {
+    // Arrange
+    const source =
+      "![[voz.m4a]]\n\n![[clip.mp4]]\n\n![[guion.pdf#page=3]]\n\n![[falta.mp3]]";
+    const files = {
+      "voz.m4a": "asset://voz.m4a",
+      "clip.mp4": "asset://clip.mp4",
+      "guion.pdf": "asset://guion.pdf",
+    };
+
+    // Act
+    const html = renderMarkdown(source, files);
+
+    // Assert
+    expect(html).toContain(
+      '<audio class="embed-audio" controls src="asset://voz.m4a" data-media="voz.m4a"></audio>',
+    );
+    expect(html).toContain(
+      '<video class="embed-video" controls src="asset://clip.mp4" data-media="clip.mp4"></video>',
+    );
+    expect(html).toContain(
+      '<iframe class="embed-pdf" src="asset://guion.pdf#page=3" title="guion.pdf" data-media="guion.pdf"></iframe>',
+    );
+    expect(html).toContain(
+      '<span class="embed-image missing" data-media="falta.mp3">falta.mp3</span>',
+    );
   });
 });

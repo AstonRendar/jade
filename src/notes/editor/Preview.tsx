@@ -11,7 +11,7 @@ import { createPortal } from "react-dom";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { EmbeddedBase } from "../bases/EmbeddedBase";
 import { EmbeddedNote } from "./EmbeddedNote";
-import { imageEmbedsIn } from "../images/imageFiles";
+import { imageEmbedsIn, mediaEmbedsIn } from "../images/imageFiles";
 import { ImageLightbox } from "../images/ImageLightbox";
 import { useHoverPreview } from "../store/hoverPreviewStore";
 import { useImages } from "../store/imageStore";
@@ -88,11 +88,13 @@ export function Preview({
   }, [reveal]);
 
   useEffect(() => {
-    const targets = source.split("\n").flatMap(imageEmbedsIn);
+    const lines = source.split("\n");
+    const targets = [
+      ...lines.flatMap(imageEmbedsIn).map((embed) => embed.target),
+      ...lines.flatMap(mediaEmbedsIn),
+    ];
     if (targets.length > 0) {
-      void reportingErrors(() =>
-        useImages.getState().resolve(targets.map((embed) => embed.target)),
-      );
+      void reportingErrors(() => useImages.getState().resolve(targets));
     }
   }, [source]);
 

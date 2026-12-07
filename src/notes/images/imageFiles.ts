@@ -1,4 +1,9 @@
 const IMAGE_EXTENSION = /\.(png|jpe?g|gif|bmp|svg|webp|avif)$/i;
+const AUDIO_EXTENSION = /\.(mp3|wav|m4a|ogg|3gp|flac)$/i;
+const VIDEO_EXTENSION = /\.(mp4|webm|ogv|mov|mkv)$/i;
+const PDF_EXTENSION = /\.pdf$/i;
+
+export type MediaKind = "audio" | "video" | "pdf";
 const EMBED = /!\[\[([^\]|#]+)(?:\|([^\]]*))?\]\]/g;
 const MARKDOWN_IMAGE = /!\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
 
@@ -6,6 +11,22 @@ export type ImageEmbed = { target: string; width?: number; height?: number };
 
 export function isImage(path: string): boolean {
   return IMAGE_EXTENSION.test(path);
+}
+
+export function mediaKind(path: string): MediaKind | null {
+  if (AUDIO_EXTENSION.test(path)) {
+    return "audio";
+  }
+  if (VIDEO_EXTENSION.test(path)) {
+    return "video";
+  }
+  return PDF_EXTENSION.test(path) ? "pdf" : null;
+}
+
+export function mediaEmbedsIn(line: string): string[] {
+  return [...line.matchAll(EMBED)]
+    .map((match) => match[1]?.trim() ?? "")
+    .filter((target) => mediaKind(target) !== null);
 }
 
 export function isExternal(source: string): boolean {

@@ -3,6 +3,7 @@ import {
   imageSize,
   isExternal,
   isImage,
+  mediaKind,
   safeDecode,
 } from "../images/imageFiles";
 import { isBase } from "../bases/isBase";
@@ -27,6 +28,9 @@ markdown.inline.ruler.before("link", "wikilink", (state, silent) => {
   }
   if (!silent && embed && isBase(link.target)) {
     const token = state.push("base_embed", "", 0);
+    token.meta = link;
+  } else if (!silent && embed && mediaKind(link.target) !== null) {
+    const token = state.push("media_embed", "", 0);
     token.meta = link;
   } else if (!silent && embed && isImage(link.target)) {
     const [, alias] = state.src.slice(start + 2, end).split("|");
@@ -55,11 +59,8 @@ markdown.renderer.rules.wikilink = (tokens, index) => {
   return `<span class="embedded-note" data-embed-target="${escape(target)}"${subpath}>${card}</span>`;
 };
 
-const ATTACHMENT =
-  /\.(pdf|mp3|wav|m4a|ogg|3gp|flac|webm|mp4|mov|mkv|ogv|canvas)$/i;
-
 function isNote(target: string): boolean {
-  return !ATTACHMENT.test(target);
+  return !/\.canvas$/i.test(target);
 }
 
 markdown.renderer.rules.base_embed = (tokens, index) => {
@@ -86,6 +87,26 @@ markdown.renderer.rules.image_embed = (tokens, index, _options, env) => {
     width,
     height,
   );
+};
+
+markdown.renderer.rules.media_embed = (tokens, index, _options, env) => {
+  const { target, heading } = tokens[index]?.meta as Wikilink;
+  const escape = markdown.utils.escapeHtml;
+  const url = (env as ImageEnv | undefined)?.images?.[target];
+  if (!url) {
+    return `<span class="embed-image missing" data-media="${escape(target)}">${escape(target)}</span>`;
+  }
+  const source = escape(url);
+  switch (mediaKind(target)) {
+    case "audio":
+      return `<audio class="embed-audio" controls src="${source}" data-media="${escape(target)}"></audio>`;
+    case "video":
+      return `<video class="embed-video" controls src="${source}" data-media="${escape(target)}"></video>`;
+    default: {
+      const page = heading?.startsWith("page=") ? `#${escape(heading)}` : "";
+      return `<iframe class="embed-pdf" src="${source}${page}" title="${escape(target)}" data-media="${escape(target)}"></iframe>`;
+    }
+  }
 };
 
 markdown.renderer.rules.image = (tokens, index, _options, env) => {
