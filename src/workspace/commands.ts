@@ -1,4 +1,7 @@
-import { useEditorCommands } from "../notes/store/editorCommandStore";
+import {
+  useEditorCommands,
+  type EditorCommand,
+} from "../notes/store/editorCommandStore";
 import { useVault } from "../notes/store/vaultStore";
 import { createUniqueNote, openDailyNote } from "../notes/ui/datedNote";
 import { openRandomNote } from "../notes/ui/randomNote";
@@ -20,6 +23,25 @@ export type ShellActions = {
   mergeNote: () => void;
   create: (kind: "newNote" | "newFolder" | "newBase") => void;
 };
+
+const TABLE_COMMANDS: [string, string, EditorCommand][] = [
+  ["editor:insert-table", "editor.table.insert", "insertTable"],
+  ["editor:table-row-after", "editor.table.addRow", "tableAddRow"],
+  ["editor:table-col-after", "editor.table.addColumn", "tableAddColumn"],
+  ["editor:table-row-delete", "editor.table.deleteRow", "tableDeleteRow"],
+  ["editor:table-col-delete", "editor.table.deleteColumn", "tableDeleteColumn"],
+  ["editor:table-col-align-left", "editor.table.alignLeft", "tableAlignLeft"],
+  [
+    "editor:table-col-align-center",
+    "editor.table.alignCenter",
+    "tableAlignCenter",
+  ],
+  [
+    "editor:table-col-align-right",
+    "editor.table.alignRight",
+    "tableAlignRight",
+  ],
+];
 
 export function shellCommands(
   actions: ShellActions,
@@ -134,6 +156,11 @@ export function shellCommands(
         hotkey: "Mod+L",
         run: () => useEditorCommands.getState().request("task"),
       },
+      ...TABLE_COMMANDS.map(([id, label, command]) => ({
+        id,
+        label,
+        run: () => useEditorCommands.getState().request(command),
+      })),
       {
         id: "editor:toggle-fold",
         label: "editor.folding.toggle",

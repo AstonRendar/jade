@@ -44,6 +44,16 @@ import styles from "./NoteView.module.css";
 import { changesFolds, folding, foldedLines, restoreFolds } from "./folding";
 import { completeSlash } from "./slashCommands";
 import { completeTag, tagAt, tagHighlighter } from "./tags";
+import {
+  addColumn,
+  addRow,
+  alignColumn,
+  deleteColumn,
+  deleteRow,
+  insertTable,
+  nextCell,
+  previousCell,
+} from "./tables";
 import { taskLists, toggleTasks } from "./taskLists";
 import {
   completeNote,
@@ -179,6 +189,8 @@ export function MarkdownEditor({
           keymap.of([
             { key: "Mod-Alt-f", run: openReplacePanel },
             { key: "Mod-l", run: toggleTasks },
+            { key: "Tab", run: nextCell },
+            { key: "Shift-Tab", run: previousCell },
             ...defaultKeymap,
             ...historyKeymap,
             ...searchKeymap,
@@ -514,6 +526,14 @@ const EDITOR_ACTIONS = {
     editor.focus();
     return toggleTasks(editor);
   },
+  insertTable,
+  tableAddRow: addRow,
+  tableAddColumn: addColumn,
+  tableDeleteRow: deleteRow,
+  tableDeleteColumn: deleteColumn,
+  tableAlignLeft: alignColumn("left"),
+  tableAlignCenter: alignColumn("center"),
+  tableAlignRight: alignColumn("right"),
 };
 
 const SEARCH_PHRASES: Record<string, string> = {

@@ -453,6 +453,10 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   toggle `useRecorder` (`MediaRecorder`); the recording (`Recording YYYYMMDDHHmmss.webm|m4a`)
   goes through `useAttachmentQueue`, which the editor drains at the cursor as an attachment
   embed. Needs `RECORD_AUDIO` on Android and `NSMicrophoneUsageDescription` (`src-tauri/Info.plist`) on macOS.
+- Tables (`tables.ts`): `Tab`/`Shift-Tab` inside a table reformat it (`parseTable`,
+  `formatTable`: padded cells, alignment row) and move between cells, adding a row after the
+  last one; palette commands insert a table, add/delete rows and columns and align the column
+  under the cursor (Obsidian's `editor:insert-table`, `editor:table-*` ids).
 - Export to PDF (`workspace:export-pdf`, desktop only: `canPrint`): `ExportPdfDialog` picks page
   size, orientation, margins and title, renders the note into a `[data-print-root]` portal
   shown only under `@media print` with a `pageStyle` `@page` rule, and `app_print` opens the

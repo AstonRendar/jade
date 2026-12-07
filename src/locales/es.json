@@ -101,6 +101,16 @@
       "toggle": "Plegar o desplegar",
       "foldAll": "Plegar todo",
       "unfoldAll": "Desplegar todo"
+    },
+    "table": {
+      "insert": "Insertar tabla",
+      "addRow": "Añadir fila debajo",
+      "addColumn": "Añadir columna a la derecha",
+      "deleteRow": "Eliminar fila",
+      "deleteColumn": "Eliminar columna",
+      "alignLeft": "Alinear columna a la izquierda",
+      "alignCenter": "Centrar columna",
+      "alignRight": "Alinear columna a la derecha"
     }
   },
   "navigation": {

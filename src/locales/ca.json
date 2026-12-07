@@ -101,6 +101,16 @@
       "toggle": "Plega o desplega",
       "foldAll": "Plega-ho tot",
       "unfoldAll": "Desplega-ho tot"
+    },
+    "table": {
+      "insert": "Insereix una taula",
+      "addRow": "Afegeix una fila a sota",
+      "addColumn": "Afegeix una columna a la dreta",
+      "deleteRow": "Suprimeix la fila",
+      "deleteColumn": "Suprimeix la columna",
+      "alignLeft": "Alinea la columna a l'esquerra",
+      "alignCenter": "Centra la columna",
+      "alignRight": "Alinea la columna a la dreta"
     }
   },
   "navigation": {

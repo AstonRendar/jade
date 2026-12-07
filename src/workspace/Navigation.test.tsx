@@ -13,6 +13,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useTreeReveal } from "../notes/store/treeRevealStore";
 import { usePlatform } from "./platformStore";
+import { useEditor } from "../notes/store/editorStore";
 import { useVault } from "../notes/store/vaultStore";
 import type { PreferencesView } from "../shared/bindings/PreferencesView";
 import type { RepositoryStatusView } from "../shared/bindings/RepositoryStatusView";
@@ -205,6 +206,24 @@ describe("navigation, history, sync and settings", () => {
 
     // Assert
     expect(called("app_print")).toHaveLength(1);
+  });
+
+  it("inserts a table into the open note from the palette", async () => {
+    // Arrange
+    await openVault();
+    await userEvent.click(screen.getByRole("treeitem", { name: "ideas" }));
+    await screen.findByRole("heading", { level: 1, name: "ideas" });
+
+    // Act
+    await userEvent.keyboard("{Meta>}p{/Meta}");
+    await userEvent.type(screen.getByRole("combobox"), "insert table{Enter}");
+
+    // Assert
+    await waitFor(() =>
+      expect(useEditor.getState().draft).toContain(
+        "|     |     |\n| --- | --- |\n|     |     |",
+      ),
+    );
   });
 
   it("finds and replaces in the open note from the palette", async () => {

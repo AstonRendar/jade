@@ -101,6 +101,16 @@
       "toggle": "Toggle fold",
       "foldAll": "Fold all",
       "unfoldAll": "Unfold all"
+    },
+    "table": {
+      "insert": "Insert table",
+      "addRow": "Add row after",
+      "addColumn": "Add column after",
+      "deleteRow": "Delete row",
+      "deleteColumn": "Delete column",
+      "alignLeft": "Align column left",
+      "alignCenter": "Align column center",
+      "alignRight": "Align column right"
     }
   },
   "navigation": {

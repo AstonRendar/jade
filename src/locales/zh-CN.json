@@ -101,6 +101,16 @@
       "toggle": "切换折叠",
       "foldAll": "全部折叠",
       "unfoldAll": "全部展开"
+    },
+    "table": {
+      "insert": "插入表格",
+      "addRow": "在下方添加行",
+      "addColumn": "在右侧添加列",
+      "deleteRow": "删除行",
+      "deleteColumn": "删除列",
+      "alignLeft": "列左对齐",
+      "alignCenter": "列居中",
+      "alignRight": "列右对齐"
     }
   },
   "navigation": {
