@@ -314,6 +314,7 @@
     "nextTab": "Ir a la pestaña siguiente",
     "previousTab": "Ir a la pestaña anterior",
     "sync": "Sincronizar ahora",
-    "chooseBranch": "Elegir rama"
+    "chooseBranch": "Elegir rama",
+    "randomNote": "Abrir nota aleatoria"
   }
 }

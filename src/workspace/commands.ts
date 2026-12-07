@@ -1,6 +1,7 @@
 import { useEditorCommands } from "../notes/store/editorCommandStore";
 import { useVault } from "../notes/store/vaultStore";
 import { openDailyNote } from "../notes/ui/dailyNote";
+import { openRandomNote } from "../notes/ui/randomNote";
 import { reportingErrors } from "../shared/ui/notificationStore";
 import { useSync } from "../sync/store/syncStore";
 
@@ -55,6 +56,11 @@ export function shellCommands(
       id: "daily-notes",
       label: "daily.open",
       run: () => void openDailyNote(),
+    },
+    {
+      id: "random-note",
+      label: "commands.randomNote",
+      run: () => openRandomNote(),
     },
     {
       id: "workspace:close",

@@ -407,6 +407,7 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   with Obsidian's command ids where Obsidian has one (`jade:` otherwise). With no query it
   lists pinned commands, then recent ones, then the rest by name; a query ranks them with
   `fuzzyMatch`. Editor commands reach the open note through `useEditorCommands`.
+  `random-note` opens another note of the vault at random (`openRandomNote`).
 - Find and replace in a note is CodeMirror's search panel (`Mod+F`, `Mod+Alt+F` for
   replace), translated through `EditorState.phrases` (`editor.search.*`) and styled in
   `editorTheme`.

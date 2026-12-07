@@ -314,6 +314,7 @@
     "nextTab": "Go to next tab",
     "previousTab": "Go to previous tab",
     "sync": "Sync now",
-    "chooseBranch": "Choose branch"
+    "chooseBranch": "Choose branch",
+    "randomNote": "Open random note"
   }
 }

@@ -103,6 +103,22 @@ describe("navigation, history, sync and settings", () => {
     );
   });
 
+  it("opens a random note from the palette", async () => {
+    // Arrange
+    await openVault();
+
+    // Act
+    await userEvent.keyboard("{Meta>}p{/Meta}");
+    await userEvent.type(screen.getByRole("combobox"), "random note{Enter}");
+
+    // Assert
+    await waitFor(() =>
+      expect(["ideas.md", "projects/plan.md"]).toContain(
+        useVault.getState().selected,
+      ),
+    );
+  });
+
   it("pins and unpins commands in the vault's palette settings", async () => {
     // Arrange
     await openVault();
