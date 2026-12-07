@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { NotePropertiesView } from "../../shared/bindings/NotePropertiesView";
 import type { PropertyTypeView } from "../../shared/bindings/PropertyTypeView";
@@ -13,6 +13,7 @@ import { usePropertiesDisplay } from "../store/propertiesDisplayStore";
 import { useReveal } from "../store/revealStore";
 import { useSearch } from "../store/searchStore";
 import { localDate } from "../ui/dailyNote";
+import { readFolds, writeFolds } from "./foldMemory";
 import { flipTask } from "./taskLists";
 import { TemplatePicker } from "./TemplatePicker";
 import { useImages } from "../store/imageStore";
@@ -36,6 +37,11 @@ export function NoteView() {
   const draft = useEditor((state) => state.draft);
   const edit = useEditor((state) => state.edit);
   const entries = useVault((state) => state.entries);
+  const vault = useVault((state) => state.vault);
+  const folds = useMemo(
+    () => (vault && path ? readFolds(vault.path, path) : []),
+    [vault, path],
+  );
   const catalog = usePropertyCatalog((state) => state.catalog);
   const imageUrls = useImages((state) => state.urls);
   const bookmarks = useBookmarks((state) => state.items);
@@ -256,6 +262,8 @@ export function NoteView() {
                 cursor.current = at;
               }}
               onMenu={setMenu}
+              folds={folds}
+              onFolds={(lines) => vault && writeFolds(vault.path, path, lines)}
             />
           ) : (
             <Preview

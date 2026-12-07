@@ -28,6 +28,7 @@ const NOTES: Record<string, string> = {
   "broken.md": "---\n: [\n---\nbody",
   "tasks.md": `${HEAD}- [ ] Write\n- [x] Publish`,
   "tags.md": "Idea #saga/norte and `#code`",
+  "sections.md": "# One\nfirst\n# Two\nsecond",
 };
 const PROPERTIES: PropertyView[] = [
   { key: "tipo", value: { type: "text", value: "personaje" } },
@@ -228,6 +229,35 @@ describe("NoteView", () => {
 
     // Assert
     expect(highlighted).toEqual(["#saga/norte"]);
+  });
+
+  it("folds sections from the gutter and remembers them for the note", async () => {
+    // Arrange
+    localStorage.clear();
+    await renderNote("sections.md");
+    const markers = () =>
+      Array.from(
+        document.querySelectorAll<HTMLElement>(
+          '.cm-gutterElement:not([style*="hidden"]) .cm-fold-marker',
+        ),
+      );
+    await waitFor(() => expect(markers()).toHaveLength(2));
+
+    // Act
+    fireEvent.click(markers()[0] as HTMLElement);
+    const stored = localStorage.getItem("jade:folds:/vaults/work:sections.md");
+    cleanup();
+    await renderNote("sections.md");
+
+    // Assert
+    expect(stored).toBe("[1]");
+    await waitFor(() =>
+      expect(document.querySelector(".cm-foldPlaceholder")).not.toBeNull(),
+    );
+    expect(document.querySelector(".cm-content")).not.toHaveTextContent(
+      "first",
+    );
+    expect(document.querySelector(".cm-content")).toHaveTextContent("second");
   });
 
   it("opens notes in the editor by default", async () => {

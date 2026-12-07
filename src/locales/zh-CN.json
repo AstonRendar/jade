@@ -96,7 +96,12 @@
       "goToLine": "跳转到行",
       "go": "跳转"
     },
-    "toggleTask": "切换任务状态"
+    "toggleTask": "切换任务状态",
+    "folding": {
+      "toggle": "切换折叠",
+      "foldAll": "全部折叠",
+      "unfoldAll": "全部展开"
+    }
   },
   "navigation": {
     "quickSwitcher": "打开笔记",

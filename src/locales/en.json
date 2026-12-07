@@ -96,7 +96,12 @@
       "goToLine": "Go to line",
       "go": "Go"
     },
-    "toggleTask": "Toggle checkbox status"
+    "toggleTask": "Toggle checkbox status",
+    "folding": {
+      "toggle": "Toggle fold",
+      "foldAll": "Fold all",
+      "unfoldAll": "Unfold all"
+    }
   },
   "navigation": {
     "quickSwitcher": "Open note",

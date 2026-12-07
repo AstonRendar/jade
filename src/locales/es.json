@@ -96,7 +96,12 @@
       "goToLine": "Ir a la línea",
       "go": "Ir"
     },
-    "toggleTask": "Marcar o desmarcar tarea"
+    "toggleTask": "Marcar o desmarcar tarea",
+    "folding": {
+      "toggle": "Plegar o desplegar",
+      "foldAll": "Plegar todo",
+      "unfoldAll": "Desplegar todo"
+    }
   },
   "navigation": {
     "quickSwitcher": "Abrir nota",

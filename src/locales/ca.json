@@ -96,7 +96,12 @@
       "goToLine": "Vés a la línia",
       "go": "Vés"
     },
-    "toggleTask": "Marca o desmarca la tasca"
+    "toggleTask": "Marca o desmarca la tasca",
+    "folding": {
+      "toggle": "Plega o desplega",
+      "foldAll": "Plega-ho tot",
+      "unfoldAll": "Desplega-ho tot"
+    }
   },
   "navigation": {
     "quickSwitcher": "Obrir nota",

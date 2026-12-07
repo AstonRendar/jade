@@ -7,7 +7,13 @@ import {
 } from "@codemirror/commands";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { yamlFrontmatter } from "@codemirror/lang-yaml";
-import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import {
+  foldAll,
+  HighlightStyle,
+  syntaxHighlighting,
+  toggleFold,
+  unfoldAll,
+} from "@codemirror/language";
 import { languages } from "@codemirror/language-data";
 import { openSearchPanel, search, searchKeymap } from "@codemirror/search";
 import { Compartment, EditorState } from "@codemirror/state";
@@ -29,6 +35,7 @@ import { useEditorCommands } from "../store/editorCommandStore";
 import { useReveal, type RevealRequest } from "../store/revealStore";
 import { imagePreview, setImageUrls } from "./imageWidgets";
 import styles from "./NoteView.module.css";
+import { changesFolds, folding, foldedLines, restoreFolds } from "./folding";
 import { completeTag, tagAt, tagHighlighter } from "./tags";
 import { taskLists, toggleTasks } from "./taskLists";
 import { completeNote, WIKILINK, wikilinkAt } from "./wikilinks";
@@ -56,6 +63,8 @@ type MarkdownEditorProps = {
   onAttach: (file: File) => Promise<string | null>;
   onCursor?: (at: number) => void;
   onMenu?: (request: EditorMenuRequest) => void;
+  folds?: number[];
+  onFolds?: (lines: number[]) => void;
 };
 
 export function MarkdownEditor({
@@ -72,6 +81,8 @@ export function MarkdownEditor({
   onAttach,
   onCursor,
   onMenu,
+  folds = [],
+  onFolds,
 }: MarkdownEditorProps) {
   const { t, i18n } = useTranslation();
   const host = useRef<HTMLDivElement>(null);
@@ -79,6 +90,7 @@ export function MarkdownEditor({
   const phrases = useRef(new Compartment());
   const initialPhrases = useRef(searchPhrases(t));
   const initialValue = useRef(value);
+  const initialFolds = useRef(folds);
   const latest = useRef({
     notes,
     files,
@@ -90,6 +102,7 @@ export function MarkdownEditor({
     onAttach,
     onCursor,
     onMenu,
+    onFolds,
   });
 
   useEffect(() => {
@@ -104,6 +117,7 @@ export function MarkdownEditor({
       onAttach,
       onCursor,
       onMenu,
+      onFolds,
     };
   });
 
@@ -152,6 +166,7 @@ export function MarkdownEditor({
           tagHighlighter,
           imagePreview,
           taskLists,
+          folding,
           editorTheme,
           EditorView.updateListener.of((update) => {
             if (update.docChanged) {
@@ -161,6 +176,9 @@ export function MarkdownEditor({
             }
             if (update.docChanged || update.selectionSet) {
               latest.current.onCursor?.(update.state.selection.main.head);
+            }
+            if (update.transactions.some(changesFolds)) {
+              latest.current.onFolds?.(foldedLines(update.state));
             }
           }),
           EditorView.domEventHandlers({
@@ -188,6 +206,7 @@ export function MarkdownEditor({
       }),
     });
     latest.current.onImageTargets(imageTargets(initialValue.current));
+    restoreFolds(view.current, initialFolds.current);
     return () => view.current?.destroy();
   }, []);
 
@@ -405,6 +424,9 @@ const markdownStyle = HighlightStyle.define([
 const EDITOR_ACTIONS = {
   search: openSearchPanel,
   replace: openReplacePanel,
+  foldAll,
+  unfoldAll,
+  toggleFold,
   task: (editor: EditorView) => {
     editor.focus();
     return toggleTasks(editor);
@@ -451,10 +473,14 @@ function openReplacePanel(editor: EditorView): boolean {
 const editorTheme = EditorView.theme({
   "&": { height: "100%", color: "var(--text)", backgroundColor: "var(--bg)" },
   "&.cm-focused": { outline: "none" },
-  ".cm-scroller": { fontFamily: "inherit", lineHeight: "1.6" },
+  ".cm-scroller": {
+    fontFamily: "inherit",
+    lineHeight: "1.6",
+    justifyContent: "center",
+  },
   ".cm-content": {
-    maxWidth: "760px",
-    margin: "0 auto",
+    flex: "0 1 760px",
+    minWidth: "0",
     padding: "24px 16px 40vh",
     caretColor: "var(--text)",
   },
@@ -494,6 +520,20 @@ const editorTheme = EditorView.theme({
   ".cm-completionMatchedText": {
     textDecoration: "none",
     color: "var(--accent-text)",
+  },
+  ".cm-gutters": {
+    backgroundColor: "transparent",
+    border: "none",
+    color: "var(--muted)",
+  },
+  ".cm-fold-marker": { cursor: "pointer", padding: "0 4px", opacity: "0.6" },
+  ".cm-fold-marker:hover": { opacity: "1" },
+  ".cm-foldPlaceholder": {
+    backgroundColor: "var(--selected)",
+    border: "none",
+    color: "var(--muted)",
+    padding: "0 6px",
+    borderRadius: "999px",
   },
   ".cm-panels": { backgroundColor: "var(--surface)", color: "var(--text)" },
   ".cm-panels.cm-panels-top": { borderBottom: "1px solid var(--border)" },

@@ -417,6 +417,9 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
 - Tags (`#name`, not in code, headings or numbers) are highlighted in the editor and
   suggested after `#` from `notes_list_tags`. `Mod`+click in the editor or a click in the
   preview searches the tag (`useSearch.show("#tag")`).
+- Folding: chevrons in the editor gutter fold headings and lists (`foldKeymap`, palette
+  commands `editor:toggle-fold`, `editor:fold-all`, `editor:unfold-all`). Folded lines
+  are remembered per note in `localStorage` (`jade:folds:<vault>:<path>`).
 - Base tables are a `grid`: click or arrows select a cell, `Home`/`End` jump in the row,
   `Enter`/`F2`/typing edit it, `Delete` clears it, copy/cut/paste work on the selected
   cell, and `Mod+Z` / `Mod+Shift+Z` / `Ctrl+Y` undo and redo the view's property edits

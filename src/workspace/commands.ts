@@ -122,6 +122,21 @@ export function shellCommands(
         run: () => useEditorCommands.getState().request("task"),
       },
       {
+        id: "editor:toggle-fold",
+        label: "editor.folding.toggle",
+        run: () => useEditorCommands.getState().request("toggleFold"),
+      },
+      {
+        id: "editor:fold-all",
+        label: "editor.folding.foldAll",
+        run: () => useEditorCommands.getState().request("foldAll"),
+      },
+      {
+        id: "editor:unfold-all",
+        label: "editor.folding.unfoldAll",
+        run: () => useEditorCommands.getState().request("unfoldAll"),
+      },
+      {
         id: "templates:insert-template",
         label: "templates.insert",
         run: () => useEditorCommands.getState().request("template"),
