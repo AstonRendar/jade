@@ -107,7 +107,9 @@
     "quickSwitcher": "打开笔记",
     "quickSwitcherPlaceholder": "输入笔记名称…",
     "backlinks": "反向链接",
-    "noBacklinks": "没有其他笔记链接到这里。"
+    "noBacklinks": "没有其他笔记链接到这里。",
+    "unlinkedMentions": "未链接的提及（{{count}}）",
+    "linkMention": "链接"
   },
   "history": {
     "title": "历史记录",

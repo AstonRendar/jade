@@ -380,6 +380,28 @@ describe("navigation, history, sync and settings", () => {
     await waitFor(() => expect(useVault.getState().selected).toBe("ideas.md"));
   });
 
+  it("links an unlinked mention of the open note", async () => {
+    // Arrange
+    await openNote("projects/plan.md");
+    const panel = await screen.findByRole("tabpanel", { name: "Backlinks" });
+    await userEvent.click(
+      within(panel).getByText("Unlinked mentions (1)", { exact: false }),
+    );
+
+    // Act
+    await userEvent.click(within(panel).getByRole("button", { name: "Link" }));
+
+    // Assert
+    await waitFor(() =>
+      expect(called("notes_link_mention")).toEqual([
+        { source: "ideas.md", target: "projects/plan.md", start: 12 },
+      ]),
+    );
+    await waitFor(() =>
+      expect(called("notes_find_unlinked_mentions").length).toBeGreaterThan(1),
+    );
+  });
+
   it("restores an earlier version of the open note", async () => {
     // Arrange
     await openNote("projects/plan.md");
@@ -638,6 +660,10 @@ describe("navigation, history, sync and settings", () => {
         return searchHits;
       case "notes_find_backlinks":
         return [{ source: "ideas.md", line: 3, text: "see [[plan]]" }];
+      case "notes_find_unlinked_mentions":
+        return [{ source: "ideas.md", line: 2, start: 12, text: "the plan" }];
+      case "notes_link_mention":
+        return true;
       case "sync_get_status":
         return status;
       case "sync_has_access_token":

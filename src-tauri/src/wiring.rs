@@ -12,8 +12,12 @@ use jade_notes::application::delete_vault::{DeleteVault, DeleteVaultRequest};
 use jade_notes::application::edit_base_view::{EditBaseView, EditBaseViewRequest};
 use jade_notes::application::error::NotesError;
 use jade_notes::application::find_backlinks::{FindBacklinks, FindBacklinksRequest};
+use jade_notes::application::find_unlinked_mentions::{
+    FindUnlinkedMentions, FindUnlinkedMentionsRequest,
+};
 use jade_notes::application::follow_link::{FollowLink, FollowLinkRequest};
 use jade_notes::application::insert_template::{InsertTemplate, InsertTemplateRequest};
+use jade_notes::application::link_mention::{LinkMention, LinkMentionRequest};
 use jade_notes::application::list_bookmarks::{ListBookmarks, ListBookmarksRequest};
 use jade_notes::application::list_properties::{ListProperties, ListPropertiesRequest};
 use jade_notes::application::list_tags::{ListTags, ListTagsRequest};
@@ -78,10 +82,10 @@ use jade_sync::infrastructure::Git2VersionControl;
 use crate::errors::{ErrorCode, ErrorView};
 use crate::view_models::{
     AttachmentView, BacklinkView, BaseTableView, BookmarkView, BranchListView, EmbeddedBaseView,
-    EntryView, FollowedLinkView, InsertedTemplateView, NewBookmarkView, NotePropertiesView,
-    PreferencesView, PropertySummaryView, PropertyValueView, PropertyView, RepositoryStatusView,
-    ResolvedLinkView, RevisionView, SearchHitView, SyncReportView, TagView, TemplateInsertionView,
-    VaultView, ViewEditView,
+    EntryView, FollowedLinkView, InsertedTemplateView, MentionView, NewBookmarkView,
+    NotePropertiesView, PreferencesView, PropertySummaryView, PropertyValueView, PropertyView,
+    RepositoryStatusView, ResolvedLinkView, RevisionView, SearchHitView, SyncReportView, TagView,
+    TemplateInsertionView, VaultView, ViewEditView,
 };
 
 const HISTORY_LIMIT: usize = 100;
@@ -221,6 +225,32 @@ where
             path: path.to_string(),
         })?;
         Ok(backlinks.into_iter().map(BacklinkView::from).collect())
+    }
+
+    pub fn unlinked_mentions(&self, path: &str) -> Result<Vec<MentionView>, ErrorView> {
+        let mentions =
+            FindUnlinkedMentions::new(FsNoteRepository).execute(FindUnlinkedMentionsRequest {
+                vault_root: self.vault()?,
+                path: path.to_string(),
+            })?;
+        Ok(mentions.into_iter().map(MentionView::from).collect())
+    }
+
+    pub fn link_mention(
+        &self,
+        source: &str,
+        target: &str,
+        start: usize,
+    ) -> Result<bool, ErrorView> {
+        let _exclusive = self.exclusive()?;
+        Ok(
+            LinkMention::new(FsNoteRepository).execute(LinkMentionRequest {
+                vault_root: self.vault()?,
+                source: source.to_string(),
+                target: target.to_string(),
+                start,
+            })?,
+        )
     }
 
     pub fn query_base(&self, path: &str, view: Option<String>) -> Result<BaseTableView, ErrorView> {

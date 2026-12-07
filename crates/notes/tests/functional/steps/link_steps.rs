@@ -1,7 +1,11 @@
 use cucumber::gherkin::Step;
 use cucumber::{then, when};
 use jade_notes::application::find_backlinks::{FindBacklinks, FindBacklinksRequest};
+use jade_notes::application::find_unlinked_mentions::{
+    FindUnlinkedMentions, FindUnlinkedMentionsRequest,
+};
 use jade_notes::application::follow_link::{FollowLink, FollowLinkRequest};
+use jade_notes::application::link_mention::{LinkMention, LinkMentionRequest};
 use jade_notes::application::resolve_links::{ResolveLinks, ResolveLinksRequest};
 use jade_notes::infrastructure::FsNoteRepository;
 use jade_shared::application::use_case::UseCase;
@@ -102,4 +106,48 @@ fn resolution(world: &NotesWorld, target: &str) -> Option<String> {
         .note
         .as_ref()
         .map(|note| note.as_str().to_string())
+}
+
+#[when(expr = "the unlinked mentions of {string} are requested")]
+fn unlinked_mentions_are_requested(world: &mut NotesWorld, path: String) {
+    world.mentions = FindUnlinkedMentions::new(FsNoteRepository)
+        .execute(FindUnlinkedMentionsRequest {
+            vault_root: world.root(),
+            path: path.clone(),
+        })
+        .expect("mentions are found");
+    world.mentioned = Some(path);
+}
+
+#[then("the unlinked mentions are:")]
+fn the_unlinked_mentions_are(world: &mut NotesWorld, step: &Step) {
+    let actual: Vec<Vec<String>> = world
+        .mentions
+        .iter()
+        .map(|mention| {
+            vec![
+                mention.source.as_str().to_string(),
+                mention.line.to_string(),
+                mention.text.clone(),
+            ]
+        })
+        .collect();
+    assert_eq!(actual, table_rows(step));
+}
+
+#[when(expr = "the unlinked mention {int} is linked")]
+fn the_unlinked_mention_is_linked(world: &mut NotesWorld, position: usize) {
+    let mention = world.mentions[position - 1].clone();
+    let result = LinkMention::new(FsNoteRepository).execute(LinkMentionRequest {
+        vault_root: world.root(),
+        source: mention.source.as_str().to_string(),
+        target: world.mentioned.clone().expect("mentions were requested"),
+        start: mention.span.start,
+    });
+    world.linked = world.record(result);
+}
+
+#[then("the mention was not linked")]
+fn the_mention_was_not_linked(world: &mut NotesWorld) {
+    assert_eq!(world.linked, Some(false));
 }

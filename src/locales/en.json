@@ -107,7 +107,9 @@
     "quickSwitcher": "Open note",
     "quickSwitcherPlaceholder": "Type a note name…",
     "backlinks": "Backlinks",
-    "noBacklinks": "No other note links here."
+    "noBacklinks": "No other note links here.",
+    "unlinkedMentions": "Unlinked mentions ({{count}})",
+    "linkMention": "Link"
   },
   "history": {
     "title": "History",

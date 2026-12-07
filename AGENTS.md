@@ -273,6 +273,9 @@ jade/
   vault directly inside a given container: the app storage on mobile), `ListVaultEntries`, `ReadNote`, `SaveNote`, `CreateNote`,
   `CreateFolder`, `RenameEntry` (always updates links to the moved notes in the whole
   vault — decision of 2026-11-22), `DeleteEntry`, `SearchNotes`, `FindBacklinks`,
+  `FindUnlinkedMentions` (whole-word mentions of the title, ignoring case, outside
+  frontmatter, code and links), `LinkMention` (turns one into `[[Title]]`, or
+  `[[Title|text]]` when the text differs; `false` when it is no longer there),
   `ResolveLinks`, `FollowLink` (creates the note if missing), `QueryBase` (one view of a
   `.base` file or a ` ```base ` code block over every file in the vault, with `this` the file
   it is shown in: the base itself or the note embedding it; malformed notes count without properties),
@@ -340,10 +343,11 @@ Tauri commands are named `<context>_<action>` in snake_case:
 - `notes_open_vault`, `notes_create_vault`, `notes_delete_vault` (mobile only: deletes a
   vault kept in the app storage, closes it if open and forgets it), `notes_list_entries`, `notes_read_note`, `notes_save_note`,
   `notes_create_note`, `notes_create_base`, `notes_create_folder`, `notes_rename_entry`,
-  `notes_delete_entry`, `notes_search`, `notes_find_backlinks`, `notes_resolve_links`,
+  `notes_delete_entry`, `notes_search`, `notes_find_backlinks`, `notes_find_unlinked_mentions`, `notes_link_mention`,
+  `notes_resolve_links`,
   `notes_follow_link`, `notes_query_base` (`BaseTableView`), `notes_query_embedded_base` (a
   `.base` file or a code block shown in a note), `notes_add_note_to_base` (returns the new note's path), `notes_edit_base_view` (configure, add,
-  duplicate or delete a view; returns the index to show), `notes_set_note_property`, `notes_rename_property`, `notes_list_tags`, `notes_list_templates`, `notes_insert_template` (cursor in UTF-16
+  duplicate or delete a view; returns the index to show), `notes_set_note_property`, `notes_rename_property`, `notes_list_tags`, `notes_list_templates`, `notes_create_unique_note`, `notes_insert_template` (cursor in UTF-16
   units), `notes_list_bookmarks`, `notes_add_bookmark`, `notes_remove_bookmark`,
   `notes_move_bookmark`, `notes_read_properties`
   (`bodyStart` in UTF-16 units, as JavaScript slices strings), `notes_write_properties`,

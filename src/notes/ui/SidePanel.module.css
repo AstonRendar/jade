@@ -106,3 +106,23 @@
 .remove:focus-visible {
   visibility: visible;
 }
+
+.mention {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mention > button:first-child {
+  min-width: 0;
+  flex: 1;
+}
+
+.list .linkButton {
+  display: inline;
+  width: auto;
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}

@@ -231,6 +231,7 @@ describe("Workspace", () => {
       case "notes_read_note":
         return "";
       case "notes_find_backlinks":
+      case "notes_find_unlinked_mentions":
       case "sync_list_note_history":
         return [];
       case "sync_get_status":

@@ -107,7 +107,9 @@
     "quickSwitcher": "Obrir nota",
     "quickSwitcherPlaceholder": "Escriu el nom d'una nota…",
     "backlinks": "Enllaços entrants",
-    "noBacklinks": "Cap altra nota no enllaça aquí."
+    "noBacklinks": "Cap altra nota no enllaça aquí.",
+    "unlinkedMentions": "Mencions sense enllaç ({{count}})",
+    "linkMention": "Enllaça"
   },
   "history": {
     "title": "Historial",

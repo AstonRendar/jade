@@ -9,6 +9,7 @@ mod frontmatter_writer;
 mod json_writer;
 mod link_resolver;
 mod link_rewriter;
+mod mention_finder;
 mod note_defaults;
 mod note_search;
 mod tag_parser;

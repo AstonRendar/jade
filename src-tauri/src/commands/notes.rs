@@ -7,9 +7,9 @@ use super::{blocking, expose_vault_files, percent_decode, AppJade};
 use crate::errors::ErrorView;
 use crate::view_models::{
     AttachmentView, BacklinkView, BaseTableView, BookmarkView, EmbeddedBaseView, EntryView,
-    FollowedLinkView, InsertedTemplateView, NewBookmarkView, NotePropertiesView, PreferencesView,
-    PropertySummaryView, PropertyValueView, PropertyView, ResolvedLinkView, SearchHitView, TagView,
-    TemplateInsertionView, VaultView, ViewEditView,
+    FollowedLinkView, InsertedTemplateView, MentionView, NewBookmarkView, NotePropertiesView,
+    PreferencesView, PropertySummaryView, PropertyValueView, PropertyView, ResolvedLinkView,
+    SearchHitView, TagView, TemplateInsertionView, VaultView, ViewEditView,
 };
 use crate::watcher::VaultWatcher;
 
@@ -292,6 +292,27 @@ pub async fn notes_find_backlinks(
     path: String,
 ) -> Result<Vec<BacklinkView>, ErrorView> {
     blocking(&jade, move |jade| jade.backlinks(&path)).await
+}
+
+#[tauri::command]
+pub async fn notes_find_unlinked_mentions(
+    jade: State<'_, Arc<AppJade>>,
+    path: String,
+) -> Result<Vec<MentionView>, ErrorView> {
+    blocking(&jade, move |jade| jade.unlinked_mentions(&path)).await
+}
+
+#[tauri::command]
+pub async fn notes_link_mention(
+    jade: State<'_, Arc<AppJade>>,
+    source: String,
+    target: String,
+    start: usize,
+) -> Result<bool, ErrorView> {
+    blocking(&jade, move |jade| {
+        jade.link_mention(&source, &target, start)
+    })
+    .await
 }
 
 #[tauri::command]
