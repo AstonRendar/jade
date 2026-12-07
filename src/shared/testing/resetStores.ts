@@ -1,6 +1,8 @@
 import { useBookmarks } from "../../notes/store/bookmarkStore";
 import { useEditor } from "../../notes/store/editorStore";
+import { useEditorCommands } from "../../notes/store/editorCommandStore";
 import { useImages } from "../../notes/store/imageStore";
+import { usePinnedCommands } from "../../notes/store/pinnedCommandStore";
 import { usePropertiesDisplay } from "../../notes/store/propertiesDisplayStore";
 import { usePropertyCatalog } from "../../notes/store/propertyStore";
 import { useReveal } from "../../notes/store/revealStore";
@@ -20,6 +22,8 @@ export function resetStores() {
   usePropertiesDisplay.setState(usePropertiesDisplay.getInitialState(), true);
   usePropertyCatalog.setState(usePropertyCatalog.getInitialState(), true);
   useImages.setState(useImages.getInitialState(), true);
+  usePinnedCommands.setState(usePinnedCommands.getInitialState(), true);
+  useEditorCommands.setState(useEditorCommands.getInitialState(), true);
   usePreferences.setState(usePreferences.getInitialState(), true);
   useNotifications.setState(useNotifications.getInitialState(), true);
   useSync.setState(useSync.getInitialState(), true);

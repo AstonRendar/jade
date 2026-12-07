@@ -1,5 +1,5 @@
 use crate::domain::value_object::{
-    AutoSyncMinutes, Locale, RecentVaults, RelativeVaultPathError, Theme,
+    AutoSyncMinutes, Locale, RecentCommands, RecentVaults, RelativeVaultPathError, Theme,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -8,6 +8,7 @@ pub struct Preferences {
     theme: Theme,
     auto_sync_minutes: AutoSyncMinutes,
     recent_vaults: RecentVaults,
+    recent_commands: RecentCommands,
 }
 
 impl Preferences {
@@ -16,12 +17,14 @@ impl Preferences {
         theme: Theme,
         auto_sync_minutes: AutoSyncMinutes,
         recent_vaults: RecentVaults,
+        recent_commands: RecentCommands,
     ) -> Self {
         Self {
             locale,
             theme,
             auto_sync_minutes,
             recent_vaults,
+            recent_commands,
         }
     }
 
@@ -35,7 +38,7 @@ impl Preferences {
             locale,
             theme,
             auto_sync_minutes,
-            recent_vaults: self.recent_vaults.clone(),
+            ..self.clone()
         }
     }
 
@@ -44,6 +47,13 @@ impl Preferences {
             recent_vaults: self.recent_vaults.remember(path)?,
             ..self.clone()
         })
+    }
+
+    pub fn remember_command(&self, id: &str) -> Self {
+        Self {
+            recent_commands: self.recent_commands.remember(id),
+            ..self.clone()
+        }
     }
 
     pub fn forget_vault(&self, path: &str) -> Self {
@@ -67,6 +77,10 @@ impl Preferences {
 
     pub fn recent_vaults(&self) -> &RecentVaults {
         &self.recent_vaults
+    }
+
+    pub fn recent_commands(&self) -> &RecentCommands {
+        &self.recent_commands
     }
 
     pub fn last_vault(&self) -> Option<&str> {

@@ -74,6 +74,7 @@ describe("navigation drawer on narrow screens", () => {
           theme: "system",
           autoSyncMinutes: 5,
           recentVaults: ["/vaults/work"],
+          recentCommands: [],
         };
       case "notes_open_vault":
         return { path: "/vaults/work", name: "work" };

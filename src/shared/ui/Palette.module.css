@@ -32,7 +32,9 @@
 
 .palette li {
   display: grid;
-  gap: 2px;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
   padding: 6px 8px;
   border-radius: 6px;
   cursor: pointer;
@@ -42,9 +44,42 @@
   background: var(--selected);
 }
 
+.text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.palette kbd {
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.8rem;
+}
+
+.pin {
+  display: grid;
+  place-items: center;
+  border: none;
+  background: none;
+  color: var(--muted);
+  padding: 2px;
+  opacity: 0;
+}
+
+.palette li[aria-selected="true"] .pin,
+.pin[aria-pressed="true"] {
+  opacity: 1;
+}
+
 .palette small {
   color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .pin {
+    opacity: 1;
+  }
 }

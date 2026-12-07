@@ -10,6 +10,7 @@ type PreferencesState = {
   load: () => Promise<void>;
   update: (update: PreferencesUpdate) => Promise<void>;
   forgetVault: (path: string) => Promise<void>;
+  rememberCommand: (id: string) => Promise<void>;
 };
 
 export const usePreferences = create<PreferencesState>((set) => ({
@@ -19,4 +20,6 @@ export const usePreferences = create<PreferencesState>((set) => ({
     set({ preferences: await preferencesGateway.update(update) }),
   forgetVault: async (path) =>
     set({ preferences: await preferencesGateway.forgetVault(path) }),
+  rememberCommand: async (id) =>
+    set({ preferences: await preferencesGateway.rememberCommand(id) }),
 }));

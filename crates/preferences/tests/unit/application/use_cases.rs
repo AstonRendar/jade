@@ -1,6 +1,7 @@
 use jade_preferences::application::error::PreferencesError;
 use jade_preferences::application::forget_vault::{ForgetVault, ForgetVaultRequest};
 use jade_preferences::application::get_preferences::GetPreferences;
+use jade_preferences::application::remember_command::{RememberCommand, RememberCommandRequest};
 use jade_preferences::application::remember_vault::{RememberVault, RememberVaultRequest};
 use jade_preferences::application::update_preferences::{
     UpdatePreferences, UpdatePreferencesRequest,
@@ -81,6 +82,23 @@ fn remembers_and_forgets_vaults() {
     // Assert
     assert_eq!(remembered.last_vault(), Some(abs!("/vaults/a")));
     assert_eq!(forgotten.last_vault(), None);
+}
+
+#[test]
+fn remembers_the_commands_run() {
+    // Arrange
+    let mut repository = MockPreferencesRepository::new();
+    given_stored(&mut repository, Preferences::default());
+    repository.expect_save().times(1).returning(|_| Ok(()));
+
+    // Act
+    let remembered = RememberCommand::new(repository).execute(RememberCommandRequest {
+        id: "switcher:open".to_string(),
+    });
+
+    // Assert
+    let remembered = remembered.expect("remembered");
+    assert_eq!(remembered.recent_commands().ids(), ["switcher:open"]);
 }
 
 #[test]

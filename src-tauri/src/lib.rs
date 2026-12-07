@@ -75,6 +75,8 @@ pub fn run() {
             notes::notes_rename_property,
             notes::notes_get_properties_display,
             notes::notes_set_properties_display,
+            notes::notes_get_pinned_commands,
+            notes::notes_set_pinned_commands,
             notes::notes_set_property_type,
             notes::notes_find_backlinks,
             notes::notes_resolve_links,
@@ -94,6 +96,7 @@ pub fn run() {
             preferences::preferences_get,
             preferences::preferences_update,
             preferences::preferences_forget_vault,
+            preferences::preferences_remember_command,
             editor::editor_flush_completed,
         ])
         .run(tauri::generate_context!());

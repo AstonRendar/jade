@@ -9,6 +9,7 @@ mod edit_base_view;
 mod follow_link;
 mod links_and_search;
 mod open_vault;
+mod pinned_commands;
 mod properties;
 mod properties_display;
 mod query_base;

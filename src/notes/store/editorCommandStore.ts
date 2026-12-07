@@ -1,0 +1,15 @@
+import { create } from "zustand";
+
+export type EditorCommand = "template" | "attachment";
+
+type EditorCommandsState = {
+  pending: EditorCommand | null;
+  request: (command: EditorCommand) => void;
+  handled: () => void;
+};
+
+export const useEditorCommands = create<EditorCommandsState>((set) => ({
+  pending: null,
+  request: (command) => set({ pending: command }),
+  handled: () => set({ pending: null }),
+}));

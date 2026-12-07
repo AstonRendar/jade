@@ -274,5 +274,18 @@
     "insert": "插入模板",
     "placeholder": "选择模板…",
     "none": "没有模板：请在 Obsidian 的模板设置中指定模板文件夹。"
+  },
+  "commands": {
+    "palette": "命令面板",
+    "placeholder": "输入命令…",
+    "pin": "置顶",
+    "unpin": "取消置顶",
+    "openSwitcher": "打开笔记",
+    "search": "在所有文件中搜索",
+    "closeTab": "关闭当前标签页",
+    "nextTab": "转到下一个标签页",
+    "previousTab": "转到上一个标签页",
+    "sync": "立即同步",
+    "chooseBranch": "选择分支"
   }
 }

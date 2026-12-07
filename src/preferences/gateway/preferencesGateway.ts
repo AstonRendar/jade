@@ -11,6 +11,8 @@ export const preferencesGateway = {
   get: () => call<PreferencesView>("preferences_get"),
   update: (update: PreferencesUpdate) =>
     call<PreferencesView>("preferences_update", update),
+  rememberCommand: (id: string) =>
+    call<PreferencesView>("preferences_remember_command", { id }),
   forgetVault: (path: string) =>
     call<PreferencesView>("preferences_forget_vault", { path }),
 };

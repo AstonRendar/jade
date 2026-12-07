@@ -218,6 +218,21 @@ pub async fn notes_set_properties_display(
 }
 
 #[tauri::command]
+pub async fn notes_get_pinned_commands(
+    jade: State<'_, Arc<AppJade>>,
+) -> Result<Vec<String>, ErrorView> {
+    blocking(&jade, move |jade| jade.pinned_commands()).await
+}
+
+#[tauri::command]
+pub async fn notes_set_pinned_commands(
+    jade: State<'_, Arc<AppJade>>,
+    ids: Vec<String>,
+) -> Result<(), ErrorView> {
+    blocking(&jade, move |jade| jade.set_pinned_commands(ids)).await
+}
+
+#[tauri::command]
 pub async fn notes_set_property_type(
     jade: State<'_, Arc<AppJade>>,
     name: String,

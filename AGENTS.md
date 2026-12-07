@@ -287,11 +287,12 @@ jade/
   `InsertTemplate` (renders a template with that file's date and time formats, inserts its
   body at the cursor and adds its properties to the note's, joining lists), `OpenDailyNote` (today's note from Obsidian's `.obsidian/daily-notes.json` folder,
   date format and template; created once), `ReadPropertiesDisplay`, `SetPropertiesDisplay` (`propertiesInDocument` in
-  `.obsidian/app.json`, keeping its other settings), `RenameProperty` (in every note that has it and not the new name yet), `SetNoteProperty` (one property of a note, from a base view; computed `file.*` and
+  `.obsidian/app.json`, keeping its other settings), `ReadPinnedCommands`, `SetPinnedCommands`
+  (`pinned` in `.obsidian/command-palette.json`, deduplicated, keeping its other settings), `RenameProperty` (in every note that has it and not the new name yet), `SetNoteProperty` (one property of a note, from a base view; computed `file.*` and
   `formula.*` keys are refused), `ResolveFiles`, `SaveAttachment` (writes pasted or
   dropped files into the attachment folder read from `.obsidian/app.json`, adding ` 1`,
-  ` 2`… to taken names, and returns the shortest link). `.obsidian/` is only written in `types.json`, `bookmarks.json` and the
-  `propertiesInDocument` key of `app.json`.
+  ` 2`… to taken names, and returns the shortest link). `.obsidian/` is only written in `types.json`, `bookmarks.json`, the
+  `propertiesInDocument` key of `app.json` and the `pinned` key of `command-palette.json`.
 
 Wikilink parsing and resolution exist **only in Rust**. The frontend asks the core
 (`ResolveLinks`) instead of reimplementing them.
@@ -322,10 +323,11 @@ Wikilink parsing and resolution exist **only in Rust**. The frontend asks the co
 **`preferences`**
 - Value objects: `Locale` (`en`, `es`, `zh-CN`, `ca` only), `Theme` (`system`, `light`,
   `dark`), `AutoSyncMinutes` (0 disables, max a day, default 5), `RecentVaults`
-  (absolute paths, deduplicated, most recent first, max 8).
+  (absolute paths, deduplicated, most recent first, max 8), `RecentCommands` (command ids
+  run from the palette, most recent first, max 10).
 - Aggregate: `Preferences` (no locale means "follow the system").
 - Port: `PreferencesRepository`; adapter `JsonFilePreferencesRepository` (atomic writes).
-- Use cases: `GetPreferences`, `UpdatePreferences`, `RememberVault`, `ForgetVault`.
+- Use cases: `GetPreferences`, `UpdatePreferences`, `RememberVault`, `ForgetVault`, `RememberCommand`.
 
 ### 4.7 Command contract and errors
 
@@ -333,6 +335,7 @@ Tauri commands are named `<context>_<action>` in snake_case:
 - `app_capabilities` (`CapabilitiesView`: can the platform open any folder, where managed
   vaults live);
 - `notes_get_properties_display`, `notes_set_properties_display` (`visible`, `hidden` or `source`);
+- `notes_get_pinned_commands`, `notes_set_pinned_commands` (Obsidian command ids);
 - `notes_open_vault`, `notes_create_vault`, `notes_delete_vault` (mobile only: deletes a
   vault kept in the app storage, closes it if open and forgets it), `notes_list_entries`, `notes_read_note`, `notes_save_note`,
   `notes_create_note`, `notes_create_base`, `notes_create_folder`, `notes_rename_entry`,
@@ -349,7 +352,8 @@ Tauri commands are named `<context>_<action>` in snake_case:
   `sync_clone_repository`, `sync_list_note_history`, `sync_read_note_revision`,
   `sync_store_access_token`, `sync_has_access_token`, `sync_list_branches`,
   `sync_switch_branch`;
-- `preferences_get`, `preferences_update`, `preferences_forget_vault`;
+- `preferences_get`, `preferences_update`, `preferences_forget_vault`,
+  `preferences_remember_command`;
 - `editor_flush_completed`.
 
 Paths crossing the boundary are vault-relative, `/`-separated, NFC strings (the vault
@@ -398,6 +402,10 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
 - Editor context menu (mouse only; touch keeps the system's selection menu): cut, copy,
   paste (images in the clipboard become attachments), insert image or template, and on
   an embedded image open, copy link, rename and delete.
+- Command palette (`Mod+P` or the sidebar button): every command in `workspace/commands.ts`
+  with Obsidian's command ids where Obsidian has one (`jade:` otherwise). With no query it
+  lists pinned commands, then recent ones, then the rest by name; a query ranks them with
+  `fuzzyMatch`. Editor commands reach the open note through `useEditorCommands`.
 - Base tables are a `grid`: click or arrows select a cell, `Home`/`End` jump in the row,
   `Enter`/`F2`/typing edit it, `Delete` clears it, copy/cut/paste work on the selected
   cell, and `Mod+Z` / `Mod+Shift+Z` / `Ctrl+Y` undo and redo the view's property edits
@@ -457,7 +465,8 @@ Auto-save to disk 600 ms after the last keystroke.
 ## 6. Vault and Git details
 
 - Hidden entries (name starting with `.`) are not listed. `.obsidian/` is only modified in
-  `types.json`, `bookmarks.json` and `app.json` (`propertiesInDocument` only), in the format
+  `types.json`, `bookmarks.json`, `app.json` (`propertiesInDocument` only) and
+  `command-palette.json` (`pinned` only), in the format
   Obsidian writes;
   `.jade/` is reserved for future per-vault data.
 - Repositories opened or created by Jade get `core.precomposeunicode=true` and

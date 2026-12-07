@@ -274,5 +274,18 @@
     "insert": "Insert template",
     "placeholder": "Pick a template…",
     "none": "No templates: set a templates folder in Obsidian's Templates settings."
+  },
+  "commands": {
+    "palette": "Command palette",
+    "placeholder": "Type a command…",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "openSwitcher": "Open note",
+    "search": "Search in all files",
+    "closeTab": "Close current tab",
+    "nextTab": "Go to next tab",
+    "previousTab": "Go to previous tab",
+    "sync": "Sync now",
+    "chooseBranch": "Choose branch"
   }
 }

@@ -537,6 +537,35 @@ fn the_properties_display_is(world: &mut AppWorld, device: String, mode: String)
     assert_eq!(world.app(&device).properties_display(), Ok(mode));
 }
 
+#[when(expr = "the app on {string} pins the commands {string}")]
+fn the_app_pins_commands(world: &mut AppWorld, device: String, ids: String) {
+    let ids = ids.split(", ").map(str::to_string).collect();
+    assert_eq!(world.app(&device).set_pinned_commands(ids), Ok(()));
+}
+
+#[when(expr = "the app on {string} runs the command {string}")]
+fn the_app_runs_a_command(world: &mut AppWorld, device: String, id: String) {
+    world
+        .app(&device)
+        .remember_command(&id)
+        .expect("the command is remembered");
+}
+
+#[then(expr = "the app on {string} has the pinned commands {string}")]
+fn the_app_has_pinned_commands(world: &mut AppWorld, device: String, ids: String) {
+    let pinned = world
+        .app(&device)
+        .pinned_commands()
+        .expect("pinned commands");
+    assert_eq!(pinned.join(", "), ids);
+}
+
+#[then(expr = "the app on {string} remembers the recent commands {string}")]
+fn the_app_remembers_commands(world: &mut AppWorld, device: String, ids: String) {
+    let preferences = world.app(&device).preferences().expect("preferences load");
+    assert_eq!(preferences.recent_commands.join(", "), ids);
+}
+
 #[when(expr = "the app on {string} renames the property {string} to {string}")]
 fn the_app_renames_a_property(world: &mut AppWorld, device: String, from: String, to: String) {
     assert_eq!(world.app(&device).rename_property(&from, &to), Ok(1));
