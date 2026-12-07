@@ -26,6 +26,7 @@ use jade_notes::application::list_properties::{ListProperties, ListPropertiesReq
 use jade_notes::application::list_tags::{ListTags, ListTagsRequest};
 use jade_notes::application::list_templates::{ListTemplates, ListTemplatesRequest};
 use jade_notes::application::list_vault_entries::{ListVaultEntries, ListVaultEntriesRequest};
+use jade_notes::application::merge_note::{MergeNote, MergeNoteRequest};
 use jade_notes::application::move_bookmark::{MoveBookmark, MoveBookmarkRequest};
 use jade_notes::application::open_dated_note::{
     DatedNoteKind, OpenDatedNote, OpenDatedNoteRequest, DAILY_NOTE, UNIQUE_NOTE,
@@ -200,6 +201,16 @@ where
             vault_root: self.vault()?,
             from: from.to_string(),
             to: to.to_string(),
+        })?;
+        Ok(path.as_str().to_string())
+    }
+
+    pub fn merge_note(&self, source: &str, target: &str) -> Result<String, ErrorView> {
+        let _exclusive = self.exclusive()?;
+        let path = MergeNote::new(FsNoteRepository, YamlDataFormat).execute(MergeNoteRequest {
+            vault_root: self.vault()?,
+            source: source.to_string(),
+            target: target.to_string(),
         })?;
         Ok(path.as_str().to_string())
     }

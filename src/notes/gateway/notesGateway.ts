@@ -43,6 +43,8 @@ export const notesGateway = {
   renameEntry: (from: string, to: string) =>
     call<string>("notes_rename_entry", { from, to }),
   deleteEntry: (path: string) => call<null>("notes_delete_entry", { path }),
+  mergeNote: (source: string, target: string) =>
+    call<string>("notes_merge_note", { source, target }),
   readNote: (path: string) => call<string>("notes_read_note", { path }),
   search: (query: string) => call<SearchHitView[]>("notes_search", { query }),
   listTemplates: () => call<string[]>("notes_list_templates"),

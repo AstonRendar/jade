@@ -324,5 +324,10 @@
     "title": "Footnotes",
     "empty": "This note has no footnotes.",
     "inline": "Inline"
+  },
+  "composer": {
+    "merge": "Merge current file with another file…",
+    "mergeInto": "Merge into…",
+    "extract": "Extract current selection…"
   }
 }

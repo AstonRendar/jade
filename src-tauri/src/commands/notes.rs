@@ -101,6 +101,15 @@ pub async fn notes_rename_entry(
 }
 
 #[tauri::command]
+pub async fn notes_merge_note(
+    jade: State<'_, Arc<AppJade>>,
+    source: String,
+    target: String,
+) -> Result<String, ErrorView> {
+    blocking(&jade, move |jade| jade.merge_note(&source, &target)).await
+}
+
+#[tauri::command]
 pub async fn notes_delete_entry(
     jade: State<'_, Arc<AppJade>>,
     path: String,

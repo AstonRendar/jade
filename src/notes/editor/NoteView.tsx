@@ -24,7 +24,12 @@ import { useVault } from "../store/vaultStore";
 import { followLink } from "../ui/followLink";
 import { EditorMenu } from "./EditorMenu";
 import { HoverPreview } from "./HoverPreview";
-import { MarkdownEditor, type EditorMenuRequest } from "./MarkdownEditor";
+import {
+  MarkdownEditor,
+  type EditorMenuRequest,
+  type Selection,
+} from "./MarkdownEditor";
+import { PromptDialog } from "../../shared/ui/Dialog";
 import styles from "./NoteView.module.css";
 import { countWords } from "./outline";
 import { Preview } from "./Preview";
@@ -49,6 +54,7 @@ export function NoteView() {
   const display = usePropertiesDisplay((state) => state.display);
   const filePicker = useRef<HTMLInputElement>(null);
   const cursor = useRef(0);
+  const [extracting, setExtracting] = useState<Selection | null>(null);
   const [pickingTemplate, setPickingTemplate] = useState(false);
   const [menu, setMenu] = useState<EditorMenuRequest | null>(null);
   const [mode, setMode] = useState<Mode>("edit");
@@ -156,6 +162,19 @@ export function NoteView() {
         .getState()
         .place(inserted.cursor - (source ? 0 : read.bodyStart));
     });
+  const extract = (selection: Selection, title: string) =>
+    void reportingErrors(async () => {
+      const created = await notesGateway.createNote(null, title);
+      await notesGateway.saveNote(created, selection.text);
+      const name = created.split("/").pop()?.replace(/\.md$/i, "") ?? title;
+      const current = useEditor.getState().draft.slice(bodyStart);
+      editBody(
+        current.slice(0, selection.from) +
+          `[[${name}]]` +
+          current.slice(selection.to),
+      );
+      await useVault.getState().refresh();
+    });
   const changeType = (name: string, kind: PropertyTypeView) =>
     void reportingErrors(async () => {
       await notesGateway.setPropertyType(name, kind);
@@ -259,6 +278,7 @@ export function NoteView() {
                 )
               }
               onAttach={attach}
+              onExtract={setExtracting}
               onCursor={(at) => {
                 cursor.current = at;
               }}
@@ -294,6 +314,17 @@ export function NoteView() {
             insertTemplate(template);
           }}
           onClose={() => setPickingTemplate(false)}
+        />
+      )}
+      {extracting && (
+        <PromptDialog
+          title={t("composer.extract")}
+          submitLabel={t("common.create")}
+          onSubmit={(title) => {
+            setExtracting(null);
+            extract(extracting, title);
+          }}
+          onCancel={() => setExtracting(null)}
         />
       )}
       <HoverPreview />

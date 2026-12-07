@@ -10,7 +10,7 @@ import { useEditor } from "../notes/store/editorStore";
 import { useImages } from "../notes/store/imageStore";
 import { useTreeReveal } from "../notes/store/treeRevealStore";
 import { useVault } from "../notes/store/vaultStore";
-import { QuickSwitcher } from "../notes/ui/QuickSwitcher";
+import { NotePicker, QuickSwitcher } from "../notes/ui/QuickSwitcher";
 import { useBookmarks } from "../notes/store/bookmarkStore";
 import { usePinnedCommands } from "../notes/store/pinnedCommandStore";
 import { usePropertiesDisplay } from "../notes/store/propertiesDisplayStore";
@@ -36,7 +36,7 @@ import { SidePanel } from "./SidePanel";
 import { Icon } from "../shared/ui/Icon";
 
 type Overlay =
-  | { kind: "switcher" | "palette" | "settings" | "branches" }
+  | { kind: "switcher" | "palette" | "settings" | "branches" | "merge" }
   | { kind: "newNote" | "newFolder" | "newBase"; folder: null };
 
 export function AppShell() {
@@ -171,6 +171,7 @@ export function AppShell() {
       openSearch: showSearch,
       openSettings: () => setOverlay({ kind: "settings" }),
       chooseBranch: () => setOverlay({ kind: "branches" }),
+      mergeNote: () => setOverlay({ kind: "merge" }),
       create: (kind) => setOverlay({ kind, folder: null }),
     },
     selectedNote !== null,
@@ -293,6 +294,19 @@ export function AppShell() {
         <CommandPalette commands={commands} onClose={closeOverlay} />
       )}
       {overlay?.kind === "branches" && <BranchPicker onClose={closeOverlay} />}
+      {overlay?.kind === "merge" && selectedNote !== null && (
+        <NotePicker
+          label={t("composer.merge")}
+          placeholder={t("composer.mergeInto")}
+          exclude={selectedNote}
+          onPick={(target) =>
+            void reportingErrors(() =>
+              useVault.getState().merge(selectedNote, target),
+            )
+          }
+          onClose={closeOverlay}
+        />
+      )}
       {overlay?.kind === "settings" && (
         <SettingsDialog onClose={closeOverlay} />
       )}

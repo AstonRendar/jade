@@ -119,4 +119,18 @@ describe("vault tabs", () => {
     // Assert
     expect(state()).toEqual({ tabs: [], selected: null });
   });
+
+  it("replaces the merged note's tab with the note it was merged into", async () => {
+    // Arrange
+    const vault = useVault.getState();
+    vault.select("a.md");
+    vault.openInNewTab("b.md");
+    vault.openInNewTab("c.md");
+
+    // Act
+    await vault.merge("c.md", "a.md");
+
+    // Assert
+    expect(state()).toEqual({ tabs: ["a.md", "b.md"], selected: "a.md" });
+  });
 });

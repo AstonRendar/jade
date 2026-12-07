@@ -324,5 +324,10 @@
     "title": "Notes al peu",
     "empty": "Aquesta nota no té notes al peu.",
     "inline": "En línia"
+  },
+  "composer": {
+    "merge": "Fusiona el fitxer actual amb un altre…",
+    "mergeInto": "Fusiona a…",
+    "extract": "Extreu la selecció actual…"
   }
 }

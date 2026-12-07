@@ -119,6 +119,24 @@ describe("navigation, history, sync and settings", () => {
     );
   });
 
+  it("merges the open note into another one from the palette", async () => {
+    // Arrange
+    await openNote("projects/plan.md");
+
+    // Act
+    await userEvent.keyboard("{Meta>}p{/Meta}");
+    await userEvent.type(screen.getByRole("combobox"), "merge current{Enter}");
+    await userEvent.type(screen.getByRole("combobox"), "ideas{Enter}");
+
+    // Assert
+    await waitFor(() =>
+      expect(called("notes_merge_note")).toEqual([
+        { source: "projects/plan.md", target: "ideas.md" },
+      ]),
+    );
+    await waitFor(() => expect(useVault.getState().selected).toBe("ideas.md"));
+  });
+
   it("pins and unpins commands in the vault's palette settings", async () => {
     // Arrange
     await openVault();
@@ -664,6 +682,8 @@ describe("navigation, history, sync and settings", () => {
         return [{ source: "ideas.md", line: 2, start: 12, text: "the plan" }];
       case "notes_link_mention":
         return true;
+      case "notes_merge_note":
+        return args.target;
       case "sync_get_status":
         return status;
       case "sync_has_access_token":

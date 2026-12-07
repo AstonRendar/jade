@@ -28,6 +28,7 @@ type VaultState = {
   createFolder: (path: string) => Promise<void>;
   rename: (from: string, to: string) => Promise<void>;
   remove: (path: string) => Promise<void>;
+  merge: (source: string, target: string) => Promise<void>;
   close: () => void;
 };
 
@@ -140,6 +141,17 @@ export const useVault = create<VaultState>((set, get) => ({
           ? (remaining[0] ?? null)
           : selected,
     });
+  },
+  merge: async (source, target) => {
+    await useEditor.getState().flush();
+    await notesGateway.mergeNote(source, target);
+    await get().refresh();
+    const tabs = get().tabs.map((tab) => (tab === source ? target : tab));
+    set({
+      tabs: tabs.filter((tab, index) => tabs.indexOf(tab) === index),
+      selected: target,
+    });
+    await useEditor.getState().reloadIfChanged([target]);
   },
   close: () => set({ vault: null, entries: [], selected: null, tabs: [] }),
 }));

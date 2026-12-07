@@ -8,7 +8,8 @@ export type EditorCommand =
   | "task"
   | "foldAll"
   | "unfoldAll"
-  | "toggleFold";
+  | "toggleFold"
+  | "extract";
 
 type EditorCommandsState = {
   pending: EditorCommand | null;

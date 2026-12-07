@@ -324,5 +324,10 @@
     "title": "Notas al pie",
     "empty": "Esta nota no tiene notas al pie.",
     "inline": "En línea"
+  },
+  "composer": {
+    "merge": "Fusionar el archivo actual con otro…",
+    "mergeInto": "Fusionar en…",
+    "extract": "Extraer la selección actual…"
   }
 }

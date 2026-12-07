@@ -324,5 +324,10 @@
     "title": "脚注",
     "empty": "此笔记没有脚注。",
     "inline": "行内"
+  },
+  "composer": {
+    "merge": "将当前文件合并到另一个文件…",
+    "mergeInto": "合并到…",
+    "extract": "提取当前选中内容…"
   }
 }

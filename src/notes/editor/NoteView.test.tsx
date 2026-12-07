@@ -1,3 +1,5 @@
+import { EditorView } from "@codemirror/view";
+import { useEditorCommands } from "../store/editorCommandStore";
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import {
   cleanup,
@@ -82,6 +84,8 @@ describe("NoteView", () => {
   let written: PropertyView[][];
   let typed: Record<string, unknown>[];
   let insertions: Record<string, unknown>[];
+  let created: Record<string, unknown>[];
+  let saved: Record<string, unknown>[];
 
   beforeEach(() => {
     resetStores();
@@ -89,6 +93,8 @@ describe("NoteView", () => {
     written = [];
     typed = [];
     insertions = [];
+    created = [];
+    saved = [];
     mockIPC(
       (command, args) => {
         const values = (args ?? {}) as Record<string, unknown>;
@@ -118,6 +124,14 @@ describe("NoteView", () => {
         }
         if (command === "notes_list_entries") {
           return [];
+        }
+        if (command === "notes_create_note") {
+          created.push(values);
+          return `${values.title as string}.md`;
+        }
+        if (command === "notes_save_note") {
+          saved.push(values);
+          return null;
         }
         if (command === "notes_resolve_links") {
           return (values.targets as string[]).map((target) => ({
@@ -206,6 +220,31 @@ describe("NoteView", () => {
     // Assert
     expect(popover).toHaveTextContent("plan");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("extracts the selection to a new note and links it", async () => {
+    // Arrange
+    await renderNote("ideas.md");
+    const content = document.querySelector(".cm-content") as HTMLElement;
+    await waitFor(() => expect(content.textContent).toContain("See"));
+    const view = EditorView.findFromDOM(content);
+    view?.dispatch({ selection: { anchor: 9, head: 12 } });
+
+    // Act
+    useEditorCommands.getState().request("extract");
+    await userEvent.type(
+      await screen.findByRole("textbox", {
+        name: "Extract current selection…",
+      }),
+      "Visto{Enter}",
+    );
+
+    // Assert
+    await waitFor(() =>
+      expect(useEditor.getState().draft).toBe("# Ideas\n\n[[Visto]] [[Plan]]."),
+    );
+    expect(created).toEqual([{ folder: null, title: "Visto" }]);
+    expect(saved).toContainEqual({ path: "Visto.md", content: "See" });
   });
 
   it("checks tasks from the editor, its shortcut and the preview", async () => {

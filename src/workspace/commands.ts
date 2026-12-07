@@ -17,6 +17,7 @@ export type ShellActions = {
   openSearch: () => void;
   openSettings: () => void;
   chooseBranch: () => void;
+  mergeNote: () => void;
   create: (kind: "newNote" | "newFolder" | "newBase") => void;
 };
 
@@ -146,6 +147,16 @@ export function shellCommands(
         id: "editor:unfold-all",
         label: "editor.folding.unfoldAll",
         run: () => useEditorCommands.getState().request("unfoldAll"),
+      },
+      {
+        id: "note-composer:merge-file",
+        label: "composer.merge",
+        run: actions.mergeNote,
+      },
+      {
+        id: "note-composer:split-file",
+        label: "composer.extract",
+        run: () => useEditorCommands.getState().request("extract"),
       },
       {
         id: "templates:insert-template",

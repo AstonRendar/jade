@@ -68,7 +68,10 @@ type MarkdownEditorProps = {
   onMenu?: (request: EditorMenuRequest) => void;
   folds?: number[];
   onFolds?: (lines: number[]) => void;
+  onExtract?: (selection: Selection) => void;
 };
+
+export type Selection = { from: number; to: number; text: string };
 
 export function MarkdownEditor({
   value,
@@ -86,6 +89,7 @@ export function MarkdownEditor({
   onMenu,
   folds = [],
   onFolds,
+  onExtract,
 }: MarkdownEditorProps) {
   const { t, i18n } = useTranslation();
   const host = useRef<HTMLDivElement>(null);
@@ -106,6 +110,7 @@ export function MarkdownEditor({
     onCursor,
     onMenu,
     onFolds,
+    onExtract,
   });
 
   useEffect(() => {
@@ -121,6 +126,7 @@ export function MarkdownEditor({
       onCursor,
       onMenu,
       onFolds,
+      onExtract,
     };
   });
 
@@ -232,6 +238,18 @@ export function MarkdownEditor({
   useEffect(() => {
     const run = (pending: string | null) => {
       const editor = view.current;
+      if (editor && pending === "extract") {
+        useEditorCommands.getState().handled();
+        const { from, to } = editor.state.selection.main;
+        if (from < to) {
+          latest.current.onExtract?.({
+            from,
+            to,
+            text: editor.state.sliceDoc(from, to),
+          });
+        }
+        return;
+      }
       if (!editor || !pending || !(pending in EDITOR_ACTIONS)) {
         return;
       }

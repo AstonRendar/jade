@@ -20,6 +20,7 @@ pub mod list_properties;
 pub mod list_tags;
 pub mod list_templates;
 pub mod list_vault_entries;
+pub mod merge_note;
 pub mod move_bookmark;
 mod obsidian_settings;
 pub mod open_dated_note;

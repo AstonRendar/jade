@@ -272,7 +272,8 @@ jade/
   position or at the end of a group), `OpenVault`, `CreateVault` (a new folder inside a parent), `DeleteVault` (only a
   vault directly inside a given container: the app storage on mobile), `ListVaultEntries`, `ReadNote`, `SaveNote`, `CreateNote`,
   `CreateFolder`, `RenameEntry` (always updates links to the moved notes in the whole
-  vault — decision of 2026-11-22), `DeleteEntry`, `SearchNotes`, `FindBacklinks`,
+  vault — decision of 2026-11-22), `DeleteEntry`, `SearchNotes`, `MergeNote` (appends a note's body to another, joins their properties,
+  points its links to the other and deletes it), `FindBacklinks`,
   `FindUnlinkedMentions` (whole-word mentions of the title, ignoring case, outside
   frontmatter, code and links), `LinkMention` (turns one into `[[Title]]`, or
   `[[Title|text]]` when the text differs; `false` when it is no longer there),
@@ -344,7 +345,7 @@ Tauri commands are named `<context>_<action>` in snake_case:
 - `notes_get_pinned_commands`, `notes_set_pinned_commands` (Obsidian command ids);
 - `notes_open_vault`, `notes_create_vault`, `notes_delete_vault` (mobile only: deletes a
   vault kept in the app storage, closes it if open and forgets it), `notes_list_entries`, `notes_read_note`, `notes_save_note`,
-  `notes_create_note`, `notes_create_base`, `notes_create_folder`, `notes_rename_entry`,
+  `notes_create_note`, `notes_create_base`, `notes_create_folder`, `notes_rename_entry`, `notes_merge_note`,
   `notes_delete_entry`, `notes_search`, `notes_find_backlinks`, `notes_find_unlinked_mentions`, `notes_find_outgoing_mentions` (offsets in UTF-16 units of
   the given text), `notes_link_mention`,
   `notes_resolve_links`,
@@ -428,6 +429,9 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   preview searches the tag (`useSearch.show("#tag")`).
 - Slash commands: `/` at the start of a word in the editor (outside code) suggests every
   palette command; `AppShell` registers them, translated, in `useSlashCommands`.
+- Note composer: `note-composer:merge-file` picks a note to merge the open one into
+  (`useVault.merge`); `note-composer:split-file` asks for a title and moves the selection to
+  a new note, leaving `[[title]]` in its place.
 - Page preview: hovering a wikilink with `Mod` (editor or preview) shows the linked note
   in a popover (`HoverPreview`, `useHoverPreview`); it closes shortly after the pointer
   leaves the link and the popover, or with `Escape`.
