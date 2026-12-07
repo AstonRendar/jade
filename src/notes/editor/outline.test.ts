@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   bodyOf,
   countWords,
+  embeddedPart,
   footnotesOf,
   headingsOf,
   linkTargetsOf,
@@ -144,6 +145,50 @@ describe("outline", () => {
       { label: "1", text: "Fundada en 753 a. C.", line: 5 },
       { label: "nota", text: "Puerto de Roma.", line: 6 },
       { label: null, text: "Escrito en tren", line: 1 },
+    ]);
+  });
+
+  it("cuts the embedded heading section or block out of a note", () => {
+    // Arrange
+    const body = [
+      "# Roma",
+      "Intro.",
+      "## Historia",
+      "Fundada en 753.",
+      "### Imperio",
+      "Augusto.",
+      "## Hoy",
+      "Capital de Italia. ^capital",
+      "",
+      "- Coliseo ^coliseo",
+      "- Foro",
+      "",
+      "| a | b |",
+      "| - | - |",
+      "",
+      "^tabla",
+    ].join("\n");
+
+    // Act
+    const parts = [
+      "Historia",
+      "historia",
+      "^capital",
+      "^coliseo",
+      "^tabla",
+      "Nada",
+      undefined,
+    ].map((subpath) => embeddedPart(body, subpath));
+
+    // Assert
+    expect(parts).toEqual([
+      "## Historia\nFundada en 753.\n### Imperio\nAugusto.",
+      "## Historia\nFundada en 753.\n### Imperio\nAugusto.",
+      "Capital de Italia.",
+      "- Coliseo",
+      "| a | b |\n| - | - |",
+      null,
+      body,
     ]);
   });
 });

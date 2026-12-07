@@ -41,13 +41,25 @@ markdown.inline.ruler.before("link", "wikilink", (state, silent) => {
 });
 
 markdown.renderer.rules.wikilink = (tokens, index) => {
-  const { target, label, embed } = tokens[index]?.meta as Wikilink & {
+  const { target, label, heading, embed } = tokens[index]?.meta as Wikilink & {
     embed: boolean;
   };
   const escape = markdown.utils.escapeHtml;
   const kind = embed ? "wikilink embed" : "wikilink";
-  return `<a class="${kind}" href="#" data-target="${escape(target)}">${escape(label)}</a>`;
+  const card = `<a class="${kind}" href="#" data-target="${escape(target)}">${escape(label)}</a>`;
+  if (!embed || !isNote(target)) {
+    return card;
+  }
+  const subpath = heading ? ` data-embed-subpath="${escape(heading)}"` : "";
+  return `<span class="embedded-note" data-embed-target="${escape(target)}"${subpath}>${card}</span>`;
 };
+
+const ATTACHMENT =
+  /\.(pdf|mp3|wav|m4a|ogg|3gp|flac|webm|mp4|mov|mkv|ogv|canvas)$/i;
+
+function isNote(target: string): boolean {
+  return !ATTACHMENT.test(target);
+}
 
 markdown.renderer.rules.base_embed = (tokens, index) => {
   const { target, heading } = tokens[index]?.meta as Wikilink;

@@ -111,6 +111,68 @@ export function footnotesOf(body: string): Footnote[] {
   return [...defined, ...inline];
 }
 
+export function embeddedPart(
+  body: string,
+  subpath: string | undefined,
+): string | null {
+  if (!subpath) {
+    return body;
+  }
+  const lines = body.split("\n");
+  if (subpath.startsWith("^")) {
+    return blockOf(lines, subpath.slice(1));
+  }
+  const headings = headingsOf(body);
+  const wanted = subpath.trim().toLocaleLowerCase();
+  const index = headings.findIndex(
+    (heading) => heading.text.toLocaleLowerCase() === wanted,
+  );
+  const section = sectionOf(headings, index, body);
+  return section
+    ? lines.slice(section.start, section.end).join("\n").trimEnd()
+    : null;
+}
+
+function blockOf(lines: string[], id: string): string | null {
+  const marker = ` ^${id}`;
+  const at = lines.findIndex(
+    (line) => line.trimEnd() === `^${id}` || line.trimEnd().endsWith(marker),
+  );
+  if (at < 0) {
+    return null;
+  }
+  const line = lines[at]?.trimEnd() ?? "";
+  if (line !== `^${id}`) {
+    const text = line.slice(0, -marker.length);
+    if (/^\s*([-*+]|\d+[.)])\s/.test(text)) {
+      return text;
+    }
+    return [...paragraphBefore(lines, at), text].join("\n");
+  }
+  let end = at;
+  while (end > 0 && lines[end - 1]?.trim() === "") {
+    end -= 1;
+  }
+  const start = paragraphStart(lines, end);
+  return lines.slice(start, end).join("\n");
+}
+
+function paragraphBefore(lines: string[], at: number): string[] {
+  return lines.slice(paragraphStart(lines, at), at);
+}
+
+function paragraphStart(lines: string[], end: number): number {
+  let start = end;
+  while (
+    start > 0 &&
+    lines[start - 1]?.trim() !== "" &&
+    !HEADING.test(lines[start - 1] ?? "")
+  ) {
+    start -= 1;
+  }
+  return start;
+}
+
 export function linkTargetsOf(body: string): string[] {
   const targets: string[] = [];
   let inFence = false;

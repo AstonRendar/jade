@@ -187,16 +187,19 @@ describe("renderMarkdown", () => {
     expect(html).toContain("<pre><code>plain");
   });
 
-  it("marks embeds so they render as cards", () => {
+  it("leaves a placeholder with a card for embedded notes", () => {
     // Arrange
-    const source = "![[Capítulo 1]] and [[Plan]]";
+    const source = "![[Capítulo 1#^cita]] and [[Plan]] and ![[guion.pdf]]";
 
     // Act
     const html = renderMarkdown(source);
 
     // Assert
     expect(html).toContain(
-      '<a class="wikilink embed" href="#" data-target="Capítulo 1">',
+      '<span class="embedded-note" data-embed-target="Capítulo 1" data-embed-subpath="^cita"><a class="wikilink embed" href="#" data-target="Capítulo 1">',
+    );
+    expect(html).toContain(
+      '<a class="wikilink embed" href="#" data-target="guion.pdf">guion.pdf</a>',
     );
     expect(html).toContain('<a class="wikilink" href="#" data-target="Plan">');
     expect(html).not.toContain("!<a");

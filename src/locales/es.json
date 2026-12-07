@@ -329,5 +329,8 @@
     "merge": "Fusionar el archivo actual con otro…",
     "mergeInto": "Fusionar en…",
     "extract": "Extraer la selección actual…"
+  },
+  "embeds": {
+    "missing": "No se encuentra «{{name}}»."
   }
 }

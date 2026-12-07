@@ -436,6 +436,9 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
 - Note composer: `note-composer:merge-file` picks a note to merge the open one into
   (`useVault.merge`); `note-composer:split-file` asks for a title and moves the selection to
   a new note, leaving `[[title]]` in its place.
+- Embedded notes: `![[Note]]`, `![[Note#Heading]]` and `![[Note#^block]]` leave an
+  `.embedded-note` placeholder (with the link card as fallback) that `Preview` fills with
+  `EmbeddedNote` (`embeddedPart` cuts the section or block), up to three levels deep.
 - Page preview: hovering a wikilink with `Mod` (editor or preview) shows the linked note
   in a popover (`HoverPreview`, `useHoverPreview`); it closes shortly after the pointer
   leaves the link and the popover, or with `Escape`.
