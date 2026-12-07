@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   bodyOf,
-  blockIdsOf,
+  blocksOf,
   countWords,
   embeddedPart,
   footnotesOf,
@@ -9,6 +9,7 @@ import {
   linkTargetsOf,
   moveSection,
   subpathLine,
+  withBlockId,
 } from "./outline";
 
 describe("outline", () => {
@@ -210,6 +211,39 @@ describe("outline", () => {
       null,
       null,
     ]);
-    expect(blockIdsOf(body)).toEqual(["intro", "foro"]);
+    expect(
+      blocksOf(body)
+        .map((block) => block.id)
+        .filter((id) => id !== null),
+    ).toEqual(["intro", "foro"]);
+  });
+
+  it("lists paragraphs and list items as blocks, skipping headings and code", () => {
+    // Arrange
+    const body =
+      "# Plan\n\nFirst idea\nstill first\n\n- item one\n- item two ^two\n\n```\ncode\n```\n";
+
+    // Act
+    const blocks = blocksOf(body);
+
+    // Assert
+    expect(blocks).toEqual([
+      { line: 3, text: "First idea still first", id: null },
+      { line: 5, text: "item one", id: null },
+      { line: 6, text: "item two", id: "two" },
+    ]);
+  });
+
+  it("appends a block id to the last line of a block after the frontmatter", () => {
+    // Arrange
+    const content = "---\ntags: [a]\n---\nFirst idea\nstill first\n";
+
+    // Act
+    const linked = withBlockId(content, 1, "abc123");
+
+    // Assert
+    expect(linked).toBe(
+      "---\ntags: [a]\n---\nFirst idea\nstill first ^abc123\n",
+    );
   });
 });

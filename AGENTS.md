@@ -437,7 +437,9 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   (`useVault.merge`); `note-composer:split-file` asks for a title and moves the selection to
   a new note, leaving `[[title]]` in its place.
 - Heading and block links: after `[[Note#` the editor suggests the note's headings, after
-  `[[Note#^` its block ids (`completeSubpath`); following `Note#Heading` or `Note#^id`
+  `[[Note#^` its blocks (`blocksOf`: paragraphs and list items); picking one without an id
+  appends a new ` ^abc123` to it (`withBlockId`, saved to the linked note or edited in place
+  for the open note) (`completeSubpath`); following `Note#Heading` or `Note#^id`
   (also `#Heading` in the same note) opens the note and reveals the line
   (`useReveal.revealIn`, settled by `NoteView` once the note is loaded).
 - Embedded notes: `![[Note]]`, `![[Note#Heading]]` and `![[Note#^block]]` leave an

@@ -4,7 +4,13 @@ import type {
   CompletionResult,
 } from "@codemirror/autocomplete";
 
-import { blockIdsOf, bodyOf, headingsOf } from "./outline";
+import {
+  blocksOf,
+  bodyOf,
+  headingsOf,
+  withBlockId,
+  type Block,
+} from "./outline";
 
 export const WIKILINK = /\[\[([^\]\n]+)\]\]/g;
 const OPEN_WIKILINK = /\[\[[^\]\n|#]*$/;
@@ -31,6 +37,8 @@ export function wikilinkReferenceAt(
 export async function completeSubpath(
   context: CompletionContext,
   read: (target: string) => Promise<string | null>,
+  write: (target: string, content: string) => Promise<void> = async () => {},
+  newId: () => string = randomBlockId,
 ): Promise<CompletionResult | null> {
   const match = context.matchBefore(OPEN_SUBPATH);
   const groups = match && OPEN_SUBPATH.exec(match.text);
@@ -38,19 +46,58 @@ export async function completeSubpath(
     return null;
   }
   const block = groups[2] === "^";
-  const content = await read((groups[1] ?? "").trim());
+  const target = (groups[1] ?? "").trim();
+  const content =
+    target === "" ? context.state.doc.toString() : await read(target);
   if (content === null) {
     return null;
   }
   const body = bodyOf(content);
-  const labels = block
-    ? blockIdsOf(body)
-    : headingsOf(body).map((heading) => heading.text);
   return {
     from: match.from + match.text.lastIndexOf(block ? "^" : "#") + 1,
     validFor: /^[^\]\n|#^]*$/,
-    options: labels.map((label) => ({ label })),
+    options: block
+      ? blocksOf(body).map((found) =>
+          blockOption(found, target, content, write, newId),
+        )
+      : headingsOf(body).map((heading) => ({ label: heading.text })),
   };
+}
+
+function blockOption(
+  block: Block,
+  target: string,
+  content: string,
+  write: (target: string, content: string) => Promise<void>,
+  newId: () => string,
+): Completion {
+  if (block.id !== null) {
+    return { label: block.id, detail: block.text };
+  }
+  return {
+    label: block.text,
+    apply: (editor, _completion, from, to) => {
+      const id = newId();
+      const changes = [{ from, to, insert: id }];
+      if (target === "") {
+        const offset =
+          content.split("\n").length - bodyOf(content).split("\n").length;
+        const line = editor.state.doc.line(offset + block.line + 1);
+        const end = line.from + line.text.trimEnd().length;
+        changes.push({ from: end, to: end, insert: ` ^${id}` });
+      } else {
+        void write(target, withBlockId(content, block.line, id));
+      }
+      editor.dispatch({
+        changes,
+        selection: { anchor: from + id.length },
+      });
+    },
+  };
+}
+
+function randomBlockId(): string {
+  return Math.random().toString(36).slice(2, 8).padEnd(6, "0");
 }
 
 export function completeNote(

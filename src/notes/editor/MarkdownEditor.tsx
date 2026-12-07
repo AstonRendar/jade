@@ -39,6 +39,7 @@ import { notesGateway } from "../gateway/notesGateway";
 import { useEditor } from "../store/editorStore";
 import { useHoverPreview } from "../store/hoverPreviewStore";
 import { useSlashCommands } from "../store/slashCommandStore";
+import { reportingErrors } from "../../shared/ui/notificationStore";
 import styles from "./NoteView.module.css";
 import { changesFolds, folding, foldedLines, restoreFolds } from "./folding";
 import { completeSlash } from "./slashCommands";
@@ -167,7 +168,7 @@ export function MarkdownEditor({
                   latest.current.notes,
                   latest.current.files,
                 ),
-              (context) => completeSubpath(context, readLinked),
+              (context) => completeSubpath(context, readLinked, writeLinked),
               (context) => completeTag(context, latest.current.tags),
               (context) =>
                 completeSlash(context, useSlashCommands.getState().commands),
@@ -417,6 +418,14 @@ async function readLinked(target: string): Promise<string | null> {
   }
   const [resolved] = await notesGateway.resolveLinks([target]);
   return resolved?.path ? notesGateway.readNote(resolved.path) : null;
+}
+
+async function writeLinked(target: string, content: string) {
+  const [resolved] = await notesGateway.resolveLinks([target]);
+  const path = resolved?.path;
+  if (path) {
+    await reportingErrors(() => notesGateway.saveNote(path, content));
+  }
 }
 
 function previewLinkUnder(event: MouseEvent, editor: EditorView): boolean {
