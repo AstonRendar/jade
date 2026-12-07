@@ -8,6 +8,7 @@ import { NoteView } from "../notes/editor/NoteView";
 import { notesGateway } from "../notes/gateway/notesGateway";
 import { useEditor } from "../notes/store/editorStore";
 import { useImages } from "../notes/store/imageStore";
+import { useTreeReveal } from "../notes/store/treeRevealStore";
 import { useVault } from "../notes/store/vaultStore";
 import { QuickSwitcher } from "../notes/ui/QuickSwitcher";
 import { useBookmarks } from "../notes/store/bookmarkStore";
@@ -100,6 +101,8 @@ export function AppShell() {
       }),
     [],
   );
+
+  useEffect(() => useTreeReveal.subscribe(() => setNavigationOpen(true)), []);
 
   useEffect(() => {
     if (selectedNote !== null) {

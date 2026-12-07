@@ -7,6 +7,7 @@ import { usePropertiesDisplay } from "../../notes/store/propertiesDisplayStore";
 import { usePropertyCatalog } from "../../notes/store/propertyStore";
 import { useReveal } from "../../notes/store/revealStore";
 import { useSearch } from "../../notes/store/searchStore";
+import { useTreeReveal } from "../../notes/store/treeRevealStore";
 import { useVault } from "../../notes/store/vaultStore";
 import { usePreferences } from "../../preferences/store/preferencesStore";
 import { useSync } from "../../sync/store/syncStore";
@@ -18,6 +19,7 @@ export function resetStores() {
   useVault.setState(useVault.getInitialState(), true);
   useBookmarks.setState(useBookmarks.getInitialState(), true);
   useReveal.setState(useReveal.getInitialState(), true);
+  useTreeReveal.setState(useTreeReveal.getInitialState(), true);
   useSearch.setState(useSearch.getInitialState(), true);
   usePropertiesDisplay.setState(usePropertiesDisplay.getInitialState(), true);
   usePropertyCatalog.setState(usePropertyCatalog.getInitialState(), true);

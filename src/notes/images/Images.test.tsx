@@ -16,6 +16,7 @@ import { NoteView } from "../editor/NoteView";
 import { Preview } from "../editor/Preview";
 import { useEditor } from "../store/editorStore";
 import { useImages } from "../store/imageStore";
+import { useTreeReveal } from "../store/treeRevealStore";
 import { useVault } from "../store/vaultStore";
 import { ImageView } from "./ImageView";
 
@@ -201,6 +202,13 @@ describe("images", () => {
     );
     fireEvent.contextMenu(image());
     await userEvent.click(
+      screen.getByRole("menuitem", { name: "Show in file tree" }),
+    );
+    await waitFor(() =>
+      expect(useTreeReveal.getState().request?.path).toBe("Recursos/torre.png"),
+    );
+    fireEvent.contextMenu(image());
+    await userEvent.click(
       screen.getByRole("menuitem", { name: "Delete image" }),
     );
     await userEvent.click(
@@ -212,6 +220,7 @@ describe("images", () => {
     // Assert
     expect(items).toEqual([
       "Open image",
+      "Show in file tree",
       "Copy link",
       "Rename image",
       "Delete image",

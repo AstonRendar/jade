@@ -1,6 +1,7 @@
 import { emit } from "@tauri-apps/api/event";
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -10,6 +11,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { useTreeReveal } from "../notes/store/treeRevealStore";
 import { useVault } from "../notes/store/vaultStore";
 import type { PreferencesView } from "../shared/bindings/PreferencesView";
 import type { RepositoryStatusView } from "../shared/bindings/RepositoryStatusView";
@@ -144,6 +146,22 @@ describe("navigation, history, sync and settings", () => {
     expect(
       await screen.findByRole("dialog", { name: "Insert template" }),
     ).toBeInTheDocument();
+  });
+
+  it("reveals a file in the tree, opening its folders", async () => {
+    // Arrange
+    await openVault();
+
+    // Act
+    act(() => useTreeReveal.getState().reveal("projects/plan.md"));
+
+    // Assert
+    const plan = await screen.findByRole("treeitem", { name: "plan" });
+    expect(plan).toHaveFocus();
+    expect(screen.getByRole("treeitem", { name: "projects" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
   });
 
   it("opens a base from the tree as a table and a note from the base", async () => {

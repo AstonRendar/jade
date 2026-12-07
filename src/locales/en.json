@@ -239,6 +239,7 @@
     "attach": "Insert image",
     "viewer": "Image",
     "open": "Open image",
+    "reveal": "Show in file tree",
     "copyLink": "Copy link",
     "rename": "Rename image",
     "delete": "Delete image"

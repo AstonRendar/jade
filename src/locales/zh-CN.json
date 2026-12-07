@@ -239,6 +239,7 @@
     "attach": "插入图片",
     "viewer": "图片",
     "open": "打开图片",
+    "reveal": "在文件树中显示",
     "copyLink": "复制链接",
     "rename": "重命名图片",
     "delete": "删除图片"
