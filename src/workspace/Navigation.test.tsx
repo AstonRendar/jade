@@ -340,7 +340,35 @@ describe("navigation, history, sync and settings", () => {
 
     // Assert
     await waitFor(() => expect(useVault.getState().selected).toBe("ideas.md"));
-    expect(called("notes_search")).toContainEqual({ query: "jade" });
+    expect(called("notes_search")).toContainEqual({
+      query: "jade",
+      order: "fileName",
+    });
+  });
+
+  it("searches again in the chosen order", async () => {
+    // Arrange
+    await openVault();
+    await userEvent.keyboard("{Meta>}{Shift>}f{/Shift}{/Meta}");
+    await userEvent.type(
+      screen.getByRole("searchbox", { name: "Search files and text…" }),
+      "jade",
+    );
+    await screen.findByRole("button", { name: /Notes about jade/ });
+
+    // Act
+    await userEvent.selectOptions(
+      screen.getByRole("combobox", { name: "Sort results" }),
+      "modifiedNewest",
+    );
+
+    // Assert
+    await waitFor(() =>
+      expect(called("notes_search")).toContainEqual({
+        query: "jade",
+        order: "modifiedNewest",
+      }),
+    );
   });
 
   it("finds files by name and opens them, also in a new tab", async () => {

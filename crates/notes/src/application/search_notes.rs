@@ -1,13 +1,27 @@
+use std::cmp::Reverse;
+
 use jade_shared::application::use_case::UseCase;
 
 use super::error::{vault_root, NotesError};
+use crate::domain::model::Note;
 use crate::domain::port::{DataFormat, NoteRepository};
 use crate::domain::service::{FileCatalog, Frontmatter, NoteSearch, SearchHit, SearchableNote};
-use crate::domain::value_object::SearchQuery;
+use crate::domain::value_object::{fold, SearchQuery, VaultRoot};
 
 pub struct SearchNotesRequest {
     pub vault_root: String,
     pub query: String,
+    pub order: SearchOrder,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SearchOrder {
+    FileName,
+    FileNameReverse,
+    ModifiedNewest,
+    ModifiedOldest,
+    CreatedNewest,
+    CreatedOldest,
 }
 
 pub struct SearchNotes<R, F> {
@@ -30,8 +44,7 @@ impl<R: NoteRepository, F: DataFormat> UseCase for SearchNotes<R, F> {
         let root = vault_root(&request.vault_root)?;
         let query = SearchQuery::parse(&request.query)?;
         let notes: Vec<SearchableNote> = self
-            .repository
-            .notes(&root)?
+            .sorted(&root, self.repository.notes(&root)?, request.order)?
             .into_iter()
             .map(|note| {
                 let frontmatter = Frontmatter::split(note.content())
@@ -50,4 +63,45 @@ impl<R: NoteRepository, F: DataFormat> UseCase for SearchNotes<R, F> {
             .collect();
         Ok(NoteSearch::default().search(&query, &notes))
     }
+}
+
+impl<R: NoteRepository, F: DataFormat> SearchNotes<R, F> {
+    fn sorted(
+        &self,
+        root: &VaultRoot,
+        notes: Vec<Note>,
+        order: SearchOrder,
+    ) -> Result<Vec<Note>, NotesError> {
+        let mut keyed = notes
+            .into_iter()
+            .map(|note| Ok((self.key(root, &note, order)?, note)))
+            .collect::<Result<Vec<_>, NotesError>>()?;
+        keyed.sort_by(|(left, _), (right, _)| left.cmp(right));
+        Ok(keyed.into_iter().map(|(_, note)| note).collect())
+    }
+
+    fn key(
+        &self,
+        root: &VaultRoot,
+        note: &Note,
+        order: SearchOrder,
+    ) -> Result<SortKey, NotesError> {
+        let name = || fold(note.path().title());
+        let metadata = || self.repository.metadata(root, note.path().as_vault_path());
+        Ok(match order {
+            SearchOrder::FileName => SortKey::Name(name()),
+            SearchOrder::FileNameReverse => SortKey::ReverseName(Reverse(name())),
+            SearchOrder::ModifiedNewest => SortKey::Time(-metadata()?.modified_ms),
+            SearchOrder::ModifiedOldest => SortKey::Time(metadata()?.modified_ms),
+            SearchOrder::CreatedNewest => SortKey::Time(-metadata()?.created_ms),
+            SearchOrder::CreatedOldest => SortKey::Time(metadata()?.created_ms),
+        })
+    }
+}
+
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+enum SortKey {
+    Name(String),
+    ReverseName(Reverse<String>),
+    Time(i64),
 }

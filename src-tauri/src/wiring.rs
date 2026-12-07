@@ -89,7 +89,8 @@ use crate::view_models::{
     EntryView, FollowedLinkView, InsertedTemplateView, MentionView, NewBookmarkView,
     NotePropertiesView, OutgoingMentionView, PreferencesView, PropertySummaryView,
     PropertyValueView, PropertyView, RepositoryStatusView, ResolvedLinkView, RevisionView,
-    SearchHitView, SyncReportView, TagView, TemplateInsertionView, VaultView, ViewEditView,
+    SearchHitView, SearchOrderView, SyncReportView, TagView, TemplateInsertionView, VaultView,
+    ViewEditView,
 };
 
 const HISTORY_LIMIT: usize = 100;
@@ -225,11 +226,16 @@ where
         )
     }
 
-    pub fn search(&self, query: &str) -> Result<Vec<SearchHitView>, ErrorView> {
+    pub fn search(
+        &self,
+        query: &str,
+        order: SearchOrderView,
+    ) -> Result<Vec<SearchHitView>, ErrorView> {
         let hits =
             SearchNotes::new(FsNoteRepository, YamlDataFormat).execute(SearchNotesRequest {
                 vault_root: self.vault()?,
                 query: query.to_string(),
+                order: order.into(),
             })?;
         Ok(hits.into_iter().map(SearchHitView::from).collect())
     }

@@ -1,3 +1,4 @@
+import type { SearchOrderView } from "../../shared/bindings/SearchOrderView";
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { SearchHitView } from "../../shared/bindings/SearchHitView";
@@ -24,15 +25,26 @@ type FileResult = {
 
 type HitGroup = { path: string; hits: SearchHitView[] };
 
+const SEARCH_ORDERS: SearchOrderView[] = [
+  "fileName",
+  "fileNameReverse",
+  "modifiedNewest",
+  "modifiedOldest",
+  "createdNewest",
+  "createdOldest",
+];
+
 export function SearchPanel() {
   const { t } = useTranslation();
   const entries = useVault((state) => state.entries);
   const query = useSearch((state) => state.query);
   const setQuery = useSearch((state) => state.setQuery);
-  const [found, setFound] = useState<{ query: string; hits: SearchHitView[] }>({
-    query: "",
-    hits: [],
-  });
+  const order = useSearch((state) => state.order);
+  const [found, setFound] = useState<{
+    query: string;
+    order: SearchOrderView;
+    hits: SearchHitView[];
+  }>({ query: "", order, hits: [] });
 
   useEffect(() => {
     if (query.trim() === "") {
@@ -40,11 +52,15 @@ export function SearchPanel() {
     }
     const timer = setTimeout(() => {
       void reportingErrors(async () =>
-        setFound({ query, hits: await notesGateway.search(query) }),
+        setFound({
+          query,
+          order,
+          hits: await notesGateway.search(query, order),
+        }),
       );
     }, SEARCH_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [query]);
+  }, [query, order]);
 
   const searching = query.trim() !== "";
   const files = searching
@@ -60,7 +76,7 @@ export function SearchPanel() {
         query,
       )
     : [];
-  const loading = searching && found.query !== query;
+  const loading = searching && (found.query !== query || found.order !== order);
   const groups = searching && !loading ? groupByFile(found.hits) : [];
 
   return (
@@ -128,6 +144,22 @@ export function SearchPanel() {
             </ul>
             <h3 className={styles.heading}>
               {t("search.content")}
+              <select
+                className={styles.order}
+                aria-label={t("search.order.label")}
+                value={order}
+                onChange={(event) =>
+                  useSearch
+                    .getState()
+                    .setOrder(event.currentTarget.value as SearchOrderView)
+                }
+              >
+                {SEARCH_ORDERS.map((option) => (
+                  <option key={option} value={option}>
+                    {t(`search.order.${option}`)}
+                  </option>
+                ))}
+              </select>
               {loading ? (
                 <span className={styles.count}>{t("search.searching")}</span>
               ) : (
@@ -266,7 +298,10 @@ function highlightText(text: string, query: string): ReactNode[] {
 export function searchedWords(query: string): string[] {
   const words: string[] = [];
   for (const match of query.matchAll(/(-?)(?:"([^"]+)"|([^\s()]+))/g)) {
-    const phrase = match[2] ?? match[3] ?? "";
+    const phrase = (match[2] ?? match[3] ?? "").replace(
+      /^(match-case|ignore-case|block|line|section|content):/,
+      "",
+    );
     const operator = /^[\w-]+:|^\[|^\/|^OR$/.test(phrase);
     if (match[1] === "" && phrase !== "" && !operator) {
       words.push(phrase);

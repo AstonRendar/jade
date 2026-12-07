@@ -9,7 +9,8 @@ use crate::view_models::{
     AttachmentView, BacklinkView, BaseTableView, BookmarkView, EmbeddedBaseView, EntryView,
     FollowedLinkView, InsertedTemplateView, MentionView, NewBookmarkView, NotePropertiesView,
     OutgoingMentionView, PreferencesView, PropertySummaryView, PropertyValueView, PropertyView,
-    ResolvedLinkView, SearchHitView, TagView, TemplateInsertionView, VaultView, ViewEditView,
+    ResolvedLinkView, SearchHitView, SearchOrderView, TagView, TemplateInsertionView, VaultView,
+    ViewEditView,
 };
 use crate::watcher::VaultWatcher;
 
@@ -121,8 +122,9 @@ pub async fn notes_delete_entry(
 pub async fn notes_search(
     jade: State<'_, Arc<AppJade>>,
     query: String,
+    order: SearchOrderView,
 ) -> Result<Vec<SearchHitView>, ErrorView> {
-    blocking(&jade, move |jade| jade.search(&query)).await
+    blocking(&jade, move |jade| jade.search(&query, order)).await
 }
 
 #[tauri::command]

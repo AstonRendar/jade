@@ -152,6 +152,51 @@ fn looks_for_terms_together_in_a_line_a_section_or_a_task() {
     );
 }
 
+#[test]
+fn looks_for_terms_together_in_a_block_and_matches_case_when_asked() {
+    // Arrange
+    let notes = vec![
+        note(
+            "a.md",
+            "Roma es
+bonita
+
+París también",
+        ),
+        note(
+            "b.md",
+            "Roma
+
+parís
+
+- HappyCat",
+        ),
+        note("c.md", "happycat roma"),
+    ];
+
+    // Act
+    let found = [
+        "block:(roma parís)",
+        "block:(roma bonita)",
+        "match-case:HappyCat",
+        "ignore-case:HAPPYCAT",
+        "match-case:/Happy\\w+/",
+    ]
+    .map(|raw| paths(&NoteSearch::default().search(&query(raw), &notes)));
+
+    // Assert
+    assert_eq!(
+        found,
+        [
+            Vec::<String>::new(),
+            vec!["a.md".to_string()],
+            vec!["b.md".to_string()],
+            vec!["b.md".to_string(), "c.md".to_string()],
+            vec!["b.md".to_string()],
+        ]
+    );
+}
+
 fn paths(hits: &[SearchHit]) -> Vec<String> {
     let mut paths: Vec<String> = hits
         .iter()

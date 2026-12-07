@@ -22,6 +22,7 @@ import type { PropertySummaryView } from "../../shared/bindings/PropertySummaryV
 import type { PropertyTypeView } from "../../shared/bindings/PropertyTypeView";
 import type { PropertyValueView } from "../../shared/bindings/PropertyValueView";
 import type { PropertyView } from "../../shared/bindings/PropertyView";
+import type { SearchOrderView } from "../../shared/bindings/SearchOrderView";
 import type { SearchHitView } from "../../shared/bindings/SearchHitView";
 import type { SyncReportView } from "../../shared/bindings/SyncReportView";
 import type { TagView } from "../../shared/bindings/TagView";
@@ -46,7 +47,8 @@ export const notesGateway = {
   mergeNote: (source: string, target: string) =>
     call<string>("notes_merge_note", { source, target }),
   readNote: (path: string) => call<string>("notes_read_note", { path }),
-  search: (query: string) => call<SearchHitView[]>("notes_search", { query }),
+  search: (query: string, order: SearchOrderView) =>
+    call<SearchHitView[]>("notes_search", { query, order }),
   listTemplates: () => call<string[]>("notes_list_templates"),
   insertTemplate: (insertion: TemplateInsertionView) =>
     call<InsertedTemplateView>("notes_insert_template", { insertion }),

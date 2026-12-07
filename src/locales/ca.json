@@ -262,7 +262,16 @@
     "files": "Fitxers",
     "content": "A les notes",
     "hint": "Escriu per trobar fitxers pel nom i notes pel text.",
-    "searching": "Cercant…"
+    "searching": "Cercant…",
+    "order": {
+      "label": "Ordena els resultats",
+      "fileName": "Nom (A a Z)",
+      "fileNameReverse": "Nom (Z a A)",
+      "modifiedNewest": "Modificació (recent primer)",
+      "modifiedOldest": "Modificació (antiga primer)",
+      "createdNewest": "Creació (recent primer)",
+      "createdOldest": "Creació (antiga primer)"
+    }
   },
   "images": {
     "attach": "Insereix una imatge",

@@ -229,9 +229,9 @@ jade/
   no `..`/absolute/empty components), `NotePath` (a `VaultPath` whose file name ends in
   `.md`; title derived from the file name), `WikiLink` (target, heading, alias, embed
   flag), `SearchQuery` (Obsidian's search syntax: words, `"phrases"`, `/regex/`, `-` to
-  exclude, `OR`, parentheses, `file:`, `path:`, `content:`, `line:`, `section:`, `tag:`/`#tag`,
-  `task:`, `task-todo:`, `task-done:`, `[property]` and `[property:value]`; Unicode- and
-  case-insensitive), `Data` (a parsed
+  exclude, `OR`, parentheses, `file:`, `path:`, `content:`, `line:`, `block:`, `section:`,
+  `tag:`/`#tag`, `task:`, `task-todo:`, `task-done:`, `[property]` and `[property:value]`;
+  Unicode- and case-insensitive unless `match-case:`), `Data` (a parsed
   YAML document: null, boolean, number, text, list, map), `Expression` (the Bases
   expression language, parsed with operator precedence), `PropertyType` (Obsidian's
   property types, read from `.obsidian/types.json` or inferred from the value),
@@ -276,7 +276,7 @@ jade/
   vault directly inside a given container: the app storage on mobile), `ListVaultEntries`, `ReadNote`, `SaveNote`, `CreateNote`,
   `CreateFolder`, `RenameEntry` (always updates links to the moved notes in the whole
   vault — decision of 2026-11-22), `DeleteEntry`, `SearchNotes` (the notes the query matches, with their lines that
-  contain a searched term, or their title), `MergeNote` (appends a note's body to another, joins their properties,
+  contain a searched term, or their title; sorted by `SearchOrder`: name, modified or created time), `MergeNote` (appends a note's body to another, joins their properties,
   points its links to the other and deletes it), `FindBacklinks`,
   `FindUnlinkedMentions` (whole-word mentions of the title, ignoring case, outside
   frontmatter, code and links), `LinkMention` (turns one into `[[Title]]`, or

@@ -2,7 +2,7 @@ use cucumber::gherkin::Step;
 use cucumber::{then, when};
 use jade_notes::application::error::NotesError;
 use jade_notes::application::list_tags::{ListTags, ListTagsRequest};
-use jade_notes::application::search_notes::{SearchNotes, SearchNotesRequest};
+use jade_notes::application::search_notes::{SearchNotes, SearchNotesRequest, SearchOrder};
 use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
 use jade_shared::application::use_case::UseCase;
 
@@ -14,6 +14,7 @@ fn the_vault_is_searched(world: &mut NotesWorld, query: String) {
     let result = SearchNotes::new(FsNoteRepository, YamlDataFormat).execute(SearchNotesRequest {
         vault_root: world.root(),
         query,
+        order: SearchOrder::FileName,
     });
     world.hits = world.record(result).unwrap_or_default();
 }

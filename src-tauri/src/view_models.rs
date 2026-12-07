@@ -8,6 +8,7 @@ use jade_notes::application::read_properties::NoteProperties;
 use jade_notes::application::resolve_files::ResolvedFile;
 use jade_notes::application::resolve_links::ResolvedLink;
 use jade_notes::application::save_attachment::SavedAttachment;
+use jade_notes::application::search_notes::SearchOrder;
 use jade_notes::domain::model::Bookmark;
 use jade_notes::domain::model::{
     Cell, EntryKind, FilterSettings, SortSetting, TableColumn, TableRow, VaultEntry, ViewEdit,
@@ -870,6 +871,31 @@ impl From<SavedAttachment> for AttachmentView {
         Self {
             path: saved.path.as_str().to_string(),
             link: saved.link,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub enum SearchOrderView {
+    FileName,
+    FileNameReverse,
+    ModifiedNewest,
+    ModifiedOldest,
+    CreatedNewest,
+    CreatedOldest,
+}
+
+impl From<SearchOrderView> for SearchOrder {
+    fn from(order: SearchOrderView) -> Self {
+        match order {
+            SearchOrderView::FileName => Self::FileName,
+            SearchOrderView::FileNameReverse => Self::FileNameReverse,
+            SearchOrderView::ModifiedNewest => Self::ModifiedNewest,
+            SearchOrderView::ModifiedOldest => Self::ModifiedOldest,
+            SearchOrderView::CreatedNewest => Self::CreatedNewest,
+            SearchOrderView::CreatedOldest => Self::CreatedOldest,
         }
     }
 }

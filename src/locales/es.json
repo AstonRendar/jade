@@ -262,7 +262,16 @@
     "files": "Archivos",
     "content": "En las notas",
     "hint": "Escribe para encontrar archivos por su nombre y notas por su texto.",
-    "searching": "Buscando…"
+    "searching": "Buscando…",
+    "order": {
+      "label": "Ordenar resultados",
+      "fileName": "Nombre (A a Z)",
+      "fileNameReverse": "Nombre (Z a A)",
+      "modifiedNewest": "Modificación (reciente primero)",
+      "modifiedOldest": "Modificación (antigua primero)",
+      "createdNewest": "Creación (reciente primero)",
+      "createdOldest": "Creación (antigua primero)"
+    }
   },
   "images": {
     "attach": "Insertar imagen",

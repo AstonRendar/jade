@@ -262,7 +262,16 @@
     "files": "Files",
     "content": "In notes",
     "hint": "Type to find files by name and notes by their text.",
-    "searching": "Searching…"
+    "searching": "Searching…",
+    "order": {
+      "label": "Sort results",
+      "fileName": "File name (A to Z)",
+      "fileNameReverse": "File name (Z to A)",
+      "modifiedNewest": "Modified time (new to old)",
+      "modifiedOldest": "Modified time (old to new)",
+      "createdNewest": "Created time (new to old)",
+      "createdOldest": "Created time (old to new)"
+    }
   },
   "images": {
     "attach": "Insert image",

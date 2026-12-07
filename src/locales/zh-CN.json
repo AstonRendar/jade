@@ -262,7 +262,16 @@
     "files": "文件",
     "content": "笔记内容",
     "hint": "输入以按名称查找文件，或按文本查找笔记。",
-    "searching": "正在搜索…"
+    "searching": "正在搜索…",
+    "order": {
+      "label": "结果排序",
+      "fileName": "文件名（A 到 Z）",
+      "fileNameReverse": "文件名（Z 到 A）",
+      "modifiedNewest": "修改时间（新到旧）",
+      "modifiedOldest": "修改时间（旧到新）",
+      "createdNewest": "创建时间（新到旧）",
+      "createdOldest": "创建时间（旧到新）"
+    }
   },
   "images": {
     "attach": "插入图片",
