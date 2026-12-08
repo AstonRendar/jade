@@ -4,6 +4,7 @@ mod bookmark_steps;
 mod command_palette_steps;
 mod dated_note_steps;
 mod editor_setting_steps;
+mod files_and_links_steps;
 mod graph_steps;
 mod hotkey_steps;
 mod link_steps;
