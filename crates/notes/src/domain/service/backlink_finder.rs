@@ -31,7 +31,10 @@ fn backlinks_from(note: &Note, target: &NotePath, resolver: &LinkResolver) -> Ve
         let already_listed = backlinks
             .last()
             .is_some_and(|last| last.line == located.line);
-        let points_to_target = resolver.resolve(located.link.target()).as_ref() == Some(target);
+        let points_to_target = resolver
+            .resolve_from(note.path().as_vault_path(), located.link.target())
+            .as_ref()
+            == Some(target);
         if points_to_target && !already_listed {
             backlinks.push(Backlink {
                 source: note.path().clone(),

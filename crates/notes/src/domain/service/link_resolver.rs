@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::domain::value_object::{fold, NotePath};
+use crate::domain::value_object::{fold, is_relative, join_relative, NotePath, VaultPath};
 
 const EXTENSION: &str = ".md";
 
@@ -39,6 +39,17 @@ impl LinkResolver {
         } else {
             note.without_extension()
         }
+    }
+
+    /// Like Obsidian: first the path read from the folder of `source`, then (unless it starts
+    /// with `./` or `../`) as `resolve` does.
+    pub fn resolve_from(&self, source: &VaultPath, target: &str) -> Option<NotePath> {
+        let beside = join_relative(source, target)
+            .and_then(|path| self.by_path.get(&target_key(&path)).cloned());
+        if beside.is_some() || is_relative(target) {
+            return beside;
+        }
+        self.resolve(target)
     }
 
     pub fn resolve(&self, target: &str) -> Option<NotePath> {
