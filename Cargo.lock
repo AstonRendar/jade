@@ -2415,7 +2415,7 @@ checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
 name = "jade"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "cucumber",
  "git2",
@@ -2437,7 +2437,7 @@ dependencies = [
 
 [[package]]
 name = "jade-notes"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "chrono",
  "cucumber",
@@ -2453,7 +2453,7 @@ dependencies = [
 
 [[package]]
 name = "jade-preferences"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "cucumber",
  "jade-shared",
@@ -2467,14 +2467,14 @@ dependencies = [
 
 [[package]]
 name = "jade-shared"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "tempfile",
 ]
 
 [[package]]
 name = "jade-sync"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "android-native-keyring-store",
  "apple-native-keyring-store",
