@@ -1,7 +1,7 @@
 use super::error::NotesError;
 use crate::domain::port::{DataFormat, NoteRepository, NoteRepositoryError};
 use crate::domain::service::JsonWriter;
-use crate::domain::value_object::{Data, VaultPath, VaultRoot};
+use crate::domain::value_object::{Data, FilesAndLinks, VaultPath, VaultRoot};
 
 pub(crate) const APP_SETTINGS: &str = ".obsidian/app.json";
 pub(crate) const COMMAND_PALETTE_SETTINGS: &str = ".obsidian/command-palette.json";
@@ -81,4 +81,17 @@ fn rewrite(
     edit(&mut settings);
     let json = JsonWriter.write(&Data::Map(settings));
     Ok(repository.write_bytes(root, &path, json.as_bytes())?)
+}
+
+pub(crate) fn new_note_folder(
+    repository: &impl NoteRepository,
+    format: &impl DataFormat,
+    root: &VaultRoot,
+    from: Option<&str>,
+) -> Option<VaultPath> {
+    let settings = read(repository, format, root, APP_SETTINGS);
+    let from = from.and_then(|path| VaultPath::parse(path).ok());
+    FilesAndLinks::from_settings(&settings)
+        .new_file_location()
+        .folder_for(from.as_ref())
 }

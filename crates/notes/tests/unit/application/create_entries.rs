@@ -5,7 +5,10 @@ use jade_notes::application::error::NotesError;
 use jade_shared::application::use_case::UseCase;
 use mockall::predicate::eq;
 
-use crate::support::mocks::MockNoteRepository;
+use jade_notes::domain::port::NoteRepositoryError;
+use jade_notes::domain::value_object::Data;
+
+use crate::support::mocks::{MockDataFormat, MockNoteRepository};
 use crate::support::mothers::{NoteMother, VAULT};
 
 #[test]
@@ -16,7 +19,8 @@ fn creates_an_empty_note_inside_a_folder() {
     expect_empty_note_written(&mut repository, "projects/Plan.md");
 
     // Act
-    let created = CreateNote::new(repository).execute(note_request(Some("projects"), "Plan"));
+    let created = CreateNote::new(repository, MockDataFormat::new())
+        .execute(note_request(Some("projects"), "Plan"));
 
     // Assert
     assert_eq!(created, Ok(NoteMother::path("projects/Plan.md")));
@@ -27,9 +31,11 @@ fn refuses_to_overwrite_an_existing_note() {
     // Arrange
     let mut repository = MockNoteRepository::new();
     given_entry_exists(&mut repository, true);
+    given_no_settings(&mut repository);
 
     // Act
-    let result = CreateNote::new(repository).execute(note_request(None, "Ideas"));
+    let result =
+        CreateNote::new(repository, MockDataFormat::new()).execute(note_request(None, "Ideas"));
 
     // Assert
     assert_eq!(
@@ -43,13 +49,34 @@ fn refuses_to_overwrite_an_existing_note() {
 #[test]
 fn rejects_titles_with_separators() {
     // Arrange
-    let repository = MockNoteRepository::new();
+    let mut repository = MockNoteRepository::new();
+    given_no_settings(&mut repository);
 
     // Act
-    let result = CreateNote::new(repository).execute(note_request(None, "a/b"));
+    let result =
+        CreateNote::new(repository, MockDataFormat::new()).execute(note_request(None, "a/b"));
 
     // Assert
     assert!(matches!(result, Err(NotesError::InvalidPath(_))));
+}
+
+#[test]
+fn places_a_note_without_a_folder_where_new_notes_go() {
+    // Arrange
+    let mut repository = MockNoteRepository::new();
+    given_entry_exists(&mut repository, false);
+    given_the_settings(&mut repository);
+    expect_empty_note_written(&mut repository, "Lore/Ideas.md");
+
+    // Act
+    let created = CreateNote::new(repository, given_new_notes_go_next_to_the_current_one())
+        .execute(CreateNoteRequest {
+            from: Some("Lore/Torre.md".to_string()),
+            ..note_request(None, "Ideas")
+        });
+
+    // Assert
+    assert_eq!(created, Ok(NoteMother::path("Lore/Ideas.md")));
 }
 
 #[test]
@@ -143,6 +170,7 @@ fn note_request(folder: Option<&str>, title: &str) -> CreateNoteRequest {
         vault_root: VAULT.to_string(),
         folder: folder.map(str::to_string),
         title: title.to_string(),
+        from: None,
     }
 }
 
@@ -157,6 +185,30 @@ fn given_entry_exists(repository: &mut MockNoteRepository, exists: bool) {
     repository
         .expect_entry_exists()
         .returning(move |_, _| Ok(exists));
+}
+
+fn given_no_settings(repository: &mut MockNoteRepository) {
+    repository
+        .expect_read_text()
+        .returning(|_, path| Err(NoteRepositoryError::NotFound(path.clone())));
+}
+
+fn given_the_settings(repository: &mut MockNoteRepository) {
+    repository
+        .expect_read_text()
+        .withf(|_, path| path.as_str() == ".obsidian/app.json")
+        .returning(|_, _| Ok("settings".to_string()));
+}
+
+fn given_new_notes_go_next_to_the_current_one() -> MockDataFormat {
+    let mut format = MockDataFormat::new();
+    format.expect_parse().returning(|_| {
+        Ok(Data::Map(vec![(
+            "newFileLocation".to_string(),
+            Data::Text("current".to_string()),
+        )]))
+    });
+    format
 }
 
 fn expect_empty_note_written(repository: &mut MockNoteRepository, path: &str) {

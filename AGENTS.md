@@ -285,7 +285,8 @@ jade/
   (`src-tauri/src/watcher.rs`), not part of the domain.
 - Use cases: `CreateBase` (a `.base` file with one table view), `ListBookmarks`, `AddBookmark`, `RemoveBookmark`, `MoveBookmark` (before a
   position or at the end of a group), `OpenVault`, `CreateVault` (a new folder inside a parent), `DeleteVault` (only a
-  vault directly inside a given container: the app storage on mobile), `ListVaultEntries`, `ReadNote`, `SaveNote`, `CreateNote`,
+  vault directly inside a given container: the app storage on mobile), `ListVaultEntries`, `ReadNote`, `SaveNote`, `CreateNote` (without a folder, where
+  `newFileLocation` says, next to the note it was asked from for `current`),
   `CreateFolder`, `RenameEntry` (always updates links to the moved notes in the whole
   vault — decision of 2026-11-22), `DeleteEntry`, `SearchNotes` (the notes the query matches, with their lines that
   contain a searched term, or their title; sorted by `SearchOrder`: name, modified or created time), `MergeNote` (appends a note's body to another, joins their properties,
@@ -295,7 +296,8 @@ jade/
   `[[Title|text]]` when the text differs; `false` when it is no longer there),
   `FindOutgoingMentions` (titles of other notes named in a note's text, longest first,
   with the link that would replace each),
-  `ResolveLinks`, `FollowLink` (creates the note if missing), `TakeSnapshot` (after every save
+  `ResolveLinks`, `FollowLink` (creates the note if missing: where the link points when it names
+  a folder, else where new notes go), `TakeSnapshot` (after every save
   through the app, best effort: skipped within the interval or when unchanged, and deletes the
   note's expired snapshots), `ListSnapshots` (by note path, newest first), `ReadSnapshot`, `QueryBase` (one view of a
   `.base` file or a ` ```base ` code block over every file in the vault, with `this` the file
@@ -601,7 +603,7 @@ Auto-save to disk 600 ms after the last keystroke.
   sign-in through a GitHub App with device flow comes in phase 8.
   Credential callbacks give up after 2 attempts to avoid libgit2 retry loops.
 - Wikilink syntax supported: `[[Target]]`, `[[Target|Alias]]`, `[[Target#Heading]]`,
-  `![[Embed]]`. Following a missing link creates the note at the vault root.
+  `![[Embed]]`. Following a missing link creates the note where new notes go (Files and links).
 
 ## 7. Testing
 

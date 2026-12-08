@@ -10,16 +10,26 @@ use jade_notes::application::find_unlinked_mentions::{
 use jade_notes::application::follow_link::{FollowLink, FollowLinkRequest};
 use jade_notes::application::link_mention::{LinkMention, LinkMentionRequest};
 use jade_notes::application::resolve_links::{ResolveLinks, ResolveLinksRequest};
-use jade_notes::infrastructure::FsNoteRepository;
+use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
 use jade_shared::application::use_case::UseCase;
 
 use crate::world::NotesWorld;
 
 #[when(expr = "the link {string} is followed")]
 fn a_link_is_followed(world: &mut NotesWorld, target: String) {
-    let result = FollowLink::new(FsNoteRepository).execute(FollowLinkRequest {
+    follow(world, target, None);
+}
+
+#[when(expr = "the link {string} is followed from {string}")]
+fn a_link_is_followed_from(world: &mut NotesWorld, target: String, from: String) {
+    follow(world, target, Some(from));
+}
+
+fn follow(world: &mut NotesWorld, target: String, from: Option<String>) {
+    let result = FollowLink::new(FsNoteRepository, YamlDataFormat).execute(FollowLinkRequest {
         vault_root: world.root(),
         target,
+        from,
     });
     world.followed = world.record(result);
 }

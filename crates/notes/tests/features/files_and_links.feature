@@ -28,3 +28,21 @@ Feature: Files and links settings
         "trashOption": "local"
       }
       """
+
+  Scenario: New notes and missing links go to the folder the settings name
+    Given the file ".obsidian/app.json" contains:
+      """
+      {"newFileLocation": "folder", "newFileFolderPath": "Inbox"}
+      """
+    When a note titled "Ideas" is created
+    And the link "Someday" is followed from "Lore/Torre.md"
+    Then the vault lists the note "Inbox/Ideas.md"
+    And the followed note is "Inbox/Someday.md"
+
+  Scenario: A link with a folder is created where it points
+    Given the file ".obsidian/app.json" contains:
+      """
+      {"newFileLocation": "current"}
+      """
+    When the link "Archive/Old" is followed from "Lore/Torre.md"
+    Then the followed note is "Archive/Old.md"

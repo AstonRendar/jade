@@ -105,7 +105,7 @@ describe("Workspace", () => {
     // Assert
     await waitFor(() =>
       expect(called("notes_create_note")).toEqual([
-        { folder: "projects", title: "Roadmap" },
+        { folder: "projects", title: "Roadmap", from: null },
       ]),
     );
   });
