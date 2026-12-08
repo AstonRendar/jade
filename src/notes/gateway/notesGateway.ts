@@ -44,8 +44,8 @@ export const notesGateway = {
   listEntries: () => call<EntryView[]>("notes_list_entries"),
   createBase: (folder: string | null, name: string) =>
     call<string>("notes_create_base", { folder, name }),
-  createNote: (folder: string | null, title: string) =>
-    call<string>("notes_create_note", { folder, title }),
+  createNote: (folder: string | null, title: string, from: string | null) =>
+    call<string>("notes_create_note", { folder, title, from }),
   createFolder: (path: string) => call<string>("notes_create_folder", { path }),
   renameEntry: (from: string, to: string) =>
     call<string>("notes_rename_entry", { from, to }),
@@ -140,8 +140,8 @@ export const notesGateway = {
     call<FollowedLinkView>("notes_open_daily_note", { date, hour, minute }),
   createUniqueNote: (date: string, hour: number, minute: number) =>
     call<FollowedLinkView>("notes_create_unique_note", { date, hour, minute }),
-  followLink: (target: string) =>
-    call<FollowedLinkView>("notes_follow_link", { target }),
+  followLink: (target: string, from: string | null) =>
+    call<FollowedLinkView>("notes_follow_link", { target, from }),
   acknowledgeFlush: (id: number) =>
     call<null>("editor_flush_completed", { id }),
   onFlushRequested: (handler: (id: number) => void): Promise<UnlistenFn> =>

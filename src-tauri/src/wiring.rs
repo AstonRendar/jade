@@ -219,13 +219,20 @@ where
         )
     }
 
-    pub fn create_note(&self, folder: Option<String>, title: &str) -> Result<String, ErrorView> {
+    pub fn create_note(
+        &self,
+        folder: Option<String>,
+        title: &str,
+        from: Option<String>,
+    ) -> Result<String, ErrorView> {
         let _exclusive = self.exclusive()?;
-        let path = CreateNote::new(FsNoteRepository).execute(CreateNoteRequest {
-            vault_root: self.vault()?,
-            folder,
-            title: title.to_string(),
-        })?;
+        let path =
+            CreateNote::new(FsNoteRepository, YamlDataFormat).execute(CreateNoteRequest {
+                vault_root: self.vault()?,
+                folder,
+                title: title.to_string(),
+                from,
+            })?;
         Ok(path.as_str().to_string())
     }
 
@@ -768,12 +775,18 @@ where
         })
     }
 
-    pub fn follow_link(&self, target: &str) -> Result<FollowedLinkView, ErrorView> {
+    pub fn follow_link(
+        &self,
+        target: &str,
+        from: Option<String>,
+    ) -> Result<FollowedLinkView, ErrorView> {
         let _exclusive = self.exclusive()?;
-        let followed = FollowLink::new(FsNoteRepository).execute(FollowLinkRequest {
-            vault_root: self.vault()?,
-            target: target.to_string(),
-        })?;
+        let followed =
+            FollowLink::new(FsNoteRepository, YamlDataFormat).execute(FollowLinkRequest {
+                vault_root: self.vault()?,
+                target: target.to_string(),
+                from,
+            })?;
         Ok(followed.into())
     }
 

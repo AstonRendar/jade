@@ -17,9 +17,19 @@ use crate::world::NotesWorld;
 
 #[when(expr = "the link {string} is followed")]
 fn a_link_is_followed(world: &mut NotesWorld, target: String) {
-    let result = FollowLink::new(FsNoteRepository).execute(FollowLinkRequest {
+    follow(world, target, None);
+}
+
+#[when(expr = "the link {string} is followed from {string}")]
+fn a_link_is_followed_from(world: &mut NotesWorld, target: String, from: String) {
+    follow(world, target, Some(from));
+}
+
+fn follow(world: &mut NotesWorld, target: String, from: Option<String>) {
+    let result = FollowLink::new(FsNoteRepository, YamlDataFormat).execute(FollowLinkRequest {
         vault_root: world.root(),
         target,
+        from,
     });
     world.followed = world.record(result);
 }

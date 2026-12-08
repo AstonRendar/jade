@@ -201,7 +201,7 @@ export function NoteView() {
     });
   const extract = (selection: Selection, title: string) =>
     void reportingErrors(async () => {
-      const created = await notesGateway.createNote(null, title);
+      const created = await notesGateway.createNote(null, title, path);
       await notesGateway.saveNote(created, selection.text);
       const name = created.split("/").pop()?.replace(/\.md$/i, "") ?? title;
       const current = useEditor.getState().draft.slice(bodyStart);

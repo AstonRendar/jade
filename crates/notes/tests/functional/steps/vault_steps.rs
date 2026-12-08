@@ -153,10 +153,11 @@ fn fails_because_move_is_invalid(world: &mut NotesWorld) {
 }
 
 fn create_note(world: &mut NotesWorld, folder: Option<String>, title: String) {
-    let result = CreateNote::new(FsNoteRepository).execute(CreateNoteRequest {
+    let result = CreateNote::new(FsNoteRepository, YamlDataFormat).execute(CreateNoteRequest {
         vault_root: world.root(),
         folder,
         title,
+        from: None,
     });
     world.record(result);
 }

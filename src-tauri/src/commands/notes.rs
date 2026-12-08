@@ -81,8 +81,9 @@ pub async fn notes_create_note(
     jade: State<'_, Arc<AppJade>>,
     folder: Option<String>,
     title: String,
+    from: Option<String>,
 ) -> Result<String, ErrorView> {
-    blocking(&jade, move |jade| jade.create_note(folder, &title)).await
+    blocking(&jade, move |jade| jade.create_note(folder, &title, from)).await
 }
 
 #[tauri::command]
@@ -452,8 +453,9 @@ pub async fn notes_insert_template(
 pub async fn notes_follow_link(
     jade: State<'_, Arc<AppJade>>,
     target: String,
+    from: Option<String>,
 ) -> Result<FollowedLinkView, ErrorView> {
-    blocking(&jade, move |jade| jade.follow_link(&target)).await
+    blocking(&jade, move |jade| jade.follow_link(&target, from)).await
 }
 
 #[tauri::command]

@@ -12,7 +12,7 @@ export function followLink(reference: string) {
     const current = useEditor.getState().path;
     let path = current;
     if (target.trim() !== "" || current === null) {
-      const followed = await notesGateway.followLink(target);
+      const followed = await notesGateway.followLink(target, current);
       if (followed.created) {
         await useVault.getState().refresh();
       }
