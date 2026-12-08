@@ -88,6 +88,8 @@ export const notesGateway = {
     call<ResolvedLinkView[]>("notes_resolve_links", { targets, from }),
   resolveFiles: (targets: string[], from: string | null = null) =>
     call<ResolvedLinkView[]>("notes_resolve_files", { targets, from }),
+  writeLink: (from: string, target: string, embed = false) =>
+    call<string>("notes_write_link", { from, target, embed }),
   saveAttachment: (note: string, fileName: string, content: Uint8Array) =>
     call<AttachmentView>("notes_save_attachment", content, {
       headers: {

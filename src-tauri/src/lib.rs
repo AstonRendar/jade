@@ -98,6 +98,7 @@ pub fn run() {
             notes::notes_find_unlinked_mentions,
             notes::notes_find_outgoing_mentions,
             notes::notes_link_mention,
+            notes::notes_write_link,
             notes::notes_resolve_links,
             notes::notes_follow_link,
             notes::notes_open_daily_note,

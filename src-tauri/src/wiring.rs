@@ -67,6 +67,7 @@ use jade_notes::application::set_properties_display::{
 };
 use jade_notes::application::set_property_type::{SetPropertyType, SetPropertyTypeRequest};
 use jade_notes::application::take_snapshot::{TakeSnapshot, TakeSnapshotRequest};
+use jade_notes::application::write_link::{WriteLink, WriteLinkRequest};
 use jade_notes::application::write_properties::{WriteProperties, WritePropertiesRequest};
 use jade_notes::domain::port::SystemTrash;
 use jade_notes::infrastructure::{
@@ -337,12 +338,13 @@ where
         path: &str,
         content: &str,
     ) -> Result<Vec<OutgoingMentionView>, ErrorView> {
-        let mentions =
-            FindOutgoingMentions::new(FsNoteRepository).execute(FindOutgoingMentionsRequest {
+        let mentions = FindOutgoingMentions::new(FsNoteRepository, YamlDataFormat).execute(
+            FindOutgoingMentionsRequest {
                 vault_root: self.vault()?,
                 path: path.to_string(),
                 content: content.to_string(),
-            })?;
+            },
+        )?;
         Ok(mentions
             .into_iter()
             .map(|mention| OutgoingMentionView::new(mention, content))
@@ -357,7 +359,7 @@ where
     ) -> Result<bool, ErrorView> {
         let _exclusive = self.exclusive()?;
         Ok(
-            LinkMention::new(FsNoteRepository).execute(LinkMentionRequest {
+            LinkMention::new(FsNoteRepository, YamlDataFormat).execute(LinkMentionRequest {
                 vault_root: self.vault()?,
                 source: source.to_string(),
                 target: target.to_string(),
@@ -689,6 +691,17 @@ where
             from,
         })?;
         Ok(links.into_iter().map(ResolvedLinkView::from).collect())
+    }
+
+    pub fn write_link(&self, from: &str, target: &str, embed: bool) -> Result<String, ErrorView> {
+        Ok(
+            WriteLink::new(FsNoteRepository, YamlDataFormat).execute(WriteLinkRequest {
+                vault_root: self.vault()?,
+                from: from.to_string(),
+                target: target.to_string(),
+                embed,
+            })?,
+        )
     }
 
     pub fn resolve_files(

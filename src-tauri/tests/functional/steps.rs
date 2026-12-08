@@ -714,6 +714,21 @@ fn the_image_resolves(
     assert_eq!(resolved[0].path.as_deref(), Some(path.as_str()));
 }
 
+#[then(expr = "the app on {string} writes a link from {string} to {string} as {string}")]
+fn the_app_writes_a_link(
+    world: &mut AppWorld,
+    device: String,
+    from: String,
+    target: String,
+    link: String,
+) {
+    let written = world
+        .app(&device)
+        .write_link(&from, &target, false)
+        .expect("the link is written");
+    assert_eq!(written, link);
+}
+
 #[then(expr = "the app on {string} lists the template {string}")]
 fn the_app_lists_a_template(world: &mut AppWorld, device: String, path: String) {
     let templates = world

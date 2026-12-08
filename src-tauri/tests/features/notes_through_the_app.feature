@@ -82,7 +82,11 @@ Feature: Notes and history through the app
 
   Scenario: Pasting an image into a note
     When the app on "laptop" attaches "Pasted image.png" to "a.md"
-    Then the image is linked as "Pasted image.png" and "Pasted image.png" resolves to "Pasted image.png" on "laptop"
+    Then the image is linked as "![[Pasted image.png]]" and "Pasted image.png" resolves to "Pasted image.png" on "laptop"
+
+  Scenario: Writing a new link
+    Given the app on "laptop" saves "Lugares/Roma.md" with "ciudad"
+    Then the app on "laptop" writes a link from "a.md" to "Lugares/Roma.md" as "[[Roma]]"
 
   Scenario: Bookmarking a note and removing the bookmark
     When the app on "laptop" bookmarks "a.md"

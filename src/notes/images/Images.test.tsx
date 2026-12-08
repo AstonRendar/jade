@@ -46,7 +46,7 @@ describe("images", () => {
         }
         if (command === "notes_save_attachment") {
           saved.push((args as unknown as Uint8Array).length);
-          return { path: "Recursos/foto.png", link: "foto.png" };
+          return { path: "Recursos/foto.png", link: "![[foto.png]]" };
         }
         if (command === "notes_read_note") {
           return note;

@@ -30,6 +30,6 @@ pub use note_path::{InvalidNotePathError, NotePath};
 pub use properties_display::PropertiesDisplay;
 pub use property_type::PropertyType;
 pub use search_query::{EmptySearchQueryError, SearchDocument, SearchQuery};
-pub use vault_path::{is_relative, join_relative, InvalidVaultPathError, VaultPath};
+pub use vault_path::{is_relative, join_relative, relative_path, InvalidVaultPathError, VaultPath};
 pub use vault_root::{InvalidVaultRootError, VaultRoot};
 pub use wiki_link::{EmptyWikiLinkTargetError, WikiLink};

@@ -134,6 +134,9 @@ describe("NoteView", () => {
           created.push(values);
           return `${values.title as string}.md`;
         }
+        if (command === "notes_write_link") {
+          return `[${values.target as string}](${values.target as string})`;
+        }
         if (command === "notes_save_note") {
           saved.push(values);
           return null;
@@ -246,7 +249,9 @@ describe("NoteView", () => {
 
     // Assert
     await waitFor(() =>
-      expect(useEditor.getState().draft).toBe("# Ideas\n\n[[Visto]] [[Plan]]."),
+      expect(useEditor.getState().draft).toBe(
+        "# Ideas\n\n[Visto.md](Visto.md) [[Plan]].",
+      ),
     );
     expect(created).toEqual([
       { folder: null, title: "Visto", from: "ideas.md" },

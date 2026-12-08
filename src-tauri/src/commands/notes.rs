@@ -415,6 +415,16 @@ pub async fn notes_resolve_links(
 }
 
 #[tauri::command]
+pub async fn notes_write_link(
+    jade: State<'_, Arc<AppJade>>,
+    from: String,
+    target: String,
+    embed: bool,
+) -> Result<String, ErrorView> {
+    blocking(&jade, move |jade| jade.write_link(&from, &target, embed)).await
+}
+
+#[tauri::command]
 pub async fn notes_open_daily_note(
     jade: State<'_, Arc<AppJade>>,
     date: String,

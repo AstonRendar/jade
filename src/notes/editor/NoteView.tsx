@@ -203,12 +203,10 @@ export function NoteView() {
     void reportingErrors(async () => {
       const created = await notesGateway.createNote(null, title, path);
       await notesGateway.saveNote(created, selection.text);
-      const name = created.split("/").pop()?.replace(/\.md$/i, "") ?? title;
+      const link = await notesGateway.writeLink(path, created);
       const current = useEditor.getState().draft.slice(bodyStart);
       editBody(
-        current.slice(0, selection.from) +
-          `[[${name}]]` +
-          current.slice(selection.to),
+        current.slice(0, selection.from) + link + current.slice(selection.to),
       );
       await useVault.getState().refresh();
     });

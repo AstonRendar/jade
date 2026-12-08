@@ -10,6 +10,7 @@ use jade_notes::application::find_unlinked_mentions::{
 use jade_notes::application::follow_link::{FollowLink, FollowLinkRequest};
 use jade_notes::application::link_mention::{LinkMention, LinkMentionRequest};
 use jade_notes::application::resolve_links::{ResolveLinks, ResolveLinksRequest};
+use jade_notes::application::write_link::{WriteLink, WriteLinkRequest};
 use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
 use jade_shared::application::use_case::UseCase;
 
@@ -152,7 +153,7 @@ fn the_unlinked_mentions_are(world: &mut NotesWorld, step: &Step) {
 #[when(expr = "the unlinked mention {int} is linked")]
 fn the_unlinked_mention_is_linked(world: &mut NotesWorld, position: usize) {
     let mention = world.mentions[position - 1].clone();
-    let result = LinkMention::new(FsNoteRepository).execute(LinkMentionRequest {
+    let result = LinkMention::new(FsNoteRepository, YamlDataFormat).execute(LinkMentionRequest {
         vault_root: world.root(),
         source: mention.source.as_str().to_string(),
         target: world.mentioned.clone().expect("mentions were requested"),
@@ -168,7 +169,7 @@ fn the_mention_was_not_linked(world: &mut NotesWorld) {
 
 #[when(expr = "the outgoing mentions of {string} with the text {string} are requested")]
 fn outgoing_mentions_are_requested(world: &mut NotesWorld, path: String, content: String) {
-    world.outgoing = FindOutgoingMentions::new(FsNoteRepository)
+    world.outgoing = FindOutgoingMentions::new(FsNoteRepository, YamlDataFormat)
         .execute(FindOutgoingMentionsRequest {
             vault_root: world.root(),
             path,
@@ -191,4 +192,17 @@ fn the_outgoing_mentions_are(world: &mut NotesWorld, step: &Step) {
         })
         .collect();
     assert_eq!(actual, table_rows(step));
+}
+
+#[then(expr = "a new link from {string} to {string} is {string}")]
+fn a_new_link_is(world: &mut NotesWorld, from: String, target: String, link: String) {
+    let written = WriteLink::new(FsNoteRepository, YamlDataFormat)
+        .execute(WriteLinkRequest {
+            vault_root: world.root(),
+            from,
+            target,
+            embed: false,
+        })
+        .expect("the link is written");
+    assert_eq!(written, link);
 }

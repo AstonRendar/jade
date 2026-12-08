@@ -1,8 +1,9 @@
 use std::ops::Range;
 
+use super::link_writer::percent_encoded;
 use super::wiki_link_parser::LocatedLink;
 use super::{LinkResolver, WikiLinkParser};
-use crate::domain::value_object::{is_relative, NotePath};
+use crate::domain::value_object::{is_relative, relative_path, NotePath};
 
 const EXTENSION: &str = ".md";
 
@@ -76,7 +77,12 @@ fn link_text(
 ) -> String {
     let original = located.link.target();
     let path = if is_relative(original) {
-        relative_path(source, target)
+        let path = relative_path(source.as_vault_path(), target.without_extension());
+        if path.starts_with("../") {
+            path
+        } else {
+            format!("./{path}")
+        }
     } else {
         let title_is_enough = after.resolve(target.title()).as_ref() == Some(target);
         if original.contains('/') || !title_is_enough {
@@ -96,36 +102,4 @@ fn link_text(
     } else {
         path
     }
-}
-
-fn relative_path(source: &NotePath, target: &NotePath) -> String {
-    let folder: Vec<&str> = source
-        .as_str()
-        .rsplit_once('/')
-        .map_or(Vec::new(), |(folder, _)| folder.split('/').collect());
-    let target_parts: Vec<&str> = target.without_extension().split('/').collect();
-    let shared = folder
-        .iter()
-        .zip(&target_parts)
-        .take_while(|(left, right)| left == right)
-        .count();
-    let up = folder.len() - shared;
-    let down = target_parts[shared..].join("/");
-    if up == 0 {
-        format!("./{down}")
-    } else {
-        format!("{}{down}", "../".repeat(up))
-    }
-}
-
-fn percent_encoded(path: &str) -> String {
-    path.bytes()
-        .map(|byte| {
-            if byte.is_ascii_alphanumeric() || b"/._-~".contains(&byte) {
-                (byte as char).to_string()
-            } else {
-                format!("%{byte:02X}")
-            }
-        })
-        .collect()
 }
