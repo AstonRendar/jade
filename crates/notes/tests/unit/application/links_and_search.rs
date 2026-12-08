@@ -3,7 +3,9 @@ use jade_notes::application::find_backlinks::{FindBacklinks, FindBacklinksReques
 use jade_notes::application::resolve_links::{ResolveLinks, ResolveLinksRequest, ResolvedLink};
 use jade_notes::application::search_notes::{SearchNotes, SearchNotesRequest, SearchOrder};
 use jade_notes::domain::model::FileMetadata;
+use jade_notes::domain::port::NoteRepositoryError;
 use jade_notes::domain::service::Backlink;
+use jade_notes::domain::value_object::Data;
 use jade_shared::application::use_case::UseCase;
 
 use crate::support::mocks::{MockDataFormat, MockNoteRepository};
@@ -102,6 +104,43 @@ fn searches_every_note() {
 }
 
 #[test]
+fn skips_excluded_notes() {
+    // Arrange
+    let mut repository = MockNoteRepository::new();
+    repository.expect_notes().return_once(|_| {
+        Ok(vec![
+            NoteMother::note("Archive/a.md", "jade"),
+            NoteMother::note("b.md", "jade"),
+        ])
+    });
+    repository
+        .expect_read_text()
+        .returning(|_, _| Ok("settings".to_string()));
+    let mut format = MockDataFormat::new();
+    format.expect_parse().returning(|_| {
+        Ok(Data::Map(vec![(
+            "userIgnoreFilters".to_string(),
+            Data::List(vec![Data::Text("Archive/".to_string())]),
+        )]))
+    });
+
+    // Act
+    let hits = SearchNotes::new(repository, format)
+        .execute(SearchNotesRequest {
+            vault_root: VAULT.to_string(),
+            query: "jade".to_string(),
+            order: SearchOrder::FileName,
+        })
+        .expect("search succeeds");
+
+    // Assert
+    assert_eq!(
+        hits.iter().map(|hit| hit.path.as_str()).collect::<Vec<_>>(),
+        vec!["b.md"]
+    );
+}
+
+#[test]
 fn sorts_the_hits_by_name_or_by_modified_and_created_time() {
     // Arrange
     let orders = [
@@ -164,6 +203,9 @@ fn sorts_the_hits_by_name_or_by_modified_and_created_time() {
 
 fn given_notes(repository: &mut MockNoteRepository, notes: Vec<jade_notes::domain::model::Note>) {
     repository.expect_notes().return_once(move |_| Ok(notes));
+    repository
+        .expect_read_text()
+        .returning(|_, path| Err(NoteRepositoryError::NotFound(path.clone())));
 }
 
 fn given_note_paths(

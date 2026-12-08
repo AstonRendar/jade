@@ -10,7 +10,7 @@ use jade_notes::application::find_unlinked_mentions::{
 use jade_notes::application::follow_link::{FollowLink, FollowLinkRequest};
 use jade_notes::application::link_mention::{LinkMention, LinkMentionRequest};
 use jade_notes::application::resolve_links::{ResolveLinks, ResolveLinksRequest};
-use jade_notes::infrastructure::FsNoteRepository;
+use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
 use jade_shared::application::use_case::UseCase;
 
 use crate::world::NotesWorld;
@@ -113,7 +113,7 @@ fn resolution(world: &NotesWorld, target: &str) -> Option<String> {
 
 #[when(expr = "the unlinked mentions of {string} are requested")]
 fn unlinked_mentions_are_requested(world: &mut NotesWorld, path: String) {
-    world.mentions = FindUnlinkedMentions::new(FsNoteRepository)
+    world.mentions = FindUnlinkedMentions::new(FsNoteRepository, YamlDataFormat)
         .execute(FindUnlinkedMentionsRequest {
             vault_root: world.root(),
             path: path.clone(),

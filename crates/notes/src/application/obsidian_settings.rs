@@ -1,7 +1,7 @@
 use super::error::NotesError;
 use crate::domain::port::{DataFormat, NoteRepository, NoteRepositoryError};
 use crate::domain::service::JsonWriter;
-use crate::domain::value_object::{Data, VaultPath, VaultRoot};
+use crate::domain::value_object::{Data, ExcludedFiles, FilesAndLinks, VaultPath, VaultRoot};
 
 pub(crate) const APP_SETTINGS: &str = ".obsidian/app.json";
 pub(crate) const COMMAND_PALETTE_SETTINGS: &str = ".obsidian/command-palette.json";
@@ -17,6 +17,14 @@ pub(crate) fn read(
         .and_then(|path| repository.read_text(root, &path).ok())
         .and_then(|text| format.parse(&text).ok())
         .unwrap_or(Data::Null)
+}
+
+pub(crate) fn excluded_files(
+    repository: &impl NoteRepository,
+    format: &impl DataFormat,
+    root: &VaultRoot,
+) -> ExcludedFiles {
+    FilesAndLinks::from_settings(&read(repository, format, root, APP_SETTINGS)).excluded_files()
 }
 
 pub(crate) const HOTKEY_SETTINGS: &str = ".obsidian/hotkeys.json";
