@@ -29,6 +29,7 @@ fn resolves_each_target_to_a_vault_file() {
     let resolved = ResolveFiles::new(repository).execute(ResolveFilesRequest {
         vault_root: VAULT.to_string(),
         targets: vec!["Portada.webp".to_string(), "Nope.png".to_string()],
+        from: None,
     });
 
     // Assert

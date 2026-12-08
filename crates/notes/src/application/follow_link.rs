@@ -5,7 +5,7 @@ use super::obsidian_settings;
 use crate::domain::model::EntryKind;
 use crate::domain::port::{DataFormat, NoteRepository};
 use crate::domain::service::LinkResolver;
-use crate::domain::value_object::{NotePath, VaultPath};
+use crate::domain::value_object::{is_relative, join_relative, NotePath, VaultPath};
 
 const EXTENSION: &str = ".md";
 
@@ -47,13 +47,27 @@ impl<R: NoteRepository, F: DataFormat> UseCase for FollowLink<R, F> {
             .filter(|entry| entry.kind == EntryKind::Note)
             .filter_map(|entry| NotePath::from_vault_path(entry.path).ok())
             .collect();
-        if let Some(note) = LinkResolver::new(&paths).resolve(&request.target) {
+        let from = request
+            .from
+            .as_deref()
+            .and_then(|from| VaultPath::parse(from).ok());
+        let resolver = LinkResolver::new(&paths);
+        let resolved = match &from {
+            Some(from) => resolver.resolve_from(from, &request.target),
+            None => resolver.resolve(&request.target),
+        };
+        if let Some(note) = resolved {
             return Ok(FollowedLink {
                 note,
                 created: false,
             });
         }
-        let target = request.target.trim();
+        let target = match &from {
+            Some(from) if is_relative(&request.target) => join_relative(from, &request.target)
+                .ok_or_else(|| NotesError::InvalidPath(request.target.clone()))?,
+            _ => request.target.trim().to_string(),
+        };
+        let target = target.as_str();
         let folder = if target.contains('/') {
             None
         } else {

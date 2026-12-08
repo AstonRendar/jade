@@ -4,11 +4,13 @@ use super::error::{vault_root, NotesError};
 use crate::domain::model::EntryKind;
 use crate::domain::port::NoteRepository;
 use crate::domain::service::LinkResolver;
-use crate::domain::value_object::NotePath;
+use crate::domain::value_object::{NotePath, VaultPath};
 
 pub struct ResolveLinksRequest {
     pub vault_root: String,
     pub targets: Vec<String>,
+    /// The note the links are in, for paths written relative to it.
+    pub from: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -34,6 +36,10 @@ impl<R: NoteRepository> UseCase for ResolveLinks<R> {
 
     fn execute(&self, request: Self::Request) -> Result<Self::Response, Self::Error> {
         let root = vault_root(&request.vault_root)?;
+        let from = request
+            .from
+            .as_deref()
+            .and_then(|from| VaultPath::parse(from).ok());
         let paths: Vec<NotePath> = self
             .repository
             .list(&root)?
@@ -46,7 +52,10 @@ impl<R: NoteRepository> UseCase for ResolveLinks<R> {
             .targets
             .into_iter()
             .map(|target| ResolvedLink {
-                note: resolver.resolve(&target),
+                note: match &from {
+                    Some(from) => resolver.resolve_from(from, &target),
+                    None => resolver.resolve(&target),
+                },
                 target,
             })
             .collect())

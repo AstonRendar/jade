@@ -32,6 +32,7 @@ fn a_target_resolves(world: &mut NotesWorld, target: String, path: String) {
         .execute(ResolveFilesRequest {
             vault_root: world.root(),
             targets: vec![target],
+            from: None,
         })
         .expect("targets resolve");
     assert_eq!(

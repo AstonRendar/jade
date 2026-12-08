@@ -80,7 +80,8 @@ fn rejects_targets_that_cannot_be_a_note() {
     given_notes(&mut repository, &[]);
 
     // Act
-    let result = FollowLink::new(repository, MockDataFormat::new()).execute(request("../outside"));
+    let result =
+        FollowLink::new(repository, MockDataFormat::new()).execute(request("../../outside"));
 
     // Assert
     assert!(matches!(result, Err(NotesError::InvalidPath(_))));

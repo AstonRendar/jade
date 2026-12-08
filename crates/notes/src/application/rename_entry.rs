@@ -29,7 +29,8 @@ impl<R: NoteRepository> RenameEntry<R> {
     ) -> Result<(), NotesError> {
         let before: Vec<NotePath> = notes.iter().map(|note| note.path().clone()).collect();
         for note in notes {
-            if let Some(content) = LinkRewriter.rewrite(note.content(), moves, &before) {
+            if let Some(content) = LinkRewriter.rewrite(note.path(), note.content(), moves, &before)
+            {
                 let location = moves
                     .iter()
                     .find(|note_move| &note_move.from == note.path())
