@@ -25,6 +25,25 @@ pub fn join_relative(source: &VaultPath, target: &str) -> Option<String> {
     Some(parts.join("/"))
 }
 
+/// `target` (a vault path) as seen from the folder of `source`: `../` for each folder up.
+pub fn relative_path(source: &VaultPath, target: &str) -> String {
+    let folder: Vec<&str> = source
+        .as_str()
+        .rsplit_once('/')
+        .map_or(Vec::new(), |(folder, _)| folder.split('/').collect());
+    let target_parts: Vec<&str> = target.split('/').collect();
+    let shared = folder
+        .iter()
+        .zip(&target_parts[..target_parts.len() - 1])
+        .take_while(|(left, right)| left == right)
+        .count();
+    format!(
+        "{}{}",
+        "../".repeat(folder.len() - shared),
+        target_parts[shared..].join("/")
+    )
+}
+
 /// A target written explicitly relative to its note: `./…` or `../…`.
 pub fn is_relative(target: &str) -> bool {
     let target = target.trim();
