@@ -691,7 +691,8 @@ main.rs, scheduler.rs, watcher.rs}` (their pure helpers are still unit tested). 
   PR with squash.
 - Semver; the version is kept in sync in `package.json`, the workspace `Cargo.toml` and
   `tauri.conf.json`.
-- CI (GitHub Actions): on PR → `make check` on ubuntu, macOS and Windows. `release.yml`: on tag `v*` → `tauri-action` builds macOS (universal `.dmg`),
+- CI (GitHub Actions): on PR → `make check` on ubuntu, macOS and Windows, and `cargo check` of the
+  shell for Android (arm64) so mobile-only compile errors do not wait for a release. `release.yml`: on tag `v*` → `tauri-action` builds macOS (universal `.dmg`),
   Linux (`.deb`, `.rpm`, AppImage, built on Ubuntu 22.04 for older glibc) and Windows (`.msi`,
   NSIS `.exe`) and publishes the release; then a debug arm64 Android APK is attached to
   it. Run manually (`workflow_dispatch`) → the same installers as downloadable
