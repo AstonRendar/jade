@@ -2,7 +2,7 @@ import { CompletionContext } from "@codemirror/autocomplete";
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   completeNote,
   completeSubpath,
@@ -117,7 +117,10 @@ describe("completeNote", () => {
     const context = contextAt("see [[Pl");
 
     // Act
-    const result = completeNote(context, ["projects/Plan.md", "Ideas.md"]);
+    const result = completeNote(context, noLink, [
+      "projects/Plan.md",
+      "Ideas.md",
+    ]);
 
     // Assert
     expect(result?.from).toBe(6);
@@ -136,6 +139,7 @@ describe("completeNote", () => {
     // Act
     const result = completeNote(
       context,
+      noLink,
       ["Plan.md"],
       ["Plan.md", "assets/plano.png"],
     );
@@ -152,48 +156,64 @@ describe("completeNote", () => {
     const context = contextAt("plain text");
 
     // Act
-    const result = completeNote(context, ["Plan.md"]);
+    const result = completeNote(context, noLink, ["Plan.md"]);
 
     // Assert
     expect(result).toBeNull();
   });
 
-  it("closes the link when inserting a title", () => {
+  it("replaces the typed link with the one the core writes", async () => {
     // Arrange
     const view = new EditorView({
-      state: EditorState.create({ doc: "see [[Pl" }),
+      state: EditorState.create({ doc: "see [[Pl and more" }),
     });
+    const link = vi.fn(async () => "[Plan](projects/Plan.md)");
     const [option] =
-      completeNote(contextAt("see [[Pl"), ["Plan.md"])?.options ?? [];
+      completeNote(contextAt("see [[Pl"), link, ["projects/Plan.md"])
+        ?.options ?? [];
 
     // Act
     if (option && typeof option.apply === "function") {
       option.apply(view, option, 6, 8);
     }
+    await waitFor(() => expect(link).toHaveBeenCalled());
+    await Promise.resolve();
 
     // Assert
-    expect(view.state.doc.toString()).toBe("see [[Plan]]");
+    expect(link).toHaveBeenCalledWith("projects/Plan.md", false);
+    expect(view.state.doc.toString()).toBe(
+      "see [Plan](projects/Plan.md) and more",
+    );
+    expect(view.state.selection.main.head).toBe(28);
     view.destroy();
   });
 
-  it("does not duplicate an already closed link", () => {
+  it("replaces an already closed link and its embed mark", async () => {
     // Arrange
     const view = new EditorView({
-      state: EditorState.create({ doc: "see [[Pl]]" }),
+      state: EditorState.create({ doc: "see ![[pl]]" }),
     });
+    const link = vi.fn(async () => "![[assets/plano.png]]");
     const [option] =
-      completeNote(contextAt("see [[Pl"), ["Plan.md"])?.options ?? [];
+      completeNote(contextAt("see ![[pl"), link, [], ["assets/plano.png"])
+        ?.options ?? [];
 
     // Act
     if (option && typeof option.apply === "function") {
-      option.apply(view, option, 6, 8);
+      option.apply(view, option, 7, 9);
     }
+    await waitFor(() =>
+      expect(view.state.doc.toString()).toBe("see ![[assets/plano.png]]"),
+    );
 
     // Assert
-    expect(view.state.doc.toString()).toBe("see [[Plan]]");
-    view.destroy();
+    expect(link).toHaveBeenCalledWith("assets/plano.png", true);
   });
 });
+
+async function noLink(): Promise<string> {
+  return "";
+}
 
 function contextAt(text: string): CompletionContext {
   return new CompletionContext(

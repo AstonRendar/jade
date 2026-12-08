@@ -181,6 +181,7 @@ export function MarkdownEditor({
               (context) =>
                 completeNote(
                   context,
+                  writeLink,
                   latest.current.notes,
                   latest.current.files,
                 ),
@@ -455,6 +456,10 @@ function openMenu(
       ),
   });
   return true;
+}
+
+function writeLink(target: string, embed: boolean): Promise<string> {
+  return notesGateway.writeLink(useEditor.getState().path ?? "", target, embed);
 }
 
 async function readLinked(target: string): Promise<string | null> {

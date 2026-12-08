@@ -100,8 +100,11 @@ function randomBlockId(): string {
   return Math.random().toString(36).slice(2, 8).padEnd(6, "0");
 }
 
+export type LinkWriter = (target: string, embed: boolean) => Promise<string>;
+
 export function completeNote(
   context: CompletionContext,
+  link: LinkWriter,
   notes: string[],
   files: string[] = notes,
 ): CompletionResult | null {
@@ -113,11 +116,17 @@ export function completeNote(
   return {
     from: match.from + 2,
     validFor: /^[^\]\n|#]*$/,
-    options: (embed ? files : notes).map(noteOption),
+    options: (embed ? files : notes).map((path) =>
+      noteOption(path, embed, link),
+    ),
   };
 }
 
-function noteOption(path: string): Completion {
+function noteOption(
+  path: string,
+  embed: boolean,
+  link: LinkWriter,
+): Completion {
   const title = path.slice(path.lastIndexOf("/") + 1).replace(/\.md$/i, "");
   const folder = path.includes("/")
     ? path.slice(0, path.lastIndexOf("/"))
@@ -126,11 +135,17 @@ function noteOption(path: string): Completion {
     label: title,
     detail: folder,
     apply: (editor, _completion, from, to) => {
-      const closed = editor.state.sliceDoc(to, to + 2) === "]]";
-      const insert = closed ? title : `${title}]]`;
-      editor.dispatch({
-        changes: { from, to, insert },
-        selection: { anchor: from + insert.length + (closed ? 2 : 0) },
+      const start = from - (embed ? 3 : 2);
+      const end = editor.state.sliceDoc(to, to + 2) === "]]" ? to + 2 : to;
+      const typed = editor.state.sliceDoc(start, end);
+      void link(path, embed).then((text) => {
+        if (editor.state.sliceDoc(start, end) !== typed) {
+          return;
+        }
+        editor.dispatch({
+          changes: { from: start, to: end, insert: text },
+          selection: { anchor: start + text.length },
+        });
       });
     },
   };
