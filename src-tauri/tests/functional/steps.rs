@@ -760,3 +760,14 @@ fn the_app_creates_a_base(world: &mut AppWorld, device: String, name: String) {
         .create_base(None, &name)
         .expect("the base is created");
 }
+
+#[then(expr = "the snapshot of {string} on {string} reads {string}")]
+fn the_snapshot_reads(world: &mut AppWorld, path: String, device: String, content: String) {
+    let app = world.app(&device);
+    let snapshots = app.list_snapshots().expect("snapshots are listed");
+    let snapshot = snapshots
+        .iter()
+        .find(|snapshot| snapshot.path == path)
+        .expect("the note has a snapshot");
+    assert_eq!(app.read_snapshot(&path, snapshot.taken_at), Ok(content));
+}

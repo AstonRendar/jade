@@ -1,5 +1,5 @@
 use crate::domain::model::InvalidBookmarksError;
-use crate::domain::port::NoteRepositoryError;
+use crate::domain::port::{NoteRepositoryError, SnapshotStoreError};
 use crate::domain::value_object::{
     EmptySearchQueryError, InvalidNotePathError, InvalidVaultPathError, InvalidVaultRootError,
     VaultPath, VaultRoot,
@@ -31,6 +31,8 @@ pub enum NotesError {
     InvalidBookmarks(String),
     #[error("invalid settings: {0}")]
     InvalidSettings(String),
+    #[error("snapshot not found")]
+    SnapshotNotFound,
     #[error("storage failure: {0}")]
     Storage(String),
 }
@@ -70,6 +72,15 @@ impl From<NoteRepositoryError> for NotesError {
         match error {
             NoteRepositoryError::NotFound(path) => Self::NotFound(path),
             NoteRepositoryError::Io(message) => Self::Storage(message),
+        }
+    }
+}
+
+impl From<SnapshotStoreError> for NotesError {
+    fn from(error: SnapshotStoreError) -> Self {
+        match error {
+            SnapshotStoreError::NotFound => Self::SnapshotNotFound,
+            SnapshotStoreError::Io(message) => Self::Storage(message),
         }
     }
 }

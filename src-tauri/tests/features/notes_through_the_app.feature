@@ -111,3 +111,8 @@ Feature: Notes and history through the app
   Scenario: Forgetting a recent vault
     When the app on "laptop" forgets the folder "notes"
     Then "laptop" remembers no vaults
+
+  Scenario: Recovering a deleted note from its snapshot
+    When the app on "laptop" saves "a.md" with "first draft"
+    And the app on "laptop" deletes "a.md"
+    Then the snapshot of "a.md" on "laptop" reads "first draft"

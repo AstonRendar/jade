@@ -400,5 +400,14 @@
     "save": "Guardar y borrar la copia",
     "banner": "Copia en conflicto de «{{original}}».",
     "compare": "Comparar y fusionar"
+  },
+  "recovery": {
+    "title": "Recuperación de archivos",
+    "open": "Abrir la recuperación de archivos",
+    "filter": "Filtrar notas",
+    "empty": "Aún no hay instantáneas.",
+    "deleted": "eliminada",
+    "choose": "Elige una instantánea.",
+    "restore": "Restaurar"
   }
 }

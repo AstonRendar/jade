@@ -9,8 +9,8 @@ use crate::view_models::{
     AttachmentView, BacklinkView, BaseTableView, BookmarkView, EmbeddedBaseView, EntryView,
     FollowedLinkView, GraphView, InsertedTemplateView, MentionView, NewBookmarkView,
     NotePropertiesView, OutgoingMentionView, PreferencesView, PropertySummaryView,
-    PropertyValueView, PropertyView, ResolvedLinkView, SearchHitView, SearchOrderView, TagView,
-    TemplateInsertionView, VaultView, ViewEditView,
+    PropertyValueView, PropertyView, ResolvedLinkView, SearchHitView, SearchOrderView,
+    SnapshotView, TagView, TemplateInsertionView, VaultView, ViewEditView,
 };
 use crate::watcher::VaultWatcher;
 
@@ -295,6 +295,22 @@ pub async fn notes_query_embedded_base(
         jade.query_embedded_base(&note, base, view)
     })
     .await
+}
+
+#[tauri::command]
+pub async fn notes_list_snapshots(
+    jade: State<'_, Arc<AppJade>>,
+) -> Result<Vec<SnapshotView>, ErrorView> {
+    blocking(&jade, |jade| jade.list_snapshots()).await
+}
+
+#[tauri::command]
+pub async fn notes_read_snapshot(
+    jade: State<'_, Arc<AppJade>>,
+    path: String,
+    taken_at: i64,
+) -> Result<String, ErrorView> {
+    blocking(&jade, move |jade| jade.read_snapshot(&path, taken_at)).await
 }
 
 #[tauri::command]

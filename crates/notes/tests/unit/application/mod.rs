@@ -18,4 +18,5 @@ mod rename_entry;
 mod rename_property;
 mod set_note_property;
 mod set_property_type;
+mod snapshots;
 mod templates;

@@ -24,6 +24,7 @@ use jade_notes::application::insert_template::{InsertTemplate, InsertTemplateReq
 use jade_notes::application::link_mention::{LinkMention, LinkMentionRequest};
 use jade_notes::application::list_bookmarks::{ListBookmarks, ListBookmarksRequest};
 use jade_notes::application::list_properties::{ListProperties, ListPropertiesRequest};
+use jade_notes::application::list_snapshots::{ListSnapshots, ListSnapshotsRequest};
 use jade_notes::application::list_tags::{ListTags, ListTagsRequest};
 use jade_notes::application::list_templates::{ListTemplates, ListTemplatesRequest};
 use jade_notes::application::list_vault_entries::{ListVaultEntries, ListVaultEntriesRequest};
@@ -42,6 +43,7 @@ use jade_notes::application::read_properties::{ReadProperties, ReadPropertiesReq
 use jade_notes::application::read_properties_display::{
     ReadPropertiesDisplay, ReadPropertiesDisplayRequest,
 };
+use jade_notes::application::read_snapshot::{ReadSnapshot, ReadSnapshotRequest};
 use jade_notes::application::remove_bookmark::{RemoveBookmark, RemoveBookmarkRequest};
 use jade_notes::application::rename_entry::{RenameEntry, RenameEntryRequest};
 use jade_notes::application::rename_property::{RenameProperty, RenamePropertyRequest};
@@ -56,8 +58,11 @@ use jade_notes::application::set_properties_display::{
     SetPropertiesDisplay, SetPropertiesDisplayRequest,
 };
 use jade_notes::application::set_property_type::{SetPropertyType, SetPropertyTypeRequest};
+use jade_notes::application::take_snapshot::{TakeSnapshot, TakeSnapshotRequest};
 use jade_notes::application::write_properties::{WriteProperties, WritePropertiesRequest};
-use jade_notes::infrastructure::{FsNoteRepository, SystemClock as NotesClock, YamlDataFormat};
+use jade_notes::infrastructure::{
+    FsNoteRepository, FsSnapshotStore, SystemClock as NotesClock, YamlDataFormat,
+};
 use jade_preferences::application::forget_vault::{ForgetVault, ForgetVaultRequest};
 use jade_preferences::application::get_preferences::GetPreferences;
 use jade_preferences::application::remember_command::{RememberCommand, RememberCommandRequest};
@@ -90,14 +95,15 @@ use crate::view_models::{
     EntryView, FollowedLinkView, GraphView, InsertedTemplateView, MentionView, NewBookmarkView,
     NotePropertiesView, OutgoingMentionView, PreferencesView, PropertySummaryView,
     PropertyValueView, PropertyView, RepositoryStatusView, ResolvedLinkView, RevisionView,
-    SearchHitView, SearchOrderView, SyncReportView, TagView, TemplateInsertionView, VaultView,
-    ViewEditView,
+    SearchHitView, SearchOrderView, SnapshotView, SyncReportView, TagView, TemplateInsertionView,
+    VaultView, ViewEditView,
 };
 
 const HISTORY_LIMIT: usize = 100;
 
 pub struct Jade<C, K, D> {
     preferences: JsonFilePreferencesRepository,
+    snapshots: FsSnapshotStore,
     credentials: C,
     clock: K,
     device: D,
@@ -111,9 +117,16 @@ where
     K: Clock,
     D: DeviceInfo,
 {
-    pub fn new(preferences_file: PathBuf, credentials: C, clock: K, device: D) -> Self {
+    pub fn new(
+        preferences_file: PathBuf,
+        snapshots_folder: PathBuf,
+        credentials: C,
+        clock: K,
+        device: D,
+    ) -> Self {
         Self {
             preferences: JsonFilePreferencesRepository::new(preferences_file),
+            snapshots: FsSnapshotStore::new(snapshots_folder),
             credentials,
             clock,
             device,
@@ -161,11 +174,41 @@ where
 
     pub fn save_note(&self, path: &str, content: &str) -> Result<(), ErrorView> {
         let _exclusive = self.exclusive()?;
-        Ok(SaveNote::new(FsNoteRepository).execute(SaveNoteRequest {
-            vault_root: self.vault()?,
+        let vault_root = self.vault()?;
+        SaveNote::new(FsNoteRepository).execute(SaveNoteRequest {
+            vault_root: vault_root.clone(),
             path: path.to_string(),
             content: content.to_string(),
-        })?)
+        })?;
+        self.keep_snapshot(vault_root, path, content);
+        Ok(())
+    }
+
+    fn keep_snapshot(&self, vault_root: String, path: &str, content: &str) {
+        let _ =
+            TakeSnapshot::new(self.snapshots.clone(), NotesClock).execute(TakeSnapshotRequest {
+                vault_root,
+                path: path.to_string(),
+                content: content.to_string(),
+            });
+    }
+
+    pub fn list_snapshots(&self) -> Result<Vec<SnapshotView>, ErrorView> {
+        let snapshots =
+            ListSnapshots::new(self.snapshots.clone()).execute(ListSnapshotsRequest {
+                vault_root: self.vault()?,
+            })?;
+        Ok(snapshots.into_iter().map(SnapshotView::from).collect())
+    }
+
+    pub fn read_snapshot(&self, path: &str, taken_at: i64) -> Result<String, ErrorView> {
+        Ok(
+            ReadSnapshot::new(self.snapshots.clone()).execute(ReadSnapshotRequest {
+                vault_root: self.vault()?,
+                path: path.to_string(),
+                taken_at,
+            })?,
+        )
     }
 
     pub fn create_note(&self, folder: Option<String>, title: &str) -> Result<String, ErrorView> {

@@ -61,9 +61,11 @@ impl AppWorld {
 
     pub fn app(&mut self, device: &str) -> &TestApp {
         let preferences = self.path(&format!("config/{device}/preferences.json"));
+        let snapshots = self.path(&format!("data/{device}/snapshots"));
         self.apps.entry(device.to_string()).or_insert_with(|| {
             Jade::new(
                 preferences,
+                snapshots,
                 InMemoryCredentialStore::default(),
                 FixedClock,
                 NamedDevice(device.to_string()),

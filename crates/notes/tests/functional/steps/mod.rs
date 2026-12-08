@@ -7,5 +7,6 @@ mod graph_steps;
 mod link_steps;
 mod property_steps;
 mod search_steps;
+mod snapshot_steps;
 mod template_steps;
 mod vault_steps;

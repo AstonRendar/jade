@@ -1,5 +1,8 @@
-use jade_notes::domain::model::{FileMetadata, Note, VaultEntry};
-use jade_notes::domain::port::{DataFormat, DataFormatError, NoteRepository, NoteRepositoryError};
+use jade_notes::domain::model::{FileMetadata, Note, Snapshot, VaultEntry};
+use jade_notes::domain::port::{
+    DataFormat, DataFormatError, NoteRepository, NoteRepositoryError, SnapshotStore,
+    SnapshotStoreError,
+};
 use jade_notes::domain::value_object::{Data, NotePath, VaultPath, VaultRoot};
 use mockall::mock;
 
@@ -29,6 +32,18 @@ mock! {
 
     impl DataFormat for DataFormat {
         fn parse(&self, text: &str) -> Result<Data, DataFormatError>;
+    }
+}
+
+mock! {
+    pub SnapshotStore {}
+
+    impl SnapshotStore for SnapshotStore {
+        fn list(&self, root: &VaultRoot) -> Result<Vec<Snapshot>, SnapshotStoreError>;
+        fn list_of(&self, root: &VaultRoot, path: &NotePath) -> Result<Vec<Snapshot>, SnapshotStoreError>;
+        fn read(&self, root: &VaultRoot, snapshot: &Snapshot) -> Result<String, SnapshotStoreError>;
+        fn save(&self, root: &VaultRoot, snapshot: &Snapshot, content: &str) -> Result<(), SnapshotStoreError>;
+        fn delete(&self, root: &VaultRoot, snapshot: &Snapshot) -> Result<(), SnapshotStoreError>;
     }
 }
 

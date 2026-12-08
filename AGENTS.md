@@ -245,7 +245,8 @@ jade/
   names and views; an empty base gets one table of file names), `BaseTable` (columns
   and rows of typed `Cell`s), `BaseDocument` (a `.base` file as data: reads each view's
   settings and adds, configures, duplicates or deletes views, keeping keys it does not
-  manage and nested filters untouched; the last view cannot be deleted).
+  manage and nested filters untouched; the last view cannot be deleted), `Snapshot` (a local
+  copy of a note: its path and when it was taken).
 - Domain services: `WikiLinkParser` (ignores links in fenced and inline code),
   `LinkResolver` (an index built once per operation over the note paths: exact path, then
   name or partial path, case-insensitive, shortest path wins on ambiguity), `BacklinkFinder`, `NoteSearch` (title and line hits, capped),
@@ -267,8 +268,11 @@ jade/
   or the base's own `summaries` formulas over `values`), the card image and layout),
   `ColumnSummary` (Obsidian's built-in summaries over the cells of a column),
   `NoteDefaultsReader` (the folder, properties and tags a view's `and` filters require of
-  every row: `property == value`, `file.inFolder()`, `file.hasTag()`).
-- Ports: `NoteRepository`, `DataFormat` (adapter `YamlDataFormat`), `Clock` (local wall-clock
+  every row: `property == value`, `file.inFolder()`, `file.hasTag()`), `SnapshotPolicy`
+  (Obsidian's file recovery defaults: one snapshot per note every 5 minutes at most, kept 7 days).
+- Ports: `NoteRepository`, `DataFormat` (adapter `YamlDataFormat`), `SnapshotStore` (adapter
+  `FsSnapshotStore`: `<app data>/snapshots/<encoded vault root>/<note path>/<taken at>.md`, outside
+  the vault and never synced), `Clock` (local wall-clock
   milliseconds read as UTC, like dates in notes; adapter `SystemClock`). Watching the vault for external changes is a shell concern
   (`src-tauri/src/watcher.rs`), not part of the domain.
 - Use cases: `CreateBase` (a `.base` file with one table view), `ListBookmarks`, `AddBookmark`, `RemoveBookmark`, `MoveBookmark` (before a
@@ -283,7 +287,9 @@ jade/
   `[[Title|text]]` when the text differs; `false` when it is no longer there),
   `FindOutgoingMentions` (titles of other notes named in a note's text, longest first,
   with the link that would replace each),
-  `ResolveLinks`, `FollowLink` (creates the note if missing), `QueryBase` (one view of a
+  `ResolveLinks`, `FollowLink` (creates the note if missing), `TakeSnapshot` (after every save
+  through the app, best effort: skipped within the interval or when unchanged, and deletes the
+  note's expired snapshots), `ListSnapshots` (by note path, newest first), `ReadSnapshot`, `QueryBase` (one view of a
   `.base` file or a ` ```base ` code block over every file in the vault, with `this` the file
   it is shown in: the base itself or the note embedding it; malformed notes count without properties),
   `AddNoteToBase` (a note the view shows: in the folder its filters require, or next to
@@ -357,7 +363,8 @@ Tauri commands are named `<context>_<action>` in snake_case:
   `.base` file or a code block shown in a note), `notes_add_note_to_base` (returns the new note's path), `notes_edit_base_view` (configure, add,
   duplicate or delete a view; returns the index to show), `notes_set_note_property`, `notes_rename_property`, `notes_list_tags`, `notes_list_templates`, `notes_create_unique_note`, `notes_insert_template` (cursor in UTF-16
   units), `notes_list_bookmarks`, `notes_add_bookmark`, `notes_remove_bookmark`,
-  `notes_move_bookmark`, `notes_read_properties`
+  `notes_move_bookmark`, `notes_list_snapshots`, `notes_read_snapshot` (`takenAt` in local
+  wall-clock milliseconds read as UTC), `notes_read_properties`
   (`bodyStart` in UTF-16 units, as JavaScript slices strings), `notes_write_properties`,
   `notes_list_properties`, `notes_resolve_files`, `notes_save_attachment` (raw bytes in the
   body, note and file name percent-encoded in the `x-note` and `x-file-name` headers);
@@ -470,6 +477,9 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
 - Conflict copies: a note named like a `ConflictCopyName` whose original exists shows a banner;
   `ConflictMergeDialog` diffs both (`diffLines`, line LCS), lets each change keep this note, the
   copy or both (`mergeHunks`), saves the original and deletes the copy.
+- File recovery (`file-recovery:open`): `FileRecoveryDialog` lists the notes with snapshots
+  (deleted ones marked), their snapshots and the chosen one's text; restoring writes it back
+  (through the editor when the note is open) and opens the note.
 - Export to PDF (`workspace:export-pdf`, desktop only: `canPrint`): `ExportPdfDialog` picks page
   size, orientation, margins and title, renders the note into a `[data-print-root]` portal
   shown only under `@media print` with a `pageStyle` `@page` rule, and `app_print` opens the

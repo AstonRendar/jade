@@ -9,12 +9,14 @@ use jade_notes::application::query_base::QueryBaseResponse;
 use jade_notes::application::resolve_links::ResolvedLink;
 use jade_notes::domain::service::{Backlink, LinkGraph, Mention, SearchHit};
 use jade_notes::domain::value_object::Data;
+use jade_notes::infrastructure::FsSnapshotStore;
 use tempfile::TempDir;
 
 #[derive(Debug, cucumber::World)]
 #[world(init = Self::new)]
 pub struct NotesWorld {
     vault: TempDir,
+    snapshots: TempDir,
     pub opened: Option<VaultInfo>,
     pub last_error: Option<NotesError>,
     pub followed: Option<FollowedLink>,
@@ -41,6 +43,7 @@ impl NotesWorld {
     fn new() -> Self {
         Self {
             vault: tempfile::tempdir().expect("vault folder is created"),
+            snapshots: tempfile::tempdir().expect("snapshots folder is created"),
             opened: None,
             last_error: None,
             followed: None,
@@ -66,6 +69,10 @@ impl NotesWorld {
 
     pub fn root(&self) -> String {
         self.vault.path().display().to_string()
+    }
+
+    pub fn snapshot_store(&self) -> FsSnapshotStore {
+        FsSnapshotStore::new(self.snapshots.path().to_path_buf())
     }
 
     pub fn folder_name(&self) -> String {

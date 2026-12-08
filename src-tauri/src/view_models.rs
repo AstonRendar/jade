@@ -9,7 +9,7 @@ use jade_notes::application::resolve_files::ResolvedFile;
 use jade_notes::application::resolve_links::ResolvedLink;
 use jade_notes::application::save_attachment::SavedAttachment;
 use jade_notes::application::search_notes::SearchOrder;
-use jade_notes::domain::model::Bookmark;
+use jade_notes::domain::model::{Bookmark, Snapshot};
 use jade_notes::domain::model::{
     Cell, EntryKind, FilterSettings, SortSetting, TableColumn, TableRow, VaultEntry, ViewEdit,
     ViewSettings,
@@ -932,6 +932,23 @@ impl From<SearchOrderView> for SearchOrder {
             SearchOrderView::ModifiedOldest => Self::ModifiedOldest,
             SearchOrderView::CreatedNewest => Self::CreatedNewest,
             SearchOrderView::CreatedOldest => Self::CreatedOldest,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct SnapshotView {
+    pub path: String,
+    pub taken_at: i64,
+}
+
+impl From<Snapshot> for SnapshotView {
+    fn from(snapshot: Snapshot) -> Self {
+        Self {
+            path: snapshot.path().as_str().to_string(),
+            taken_at: snapshot.taken_at(),
         }
     }
 }

@@ -34,13 +34,20 @@ import { useSlashCommands } from "../notes/store/slashCommandStore";
 import { SettingsDialog } from "./SettingsDialog";
 import { TabBar } from "./TabBar";
 import { GraphDialog } from "../notes/graph/GraphDialog";
+import { FileRecoveryDialog } from "../notes/recovery/FileRecoveryDialog";
 import { SidePanel } from "./SidePanel";
 import { Icon } from "../shared/ui/Icon";
 
 type Overlay =
   | {
       kind:
-        "switcher" | "palette" | "settings" | "branches" | "merge" | "graph";
+        | "switcher"
+        | "palette"
+        | "settings"
+        | "branches"
+        | "merge"
+        | "graph"
+        | "recovery";
     }
   | { kind: "newNote" | "newFolder" | "newBase"; folder: null };
 
@@ -181,6 +188,7 @@ export function AppShell() {
       chooseBranch: () => setOverlay({ kind: "branches" }),
       mergeNote: () => setOverlay({ kind: "merge" }),
       openGraph: () => setOverlay({ kind: "graph" }),
+      openFileRecovery: () => setOverlay({ kind: "recovery" }),
       create: (kind) => setOverlay({ kind, folder: null }),
     },
     selectedNote !== null,
@@ -318,6 +326,9 @@ export function AppShell() {
         />
       )}
       {overlay?.kind === "graph" && <GraphDialog onClose={closeOverlay} />}
+      {overlay?.kind === "recovery" && (
+        <FileRecoveryDialog onClose={closeOverlay} />
+      )}
       {overlay?.kind === "settings" && (
         <SettingsDialog onClose={closeOverlay} />
       )}
