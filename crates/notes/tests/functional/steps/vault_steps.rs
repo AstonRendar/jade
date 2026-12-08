@@ -14,6 +14,7 @@ use jade_notes::domain::value_object::VaultPath;
 use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
 use jade_shared::application::use_case::UseCase;
 
+use crate::doubles::NoSystemTrash;
 use crate::world::NotesWorld;
 
 #[given("an empty vault")]
@@ -104,10 +105,12 @@ fn an_entry_is_renamed(world: &mut NotesWorld, from: String, to: String) {
 
 #[when(expr = "{string} is deleted")]
 fn an_entry_is_deleted(world: &mut NotesWorld, path: String) {
-    let result = DeleteEntry::new(FsNoteRepository).execute(DeleteEntryRequest {
-        vault_root: world.root(),
-        path,
-    });
+    let result = DeleteEntry::new(FsNoteRepository, YamlDataFormat, NoSystemTrash).execute(
+        DeleteEntryRequest {
+            vault_root: world.root(),
+            path,
+        },
+    );
     world.record(result);
 }
 
@@ -260,4 +263,9 @@ fn vaults_folder(world: &NotesWorld) -> String {
         .join("vaults")
         .display()
         .to_string()
+}
+
+#[then(expr = "the folder {string} does not exist")]
+fn the_folder_does_not_exist(world: &mut NotesWorld, path: String) {
+    assert!(!std::path::Path::new(&world.root()).join(path).exists());
 }

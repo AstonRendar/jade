@@ -68,6 +68,7 @@ use jade_notes::application::set_properties_display::{
 use jade_notes::application::set_property_type::{SetPropertyType, SetPropertyTypeRequest};
 use jade_notes::application::take_snapshot::{TakeSnapshot, TakeSnapshotRequest};
 use jade_notes::application::write_properties::{WriteProperties, WritePropertiesRequest};
+use jade_notes::domain::port::SystemTrash;
 use jade_notes::infrastructure::{
     FsNoteRepository, FsSnapshotStore, SystemClock as NotesClock, YamlDataFormat,
 };
@@ -109,21 +110,23 @@ use crate::view_models::{
 
 const HISTORY_LIMIT: usize = 100;
 
-pub struct Jade<C, K, D> {
+pub struct Jade<C, K, D, T> {
     preferences: JsonFilePreferencesRepository,
     snapshots: FsSnapshotStore,
     credentials: C,
     clock: K,
     device: D,
+    trash: T,
     vault: Mutex<Option<String>>,
     exclusive: Mutex<()>,
 }
 
-impl<C, K, D> Jade<C, K, D>
+impl<C, K, D, T> Jade<C, K, D, T>
 where
     C: CredentialStore,
     K: Clock,
     D: DeviceInfo,
+    T: SystemTrash,
 {
     pub fn new(
         preferences_file: PathBuf,
@@ -131,6 +134,7 @@ where
         credentials: C,
         clock: K,
         device: D,
+        trash: T,
     ) -> Self {
         Self {
             preferences: JsonFilePreferencesRepository::new(preferences_file),
@@ -138,6 +142,7 @@ where
             credentials,
             clock,
             device,
+            trash,
             vault: Mutex::new(None),
             exclusive: Mutex::new(()),
         }
@@ -278,10 +283,12 @@ where
     pub fn delete_entry(&self, path: &str) -> Result<(), ErrorView> {
         let _exclusive = self.exclusive()?;
         Ok(
-            DeleteEntry::new(FsNoteRepository).execute(DeleteEntryRequest {
-                vault_root: self.vault()?,
-                path: path.to_string(),
-            })?,
+            DeleteEntry::new(FsNoteRepository, YamlDataFormat, &self.trash).execute(
+                DeleteEntryRequest {
+                    vault_root: self.vault()?,
+                    path: path.to_string(),
+                },
+            )?,
         )
     }
 

@@ -66,6 +66,7 @@ Pending work is tracked as GitHub issues, never as `TODO` comments in the code.
 | Regular expressions | `regex` (domain: `/pattern/flags` in Bases expressions — decision of 2026-12-06) |
 | Local time | `chrono` (infrastructure only: `Clock` adapter) |
 | Device name | `gethostname` (infrastructure only: `DeviceInfo` adapter) |
+| System trash | `trash` (infrastructure only, desktop: `OsTrash` adapter) — decision of 2026-12-08 |
 | Native dialogs | `tauri-plugin-dialog` (folder picker) |
 | Vault files in the WebView | Tauri's asset protocol (`protocol-asset`); the open vault is added to its scope when it is opened, created or cloned |
 | Errors | `thiserror` |
@@ -157,7 +158,7 @@ kernel plus controllers:
 Inside it:
 - `wiring.rs` — the `Jade` facade: holds the open vault and the exclusive lock shared
   by note writes and sync, runs the use cases of every context and returns view models
-  or `ErrorView`. It is generic over the credential store, clock and device so it can be
+  or `ErrorView`. It is generic over the credential store, clock, device and system trash so it can be
   tested with real repositories and in-memory doubles. Cross-context reactions live
   here (opening a vault remembers it; cloning opens the clone).
 - `commands/` — one async Tauri command per facade method, `<context>_<action>`, run
@@ -281,7 +282,8 @@ jade/
   (Obsidian's file recovery defaults: one snapshot per note every 5 minutes at most, kept 7 days).
 - Ports: `NoteRepository`, `DataFormat` (adapter `YamlDataFormat`), `SnapshotStore` (adapter
   `FsSnapshotStore`: `<app data>/snapshots/<encoded vault root>/<note path>/<taken at>.md`, outside
-  the vault and never synced), `Clock` (local wall-clock
+  the vault and never synced), `SystemTrash` (adapter `OsTrash`: the
+  desktop's trash; mobile systems have none), `Clock` (local wall-clock
   milliseconds read as UTC, like dates in notes; adapter `SystemClock`). Watching the vault for external changes is a shell concern
   (`src-tauri/src/watcher.rs`), not part of the domain.
 - Use cases: `CreateBase` (a `.base` file with one table view), `ListBookmarks`, `AddBookmark`, `RemoveBookmark`, `MoveBookmark` (before a
@@ -289,7 +291,8 @@ jade/
   vault directly inside a given container: the app storage on mobile), `ListVaultEntries`, `ReadNote`, `SaveNote`, `CreateNote` (without a folder, where
   `newFileLocation` says, next to the note it was asked from for `current`),
   `CreateFolder`, `RenameEntry` (always updates links to the moved notes in the whole
-  vault — decision of 2026-11-22), `DeleteEntry`, `SearchNotes` (the notes the query matches, excluded files left out, with their lines that
+  vault — decision of 2026-11-22), `DeleteEntry` (where `trashOption` says: the system trash —
+  or `.trash` when there is none —, the vault's `.trash` folder with a free name, or for good), `SearchNotes` (the notes the query matches, excluded files left out, with their lines that
   contain a searched term, or their title; sorted by `SearchOrder`: name, modified or created time), `MergeNote` (appends a note's body to another, joins their properties,
   points its links to the other and deletes it), `FindBacklinks`,
   `FindUnlinkedMentions` (whole-word mentions of the title in notes that are not excluded, ignoring case, outside
@@ -635,7 +638,8 @@ Coverage thresholds, enforced in CI: domain + application **≥ 95 %** lines; Ru
 **≥ 85 %**; frontend **≥ 80 %**. Excluded from the Rust figure because they only run
 inside the Tauri runtime and contain no logic: `src-tauri/src/{commands/, lib.rs,
 main.rs, scheduler.rs, watcher.rs}` (their pure helpers are still unit tested). The
-`KeyringCredentialStore` adapter is counted but not exercised (no keychain in CI).
+`KeyringCredentialStore` and `OsTrash` adapters are counted but not exercised (no keychain in CI;
+tests never send files to the real trash).
 
 ### Unit test conventions
 
