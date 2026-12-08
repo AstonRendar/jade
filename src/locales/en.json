@@ -332,6 +332,7 @@
     "pin": "Pin",
     "unpin": "Unpin",
     "openSwitcher": "Open note",
+    "openPalette": "Open command palette",
     "search": "Search in all files",
     "closeTab": "Close current tab",
     "nextTab": "Go to next tab",
@@ -411,5 +412,15 @@
     "deleted": "deleted",
     "choose": "Choose a snapshot.",
     "restore": "Restore"
+  },
+  "hotkeys": {
+    "title": "Hotkeys",
+    "filter": "Filter commands",
+    "add": "Add a hotkey to “{{command}}”",
+    "remove": "Remove {{hotkey}}",
+    "restore": "Restore the default hotkeys of “{{command}}”",
+    "press": "Press the keys…",
+    "blank": "Blank",
+    "conflict": "Another command uses this hotkey"
   }
 }

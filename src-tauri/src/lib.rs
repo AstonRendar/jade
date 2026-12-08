@@ -82,6 +82,8 @@ pub fn run() {
             notes::notes_set_properties_display,
             notes::notes_get_editor_settings,
             notes::notes_set_editor_setting,
+            notes::notes_get_hotkeys,
+            notes::notes_set_hotkeys,
             notes::notes_get_pinned_commands,
             notes::notes_set_pinned_commands,
             notes::notes_set_property_type,

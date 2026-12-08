@@ -71,7 +71,7 @@ describe("navigation, history, sync and settings", () => {
     await openVault();
 
     // Act
-    await userEvent.keyboard("{Meta>}o{/Meta}");
+    await userEvent.keyboard("{Control>}o{/Control}");
     await userEvent.type(screen.getByRole("combobox"), "pla{Enter}");
 
     // Assert
@@ -86,7 +86,7 @@ describe("navigation, history, sync and settings", () => {
     await openVault();
 
     // Act
-    await userEvent.keyboard("{Meta>}p{/Meta}");
+    await userEvent.keyboard("{Control>}p{/Control}");
     const order = screen
       .getAllByRole("option")
       .slice(0, 3)
@@ -110,7 +110,7 @@ describe("navigation, history, sync and settings", () => {
     await openVault();
 
     // Act
-    await userEvent.keyboard("{Meta>}p{/Meta}");
+    await userEvent.keyboard("{Control>}p{/Control}");
     await userEvent.type(screen.getByRole("combobox"), "random note{Enter}");
 
     // Assert
@@ -126,7 +126,7 @@ describe("navigation, history, sync and settings", () => {
     await openNote("projects/plan.md");
 
     // Act
-    await userEvent.keyboard("{Meta>}p{/Meta}");
+    await userEvent.keyboard("{Control>}p{/Control}");
     await userEvent.type(screen.getByRole("combobox"), "merge current{Enter}");
     await userEvent.type(screen.getByRole("combobox"), "ideas{Enter}");
 
@@ -175,7 +175,7 @@ describe("navigation, history, sync and settings", () => {
     await screen.findByRole("heading", { level: 1, name: "ideas" });
 
     // Act
-    await userEvent.keyboard("{Meta>}p{/Meta}");
+    await userEvent.keyboard("{Control>}p{/Control}");
     await userEvent.type(screen.getByRole("combobox"), "insert templ{Enter}");
 
     // Assert
@@ -198,7 +198,7 @@ describe("navigation, history, sync and settings", () => {
     await screen.findByRole("heading", { level: 1, name: "ideas" });
 
     // Act
-    await userEvent.keyboard("{Meta>}p{/Meta}");
+    await userEvent.keyboard("{Control>}p{/Control}");
     await userEvent.type(screen.getByRole("combobox"), "export to pdf{Enter}");
     await userEvent.click(
       await screen.findByRole("button", { name: "Export" }),
@@ -213,7 +213,7 @@ describe("navigation, history, sync and settings", () => {
     await openVault();
 
     // Act
-    await userEvent.keyboard("{Meta>}p{/Meta}");
+    await userEvent.keyboard("{Control>}p{/Control}");
     await userEvent.type(screen.getByRole("combobox"), "graph view{Enter}");
     const graph = await screen.findByRole("dialog", { name: "Graph view" });
     await userEvent.click(
@@ -232,7 +232,7 @@ describe("navigation, history, sync and settings", () => {
     await screen.findByRole("heading", { level: 1, name: "ideas" });
 
     // Act
-    await userEvent.keyboard("{Meta>}p{/Meta}");
+    await userEvent.keyboard("{Control>}p{/Control}");
     await userEvent.type(screen.getByRole("combobox"), "insert table{Enter}");
 
     // Assert
@@ -251,7 +251,7 @@ describe("navigation, history, sync and settings", () => {
     await userEvent.click(screen.getByRole("button", { name: "Preview" }));
 
     // Act
-    await userEvent.keyboard("{Meta>}p{/Meta}");
+    await userEvent.keyboard("{Control>}p{/Control}");
     await userEvent.type(screen.getByRole("combobox"), "find and rep{Enter}");
 
     // Assert
@@ -331,7 +331,7 @@ describe("navigation, history, sync and settings", () => {
     await userEvent.keyboard("{Control>}{Tab}{/Control}");
     const cycled = useVault.getState().selected;
     await userEvent.click(screen.getByRole("button", { name: "Close plan" }));
-    await userEvent.keyboard("{Meta>}w{/Meta}");
+    await userEvent.keyboard("{Control>}w{/Control}");
 
     // Assert
     expect(clicked).toBe("ideas.md");
@@ -365,7 +365,7 @@ describe("navigation, history, sync and settings", () => {
     await openVault();
 
     // Act
-    await userEvent.keyboard("{Meta>}{Shift>}f{/Shift}{/Meta}");
+    await userEvent.keyboard("{Control>}{Shift>}f{/Shift}{/Control}");
     await userEvent.type(
       screen.getByRole("searchbox", { name: "Search files and text…" }),
       "jade",
@@ -385,7 +385,7 @@ describe("navigation, history, sync and settings", () => {
   it("searches again in the chosen order", async () => {
     // Arrange
     await openVault();
-    await userEvent.keyboard("{Meta>}{Shift>}f{/Shift}{/Meta}");
+    await userEvent.keyboard("{Control>}{Shift>}f{/Shift}{/Control}");
     await userEvent.type(
       screen.getByRole("searchbox", { name: "Search files and text…" }),
       "jade",
@@ -759,6 +759,8 @@ describe("navigation, history, sync and settings", () => {
         return "visible";
       case "notes_get_editor_settings":
         return { spellcheck: true, vimMode: false };
+      case "notes_get_hotkeys":
+        return [];
       case "notes_list_bookmarks":
       case "notes_list_properties":
       case "notes_list_tags":

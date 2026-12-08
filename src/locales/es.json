@@ -332,6 +332,7 @@
     "pin": "Fijar",
     "unpin": "Dejar de fijar",
     "openSwitcher": "Abrir nota",
+    "openPalette": "Abrir la paleta de comandos",
     "search": "Buscar en todos los archivos",
     "closeTab": "Cerrar la pestaña actual",
     "nextTab": "Ir a la pestaña siguiente",
@@ -411,5 +412,15 @@
     "deleted": "eliminada",
     "choose": "Elige una instantánea.",
     "restore": "Restaurar"
+  },
+  "hotkeys": {
+    "title": "Atajos de teclado",
+    "filter": "Filtrar comandos",
+    "add": "Añadir un atajo a «{{command}}»",
+    "remove": "Quitar {{hotkey}}",
+    "restore": "Restaurar los atajos por defecto de «{{command}}»",
+    "press": "Pulsa las teclas…",
+    "blank": "Sin atajo",
+    "conflict": "Otro comando usa este atajo"
   }
 }

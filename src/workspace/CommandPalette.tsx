@@ -3,7 +3,10 @@ import { useTranslation } from "react-i18next";
 import { usePinnedCommands } from "../notes/store/pinnedCommandStore";
 import { fuzzyMatch } from "../notes/ui/fuzzyMatch";
 import { usePreferences } from "../preferences/store/preferencesStore";
+import { useHotkeys } from "../notes/store/hotkeyStore";
+import type { HotkeyView } from "../shared/bindings/HotkeyView";
 import { hotkeyLabel } from "../shared/ui/hotkeyLabel";
+import { formatHotkey, hotkeysOf } from "./hotkeys";
 import { reportingErrors } from "../shared/ui/notificationStore";
 import { Palette, type PaletteOption } from "../shared/ui/Palette";
 import type { Command } from "./commands";
@@ -19,6 +22,7 @@ export function CommandPalette({
   const [query, setQuery] = useState("");
   const pinned = usePinnedCommands((state) => state.ids);
   const recent = usePreferences((state) => state.preferences?.recentCommands);
+  const custom = useHotkeys((state) => state.custom);
   const options = useMemo(() => {
     const rankOf = (id: string) => {
       const pin = pinned.indexOf(id);
@@ -46,10 +50,10 @@ export function CommandPalette({
     return ranked.map(({ command, name }): PaletteOption => ({
       id: command.id,
       label: name,
-      shortcut: command.hotkey && hotkeyLabel(command.hotkey),
+      shortcut: shortcutOf(hotkeysOf(command, custom)[0]),
       pinned: pinned.includes(command.id),
     }));
-  }, [commands, pinned, query, recent, t]);
+  }, [commands, custom, pinned, query, recent, t]);
 
   return (
     <Palette
@@ -76,4 +80,8 @@ export function CommandPalette({
       }}
     />
   );
+}
+
+function shortcutOf(hotkey: HotkeyView | undefined): string | undefined {
+  return hotkey && hotkeyLabel(formatHotkey(hotkey));
 }

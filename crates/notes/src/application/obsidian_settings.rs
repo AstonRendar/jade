@@ -19,6 +19,8 @@ pub(crate) fn read(
         .unwrap_or(Data::Null)
 }
 
+pub(crate) const HOTKEY_SETTINGS: &str = ".obsidian/hotkeys.json";
+
 pub(crate) fn change(
     repository: &impl NoteRepository,
     format: &impl DataFormat,
@@ -26,6 +28,33 @@ pub(crate) fn change(
     file: &str,
     key: &str,
     value: Data,
+) -> Result<(), NotesError> {
+    rewrite(repository, format, root, file, |settings| {
+        match settings.iter_mut().find(|(name, _)| name == key) {
+            Some((_, existing)) => *existing = value,
+            None => settings.push((key.to_string(), value)),
+        }
+    })
+}
+
+pub(crate) fn remove(
+    repository: &impl NoteRepository,
+    format: &impl DataFormat,
+    root: &VaultRoot,
+    file: &str,
+    key: &str,
+) -> Result<(), NotesError> {
+    rewrite(repository, format, root, file, |settings| {
+        settings.retain(|(name, _)| name != key);
+    })
+}
+
+fn rewrite(
+    repository: &impl NoteRepository,
+    format: &impl DataFormat,
+    root: &VaultRoot,
+    file: &str,
+    edit: impl FnOnce(&mut Vec<(String, Data)>),
 ) -> Result<(), NotesError> {
     let path = VaultPath::parse(file)?;
     let mut settings = match repository.read_text(root, &path) {
@@ -37,10 +66,7 @@ pub(crate) fn change(
         Err(NoteRepositoryError::NotFound(_)) => Vec::new(),
         Err(error) => return Err(error.into()),
     };
-    match settings.iter_mut().find(|(name, _)| name == key) {
-        Some((_, existing)) => *existing = value,
-        None => settings.push((key.to_string(), value)),
-    }
+    edit(&mut settings);
     let json = JsonWriter.write(&Data::Map(settings));
     Ok(repository.write_bytes(root, &path, json.as_bytes())?)
 }

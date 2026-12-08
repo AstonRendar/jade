@@ -1,5 +1,6 @@
 mod attachment_folder;
 mod expression;
+mod hotkey;
 mod moment_format;
 mod note_path;
 mod properties_display;

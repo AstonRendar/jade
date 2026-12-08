@@ -38,6 +38,7 @@ use jade_notes::application::query_base::{BaseSource, QueryBase, QueryBaseReques
 use jade_notes::application::read_editor_settings::{
     ReadEditorSettings, ReadEditorSettingsRequest,
 };
+use jade_notes::application::read_hotkeys::{ReadHotkeys, ReadHotkeysRequest};
 use jade_notes::application::read_note::{ReadNote, ReadNoteRequest};
 use jade_notes::application::read_pinned_commands::{
     ReadPinnedCommands, ReadPinnedCommandsRequest,
@@ -56,6 +57,7 @@ use jade_notes::application::save_attachment::{SaveAttachment, SaveAttachmentReq
 use jade_notes::application::save_note::{SaveNote, SaveNoteRequest};
 use jade_notes::application::search_notes::{SearchNotes, SearchNotesRequest};
 use jade_notes::application::set_editor_setting::{SetEditorSetting, SetEditorSettingRequest};
+use jade_notes::application::set_hotkeys::{SetHotkeys, SetHotkeysRequest};
 use jade_notes::application::set_note_property::{SetNoteProperty, SetNotePropertyRequest};
 use jade_notes::application::set_pinned_commands::{SetPinnedCommands, SetPinnedCommandsRequest};
 use jade_notes::application::set_properties_display::{
@@ -95,12 +97,12 @@ use jade_sync::infrastructure::Git2VersionControl;
 
 use crate::errors::{ErrorCode, ErrorView};
 use crate::view_models::{
-    AttachmentView, BacklinkView, BaseTableView, BookmarkView, BranchListView, EditorSettingsView,
-    EmbeddedBaseView, EntryView, FollowedLinkView, GraphView, InsertedTemplateView, MentionView,
-    NewBookmarkView, NotePropertiesView, OutgoingMentionView, PreferencesView, PropertySummaryView,
-    PropertyValueView, PropertyView, RepositoryStatusView, ResolvedLinkView, RevisionView,
-    SearchHitView, SearchOrderView, SnapshotView, SyncReportView, TagView, TemplateInsertionView,
-    VaultView, ViewEditView,
+    AttachmentView, BacklinkView, BaseTableView, BookmarkView, BranchListView, CommandHotkeysView,
+    EditorSettingsView, EmbeddedBaseView, EntryView, FollowedLinkView, GraphView, HotkeyView,
+    InsertedTemplateView, MentionView, NewBookmarkView, NotePropertiesView, OutgoingMentionView,
+    PreferencesView, PropertySummaryView, PropertyValueView, PropertyView, RepositoryStatusView,
+    ResolvedLinkView, RevisionView, SearchHitView, SearchOrderView, SnapshotView, SyncReportView,
+    TagView, TemplateInsertionView, VaultView, ViewEditView,
 };
 
 const HISTORY_LIMIT: usize = 100;
@@ -570,6 +572,29 @@ where
                     enabled,
                 },
             )?,
+        )
+    }
+
+    pub fn hotkeys(&self) -> Result<Vec<CommandHotkeysView>, ErrorView> {
+        let commands =
+            ReadHotkeys::new(FsNoteRepository, YamlDataFormat).execute(ReadHotkeysRequest {
+                vault_root: self.vault()?,
+            })?;
+        Ok(commands.into_iter().map(CommandHotkeysView::from).collect())
+    }
+
+    pub fn set_hotkeys(
+        &self,
+        command: &str,
+        hotkeys: Option<Vec<HotkeyView>>,
+    ) -> Result<(), ErrorView> {
+        let _exclusive = self.exclusive()?;
+        Ok(
+            SetHotkeys::new(FsNoteRepository, YamlDataFormat).execute(SetHotkeysRequest {
+                vault_root: self.vault()?,
+                command: command.to_string(),
+                hotkeys: hotkeys.map(|hotkeys| hotkeys.into_iter().map(Into::into).collect()),
+            })?,
         )
     }
 
