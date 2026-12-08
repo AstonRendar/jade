@@ -1,4 +1,6 @@
+import "katex/dist/katex.min.css";
 import MarkdownIt from "markdown-it";
+import footnotes from "markdown-it-footnote";
 import {
   imageSize,
   isExternal,
@@ -7,10 +9,13 @@ import {
   safeDecode,
 } from "../images/imageFiles";
 import { isBase } from "../bases/isBase";
+import { installMath } from "./mathRules";
 import { installRules } from "./markdownRules";
 
 const markdown = new MarkdownIt({ html: false, linkify: true });
 installRules(markdown);
+installMath(markdown);
+markdown.use(footnotes);
 
 markdown.inline.ruler.before("link", "wikilink", (state, silent) => {
   const embed = state.src.startsWith("![[", state.pos);

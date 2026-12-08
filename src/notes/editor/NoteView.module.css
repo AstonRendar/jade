@@ -358,6 +358,38 @@
   overflow-x: auto;
 }
 
+.preview :global(.math-block) {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.preview :global(.mermaid-diagram) {
+  display: flex;
+  justify-content: center;
+  margin: 1em 0;
+  overflow-x: auto;
+}
+
+.preview :global(.mermaid-diagram.invalid) {
+  display: block;
+  border-inline-start: 3px solid var(--danger);
+}
+
+.preview :global(.footnotes) {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.preview :global(.footnotes-sep) {
+  border: none;
+  border-top: 1px solid var(--border);
+}
+
+.preview :global(.footnote-ref a),
+.preview :global(.footnote-backref) {
+  text-decoration: none;
+}
+
 .preview :global(table) {
   border-collapse: collapse;
   min-width: 50%;
