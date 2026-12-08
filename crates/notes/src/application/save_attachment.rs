@@ -1,5 +1,6 @@
 use jade_shared::application::use_case::UseCase;
 
+use super::available_path::available_path;
 use super::error::{vault_root, NotesError};
 use super::obsidian_settings::{self, APP_SETTINGS};
 use crate::domain::model::EntryKind;
@@ -37,33 +38,6 @@ impl<R: NoteRepository, F: DataFormat> SaveAttachment<R, F> {
         ))
     }
 
-    fn available_path(
-        &self,
-        root: &VaultRoot,
-        folder: Option<&VaultPath>,
-        file_name: &str,
-    ) -> Result<VaultPath, NotesError> {
-        let (stem, extension) = match file_name.rsplit_once('.') {
-            Some((stem, extension)) if !stem.is_empty() => (stem, format!(".{extension}")),
-            _ => (file_name, String::new()),
-        };
-        for attempt in 0.. {
-            let name = if attempt == 0 {
-                file_name.to_string()
-            } else {
-                format!("{stem} {attempt}{extension}")
-            };
-            let path = match folder {
-                Some(folder) => folder.join(&name)?,
-                None => VaultPath::parse(&name)?,
-            };
-            if !self.repository.entry_exists(root, &path)? {
-                return Ok(path);
-            }
-        }
-        Err(NotesError::AlreadyExists(VaultPath::parse(file_name)?))
-    }
-
     fn shortest_link(&self, root: &VaultRoot, path: &VaultPath) -> Result<String, NotesError> {
         let files: Vec<VaultPath> = self
             .repository
@@ -94,7 +68,7 @@ impl<R: NoteRepository, F: DataFormat> UseCase for SaveAttachment<R, F> {
             return Err(NotesError::InvalidPath(request.file_name));
         }
         let folder = self.attachment_folder(&root).folder_for(&note);
-        let path = self.available_path(&root, folder.as_ref(), file_name)?;
+        let path = available_path(&self.repository, &root, folder.as_ref(), file_name)?;
         self.repository
             .write_bytes(&root, &path, &request.content)?;
         let link = self.shortest_link(&root, &path)?;

@@ -1,5 +1,6 @@
 pub mod add_bookmark;
 pub mod add_note_to_base;
+mod available_path;
 mod bookmarks_file;
 pub mod build_graph;
 pub mod create_base;
