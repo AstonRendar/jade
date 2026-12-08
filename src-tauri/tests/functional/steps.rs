@@ -189,7 +189,7 @@ fn the_app_opened_a_folder(world: &mut AppWorld, device: String, folder: String)
 fn the_app_creates_a_note(world: &mut AppWorld, device: String, title: String) {
     world
         .app(&device)
-        .create_note(None, &title)
+        .create_note(None, &title, None)
         .expect("note is created");
 }
 
@@ -213,7 +213,7 @@ fn the_app_renames(world: &mut AppWorld, device: String, from: String, to: Strin
 fn the_app_follows_a_link(world: &mut AppWorld, device: String, target: String) {
     world
         .app(&device)
-        .follow_link(&target)
+        .follow_link(&target, None)
         .expect("link is followed");
 }
 

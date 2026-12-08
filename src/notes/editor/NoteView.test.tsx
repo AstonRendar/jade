@@ -248,7 +248,9 @@ describe("NoteView", () => {
     await waitFor(() =>
       expect(useEditor.getState().draft).toBe("# Ideas\n\n[[Visto]] [[Plan]]."),
     );
-    expect(created).toEqual([{ folder: null, title: "Visto" }]);
+    expect(created).toEqual([
+      { folder: null, title: "Visto", from: "ideas.md" },
+    ]);
     expect(saved).toContainEqual({ path: "Visto.md", content: "See" });
   });
 

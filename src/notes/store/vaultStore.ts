@@ -101,7 +101,7 @@ export const useVault = create<VaultState>((set, get) => ({
     set({ selected: tabs[next] ?? null });
   },
   createNote: async (folder, title) => {
-    const path = await notesGateway.createNote(folder, title);
+    const path = await notesGateway.createNote(folder, title, get().selected);
     await get().refresh();
     get().select(path);
   },
