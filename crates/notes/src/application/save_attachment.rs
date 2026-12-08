@@ -5,9 +5,7 @@ use super::obsidian_settings::{self, APP_SETTINGS};
 use crate::domain::model::EntryKind;
 use crate::domain::port::{DataFormat, NoteRepository};
 use crate::domain::service::FileResolver;
-use crate::domain::value_object::{AttachmentFolder, Data, VaultPath, VaultRoot};
-
-const FOLDER_SETTING: &str = "attachmentFolderPath";
+use crate::domain::value_object::{AttachmentFolder, FilesAndLinks, VaultPath, VaultRoot};
 
 pub struct SaveAttachmentRequest {
     pub vault_root: String,
@@ -34,7 +32,9 @@ impl<R: NoteRepository, F: DataFormat> SaveAttachment<R, F> {
 
     fn attachment_folder(&self, root: &VaultRoot) -> AttachmentFolder {
         let settings = obsidian_settings::read(&self.repository, &self.format, root, APP_SETTINGS);
-        AttachmentFolder::from_setting(settings.get(FOLDER_SETTING).and_then(Data::as_text))
+        AttachmentFolder::from_setting(Some(
+            FilesAndLinks::from_settings(&settings).attachment_folder(),
+        ))
     }
 
     fn available_path(

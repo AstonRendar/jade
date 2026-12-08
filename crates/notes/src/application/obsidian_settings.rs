@@ -29,10 +29,22 @@ pub(crate) fn change(
     key: &str,
     value: Data,
 ) -> Result<(), NotesError> {
+    change_all(repository, format, root, file, vec![(key, value)])
+}
+
+pub(crate) fn change_all(
+    repository: &impl NoteRepository,
+    format: &impl DataFormat,
+    root: &VaultRoot,
+    file: &str,
+    values: Vec<(&str, Data)>,
+) -> Result<(), NotesError> {
     rewrite(repository, format, root, file, |settings| {
-        match settings.iter_mut().find(|(name, _)| name == key) {
-            Some((_, existing)) => *existing = value,
-            None => settings.push((key.to_string(), value)),
+        for (key, value) in values {
+            match settings.iter_mut().find(|(name, _)| name == key) {
+                Some((_, existing)) => *existing = value,
+                None => settings.push((key.to_string(), value)),
+            }
         }
     })
 }

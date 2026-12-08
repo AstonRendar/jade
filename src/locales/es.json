@@ -161,6 +161,25 @@
     "vimMode": "Atajos de Vim",
     "save": "Guardar"
   },
+  "filesAndLinks": {
+    "title": "Archivos y enlaces",
+    "newFileLocation": "Ubicación predeterminada de las notas nuevas",
+    "locationRoot": "Carpeta de la bóveda",
+    "locationCurrent": "Misma carpeta que el archivo actual",
+    "locationFolder": "En la carpeta indicada abajo",
+    "newFileFolder": "Carpeta de las notas nuevas",
+    "linkFormat": "Formato de los enlaces nuevos",
+    "linkShortest": "Ruta más corta cuando sea posible",
+    "linkRelative": "Ruta relativa al archivo",
+    "linkAbsolute": "Ruta absoluta en la bóveda",
+    "wikilinks": "Usar [[Wikilinks]]",
+    "attachmentFolder": "Carpeta de adjuntos (/ bóveda, ./ misma carpeta que la nota)",
+    "excluded": "Archivos excluidos",
+    "trash": "Archivos eliminados",
+    "trashSystem": "Mover a la papelera del sistema",
+    "trashLocal": "Mover a la papelera de Obsidian (carpeta .trash)",
+    "trashNone": "Eliminar definitivamente"
+  },
   "bases": {
     "untitledView": "Vista",
     "results_one": "{{count}} resultado",

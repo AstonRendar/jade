@@ -38,6 +38,7 @@ use jade_notes::application::query_base::{BaseSource, QueryBase, QueryBaseReques
 use jade_notes::application::read_editor_settings::{
     ReadEditorSettings, ReadEditorSettingsRequest,
 };
+use jade_notes::application::read_files_and_links::{ReadFilesAndLinks, ReadFilesAndLinksRequest};
 use jade_notes::application::read_hotkeys::{ReadHotkeys, ReadHotkeysRequest};
 use jade_notes::application::read_note::{ReadNote, ReadNoteRequest};
 use jade_notes::application::read_pinned_commands::{
@@ -57,6 +58,7 @@ use jade_notes::application::save_attachment::{SaveAttachment, SaveAttachmentReq
 use jade_notes::application::save_note::{SaveNote, SaveNoteRequest};
 use jade_notes::application::search_notes::{SearchNotes, SearchNotesRequest};
 use jade_notes::application::set_editor_setting::{SetEditorSetting, SetEditorSettingRequest};
+use jade_notes::application::set_files_and_links::{SetFilesAndLinks, SetFilesAndLinksRequest};
 use jade_notes::application::set_hotkeys::{SetHotkeys, SetHotkeysRequest};
 use jade_notes::application::set_note_property::{SetNoteProperty, SetNotePropertyRequest};
 use jade_notes::application::set_pinned_commands::{SetPinnedCommands, SetPinnedCommandsRequest};
@@ -98,11 +100,11 @@ use jade_sync::infrastructure::Git2VersionControl;
 use crate::errors::{ErrorCode, ErrorView};
 use crate::view_models::{
     AttachmentView, BacklinkView, BaseTableView, BookmarkView, BranchListView, CommandHotkeysView,
-    EditorSettingsView, EmbeddedBaseView, EntryView, FollowedLinkView, GraphView, HotkeyView,
-    InsertedTemplateView, MentionView, NewBookmarkView, NotePropertiesView, OutgoingMentionView,
-    PreferencesView, PropertySummaryView, PropertyValueView, PropertyView, RepositoryStatusView,
-    ResolvedLinkView, RevisionView, SearchHitView, SearchOrderView, SnapshotView, SyncReportView,
-    TagView, TemplateInsertionView, VaultView, ViewEditView,
+    EditorSettingsView, EmbeddedBaseView, EntryView, FilesAndLinksView, FollowedLinkView,
+    GraphView, HotkeyView, InsertedTemplateView, MentionView, NewBookmarkView, NotePropertiesView,
+    OutgoingMentionView, PreferencesView, PropertySummaryView, PropertyValueView, PropertyView,
+    RepositoryStatusView, ResolvedLinkView, RevisionView, SearchHitView, SearchOrderView,
+    SnapshotView, SyncReportView, TagView, TemplateInsertionView, VaultView, ViewEditView,
 };
 
 const HISTORY_LIMIT: usize = 100;
@@ -570,6 +572,33 @@ where
                     vault_root: self.vault()?,
                     key: key.to_string(),
                     enabled,
+                },
+            )?,
+        )
+    }
+
+    pub fn files_and_links(&self) -> Result<FilesAndLinksView, ErrorView> {
+        let files = ReadFilesAndLinks::new(FsNoteRepository, YamlDataFormat).execute(
+            ReadFilesAndLinksRequest {
+                vault_root: self.vault()?,
+            },
+        )?;
+        Ok(FilesAndLinksView::from(files))
+    }
+
+    pub fn set_files_and_links(&self, settings: FilesAndLinksView) -> Result<(), ErrorView> {
+        let _exclusive = self.exclusive()?;
+        Ok(
+            SetFilesAndLinks::new(FsNoteRepository, YamlDataFormat).execute(
+                SetFilesAndLinksRequest {
+                    vault_root: self.vault()?,
+                    new_file_location: settings.new_file_location,
+                    new_file_folder: settings.new_file_folder,
+                    link_format: settings.link_format,
+                    markdown_links: settings.markdown_links,
+                    attachment_folder: settings.attachment_folder,
+                    excluded: settings.excluded,
+                    trash: settings.trash,
                 },
             )?,
         )

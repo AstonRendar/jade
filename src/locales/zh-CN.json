@@ -161,6 +161,25 @@
     "vimMode": "Vim 键位",
     "save": "保存"
   },
+  "filesAndLinks": {
+    "title": "文件与链接",
+    "newFileLocation": "新笔记的默认位置",
+    "locationRoot": "仓库根目录",
+    "locationCurrent": "与当前文件相同的文件夹",
+    "locationFolder": "在下方指定的文件夹中",
+    "newFileFolder": "新笔记所在文件夹",
+    "linkFormat": "新链接格式",
+    "linkShortest": "尽可能简短的路径",
+    "linkRelative": "基于当前文件的相对路径",
+    "linkAbsolute": "基于仓库根目录的绝对路径",
+    "wikilinks": "使用 [[Wiki 链接]]",
+    "attachmentFolder": "附件文件夹（/ 仓库根目录，./ 与笔记相同的文件夹）",
+    "excluded": "排除的文件",
+    "trash": "删除的文件",
+    "trashSystem": "移至系统回收站",
+    "trashLocal": "移至 Obsidian 回收站（.trash 文件夹）",
+    "trashNone": "永久删除"
+  },
   "bases": {
     "untitledView": "视图",
     "results_one": "{{count}} 个结果",

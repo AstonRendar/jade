@@ -1,6 +1,7 @@
 import type { CommandHotkeysView } from "../../shared/bindings/CommandHotkeysView";
 import type { HotkeyView } from "../../shared/bindings/HotkeyView";
 import type { EditorSettingsView } from "../../shared/bindings/EditorSettingsView";
+import type { FilesAndLinksView } from "../../shared/bindings/FilesAndLinksView";
 import type { GraphView } from "../../shared/bindings/GraphView";
 import type { SnapshotView } from "../../shared/bindings/SnapshotView";
 import { convertFileSrc } from "@tauri-apps/api/core";
@@ -109,6 +110,9 @@ export const notesGateway = {
     call<EditorSettingsView>("notes_get_editor_settings"),
   setEditorSetting: (key: string, enabled: boolean) =>
     call<null>("notes_set_editor_setting", { key, enabled }),
+  getFilesAndLinks: () => call<FilesAndLinksView>("notes_get_files_and_links"),
+  setFilesAndLinks: (settings: FilesAndLinksView) =>
+    call<null>("notes_set_files_and_links", { settings }),
   getHotkeys: () => call<CommandHotkeysView[]>("notes_get_hotkeys"),
   setHotkeys: (command: string, hotkeys: HotkeyView[] | null) =>
     call<null>("notes_set_hotkeys", { command, hotkeys }),

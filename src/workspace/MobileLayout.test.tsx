@@ -3,6 +3,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createI18n } from "../shared/i18n";
+import { useFilesAndLinks } from "../notes/store/filesAndLinksStore";
 import { resetStores } from "../shared/testing/resetStores";
 import { Workspace } from "./Workspace";
 
@@ -86,6 +87,8 @@ describe("navigation drawer on narrow screens", () => {
         return { spellcheck: true, vimMode: false };
       case "notes_get_hotkeys":
         return [];
+      case "notes_get_files_and_links":
+        return useFilesAndLinks.getInitialState();
       case "notes_list_bookmarks":
       case "notes_list_properties":
       case "notes_list_tags":

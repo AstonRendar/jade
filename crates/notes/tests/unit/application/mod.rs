@@ -7,6 +7,7 @@ mod delete_entry;
 mod delete_vault;
 mod edit_base_view;
 mod editor_settings;
+mod files_and_links;
 mod follow_link;
 mod hotkeys;
 mod links_and_search;
