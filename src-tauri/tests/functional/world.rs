@@ -8,9 +8,9 @@ use jade_lib::wiring::Jade;
 use jade_sync::infrastructure::InMemoryCredentialStore;
 use tempfile::TempDir;
 
-use crate::doubles::{FixedClock, NamedDevice};
+use crate::doubles::{FixedClock, NamedDevice, NoSystemTrash};
 
-pub type TestApp = Jade<InMemoryCredentialStore, FixedClock, NamedDevice>;
+pub type TestApp = Jade<InMemoryCredentialStore, FixedClock, NamedDevice, NoSystemTrash>;
 
 #[derive(cucumber::World)]
 #[world(init = Self::new)]
@@ -69,6 +69,7 @@ impl AppWorld {
                 InMemoryCredentialStore::default(),
                 FixedClock,
                 NamedDevice(device.to_string()),
+                NoSystemTrash,
             )
         })
     }

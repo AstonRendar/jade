@@ -9,6 +9,7 @@ pub mod wiring;
 
 use std::sync::Arc;
 
+use jade_notes::infrastructure::OsTrash;
 use jade_sync::infrastructure::{HostnameDeviceInfo, KeyringCredentialStore, SystemClock};
 use tauri::Manager;
 
@@ -36,6 +37,7 @@ pub fn run() {
                 KeyringCredentialStore::new(&app.config().identifier),
                 SystemClock,
                 HostnameDeviceInfo,
+                OsTrash,
             ));
             app.manage(Arc::clone(&jade));
             let flush = Arc::new(FlushCoordinator::default());

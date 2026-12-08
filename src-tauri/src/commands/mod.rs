@@ -6,6 +6,7 @@ pub mod sync;
 
 use std::sync::Arc;
 
+use jade_notes::infrastructure::OsTrash;
 use jade_sync::infrastructure::{HostnameDeviceInfo, KeyringCredentialStore, SystemClock};
 
 use tauri::{AppHandle, Manager};
@@ -13,7 +14,7 @@ use tauri::{AppHandle, Manager};
 use crate::errors::ErrorView;
 use crate::wiring::Jade;
 
-pub type AppJade = Jade<KeyringCredentialStore, SystemClock, HostnameDeviceInfo>;
+pub type AppJade = Jade<KeyringCredentialStore, SystemClock, HostnameDeviceInfo, OsTrash>;
 
 pub async fn blocking<T, F>(jade: &Arc<AppJade>, task: F) -> Result<T, ErrorView>
 where
