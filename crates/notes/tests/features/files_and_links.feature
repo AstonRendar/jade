@@ -70,3 +70,40 @@ Feature: Files and links settings
     Then the unlinked mentions are:
       | source    | line | text         |
       | diario.md | 1    | Hoy en Roma. |
+
+  Scenario: Deleted files go to the vault's trash folder, keeping both copies
+    Given the file ".obsidian/app.json" contains:
+      """
+      {"trashOption": "local"}
+      """
+    And the note "Lore/Torre.md" contains "primera"
+    And the note "Torre.md" contains "segunda"
+    When "Lore/Torre.md" is deleted
+    And "Torre.md" is deleted
+    Then the vault does not list "Lore/Torre.md"
+    And the file ".trash/Torre.md" reads:
+      """
+      primera
+      """
+    And the file ".trash/Torre 1.md" reads:
+      """
+      segunda
+      """
+
+  Scenario: Without a system trash, deleted files go to the vault's trash folder
+    Given the note "Torre.md" contains "texto"
+    When "Torre.md" is deleted
+    Then the file ".trash/Torre.md" reads:
+      """
+      texto
+      """
+
+  Scenario: Deleted files can be removed for good
+    Given the file ".obsidian/app.json" contains:
+      """
+      {"trashOption": "none"}
+      """
+    And the note "Torre.md" contains "texto"
+    When "Torre.md" is deleted
+    Then the vault does not list "Torre.md"
+    And the folder ".trash" does not exist
