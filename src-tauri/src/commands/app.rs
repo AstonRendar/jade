@@ -23,5 +23,7 @@ pub fn app_print(webview: Webview) -> Result<(), ErrorView> {
 #[cfg(mobile)]
 #[tauri::command]
 pub fn app_print(_webview: Webview) -> Result<(), ErrorView> {
-    Err(ErrorView::unexpected("printing is not available".to_string()))
+    Err(ErrorView::unexpected(
+        "printing is not available".to_string(),
+    ))
 }
