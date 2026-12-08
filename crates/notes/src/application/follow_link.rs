@@ -1,16 +1,19 @@
 use jade_shared::application::use_case::UseCase;
 
 use super::error::{vault_root, NotesError};
+use super::obsidian_settings;
 use crate::domain::model::EntryKind;
-use crate::domain::port::NoteRepository;
+use crate::domain::port::{DataFormat, NoteRepository};
 use crate::domain::service::LinkResolver;
-use crate::domain::value_object::NotePath;
+use crate::domain::value_object::{NotePath, VaultPath};
 
 const EXTENSION: &str = ".md";
 
 pub struct FollowLinkRequest {
     pub vault_root: String,
     pub target: String,
+    /// The note the link is in: a bare missing target is created where new notes go.
+    pub from: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -19,17 +22,18 @@ pub struct FollowedLink {
     pub created: bool,
 }
 
-pub struct FollowLink<R> {
+pub struct FollowLink<R, F> {
     repository: R,
+    format: F,
 }
 
-impl<R: NoteRepository> FollowLink<R> {
-    pub fn new(repository: R) -> Self {
-        Self { repository }
+impl<R: NoteRepository, F: DataFormat> FollowLink<R, F> {
+    pub fn new(repository: R, format: F) -> Self {
+        Self { repository, format }
     }
 }
 
-impl<R: NoteRepository> UseCase for FollowLink<R> {
+impl<R: NoteRepository, F: DataFormat> UseCase for FollowLink<R, F> {
     type Request = FollowLinkRequest;
     type Response = FollowedLink;
     type Error = NotesError;
@@ -49,7 +53,18 @@ impl<R: NoteRepository> UseCase for FollowLink<R> {
                 created: false,
             });
         }
-        let note = note_path_for(&request.target)?;
+        let target = request.target.trim();
+        let folder = if target.contains('/') {
+            None
+        } else {
+            obsidian_settings::new_note_folder(
+                &self.repository,
+                &self.format,
+                &root,
+                request.from.as_deref(),
+            )
+        };
+        let note = note_path_for(folder.as_ref(), target)?;
         self.repository.write(&root, &note, "")?;
         Ok(FollowedLink {
             note,
@@ -58,13 +73,16 @@ impl<R: NoteRepository> UseCase for FollowLink<R> {
     }
 }
 
-fn note_path_for(target: &str) -> Result<NotePath, NotesError> {
-    let target = target.trim();
+fn note_path_for(folder: Option<&VaultPath>, target: &str) -> Result<NotePath, NotesError> {
     let has_extension = target.to_lowercase().ends_with(EXTENSION);
-    let raw = if has_extension {
+    let name = if has_extension {
         target.to_string()
     } else {
         format!("{target}{EXTENSION}")
+    };
+    let raw = match folder {
+        Some(folder) => format!("{}/{name}", folder.as_str()),
+        None => name,
     };
     Ok(NotePath::parse(&raw)?)
 }
