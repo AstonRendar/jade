@@ -266,7 +266,9 @@ jade/
   `LinkRewriter` (points links at moved notes, keeping headings, aliases and embeds, Markdown
   links percent-encoded and relative paths relative, also those of a note that moved;
   keeps the link text when it still resolves, uses the title when it is unambiguous
-  and the path otherwise), `Frontmatter` (splits the YAML block from the body),
+  and the path otherwise), `LinkWriter` (new links as "Files and links" says: shortest,
+  relative or absolute path, wikilinks without `.md` and with the text as alias when it differs,
+  or Markdown links percent-encoded with it), `Frontmatter` (splits the YAML block from the body),
   `YamlWriter` (block YAML Obsidian reads, quoting text that YAML would read as something
   else), `FrontmatterWriter` (writes properties back through `YamlWriter`; an empty list
   of properties removes the block),
@@ -290,7 +292,7 @@ jade/
   desktop's trash; mobile systems have none), `Clock` (local wall-clock
   milliseconds read as UTC, like dates in notes; adapter `SystemClock`). Watching the vault for external changes is a shell concern
   (`src-tauri/src/watcher.rs`), not part of the domain.
-- Use cases: `CreateBase` (a `.base` file with one table view), `ListBookmarks`, `AddBookmark`, `RemoveBookmark`, `MoveBookmark` (before a
+- Use cases: `WriteLink` (a new link from a note to a vault file, for the editor), `CreateBase` (a `.base` file with one table view), `ListBookmarks`, `AddBookmark`, `RemoveBookmark`, `MoveBookmark` (before a
   position or at the end of a group), `OpenVault`, `CreateVault` (a new folder inside a parent), `DeleteVault` (only a
   vault directly inside a given container: the app storage on mobile), `ListVaultEntries`, `ReadNote`, `SaveNote`, `CreateNote` (without a folder, where
   `newFileLocation` says, next to the note it was asked from for `current`),
@@ -300,8 +302,8 @@ jade/
   contain a searched term, or their title; sorted by `SearchOrder`: name, modified or created time), `MergeNote` (appends a note's body to another, joins their properties,
   points its links to the other and deletes it), `FindBacklinks`,
   `FindUnlinkedMentions` (whole-word mentions of the title in notes that are not excluded, ignoring case, outside
-  frontmatter, code and links), `LinkMention` (turns one into `[[Title]]`, or
-  `[[Title|text]]` when the text differs; `false` when it is no longer there),
+  frontmatter, code and links), `LinkMention` (turns one into a link written by `LinkWriter`, with the mentioned text; `false`
+  when it is no longer there),
   `FindOutgoingMentions` (titles of other notes named in a note's text, longest first,
   with the link that would replace each),
   `ResolveLinks`, `FollowLink` (creates the note if missing: where the link points when it names
@@ -331,7 +333,7 @@ jade/
   (`pinned` in `.obsidian/command-palette.json`, deduplicated, keeping its other settings), `RenameProperty` (in every note that has it and not the new name yet), `SetNoteProperty` (one property of a note, from a base view; computed `file.*` and
   `formula.*` keys are refused), `ResolveFiles`, `SaveAttachment` (writes pasted or
   dropped files into the attachment folder read from `.obsidian/app.json`, adding ` 1`,
-  ` 2`… to taken names, and returns the shortest link). `.obsidian/` is only written in `types.json`, `bookmarks.json`, the
+  ` 2`… to taken names, and returns its embed written by `LinkWriter`). `.obsidian/` is only written in `types.json`, `bookmarks.json`, the
   `propertiesInDocument`, `spellcheck`, `vimMode` and "Files and links" keys of `app.json`, `hotkeys.json` and the
   `pinned` key of `command-palette.json`.
 
@@ -386,6 +388,7 @@ Tauri commands are named `<context>_<action>` in snake_case:
   `notes_delete_entry`, `notes_search`, `notes_find_backlinks`, `notes_find_unlinked_mentions`, `notes_find_outgoing_mentions` (offsets in UTF-16 units of
   the given text), `notes_link_mention`,
   `notes_resolve_links` (with `from`, the note the links are in, as `notes_resolve_files`),
+  `notes_write_link` (the text of a new link or embed from `from` to `target`),
   `notes_follow_link`, `notes_query_base` (`BaseTableView`), `notes_query_embedded_base` (a
   `.base` file or a code block shown in a note), `notes_add_note_to_base` (returns the new note's path), `notes_edit_base_view` (configure, add,
   duplicate or delete a view; returns the index to show), `notes_set_note_property`, `notes_rename_property`, `notes_list_tags`, `notes_list_templates`, `notes_create_unique_note`, `notes_insert_template` (cursor in UTF-16
@@ -475,7 +478,10 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   palette command; `AppShell` registers them, translated, in `useSlashCommands`.
 - Note composer: `note-composer:merge-file` picks a note to merge the open one into
   (`useVault.merge`); `note-composer:split-file` asks for a title and moves the selection to
-  a new note, leaving `[[title]]` in its place.
+  a new note, leaving a link to it (`notes_write_link`) in its place.
+- Link autocomplete: after `[[` the editor suggests notes, after `![[` every file; picking one
+  replaces what was typed with the link `notes_write_link` returns (`completeNote`), so it
+  follows the vault's link format and may become a Markdown link.
 - Heading and block links: after `[[Note#` the editor suggests the note's headings, after
   `[[Note#^` its blocks (`blocksOf`: paragraphs and list items); picking one without an id
   appends a new ` ^abc123` to it (`withBlockId`, saved to the linked note or edited in place
