@@ -78,7 +78,9 @@ Pending work is tracked as GitHub issues, never as `TODO` comments in the code.
 | Frontend | React 19 + TypeScript (strict) + Vite |
 | State | Zustand |
 | Editor | CodeMirror 6 (`@codemirror/lang-markdown`; `@codemirror/lang-yaml` for the frontmatter in source mode) |
-| Preview | markdown-it (`html: false`) with custom rules for wikilinks and embeds, callouts (foldable, Obsidian kinds and aliases), task lists, `==highlights==`, `%%comments%%` and `#tags` |
+| Preview | markdown-it (`html: false`) with custom rules for wikilinks and embeds, callouts (foldable, Obsidian kinds and aliases), task lists, `==highlights==`, `%%comments%%`, `#tags` and `$math$`; `markdown-it-footnote` for footnotes (decision of 2026-12-07) |
+| Math | `katex` (decision of 2026-12-07) |
+| Diagrams | `mermaid`, imported lazily when a note has a ` ```mermaid ` block (decision of 2026-12-07) |
 | i18n | i18next + react-i18next |
 | Styling | CSS Modules + CSS custom properties (light/dark) |
 | Frontend tests | Vitest + React Testing Library + `@tauri-apps/api/mocks`, coverage v8 |
@@ -460,6 +462,11 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   toggle `useRecorder` (`MediaRecorder`); the recording (`Recording YYYYMMDDHHmmss.webm|m4a`)
   goes through `useAttachmentQueue`, which the editor drains at the cursor as an attachment
   embed. Needs `RECORD_AUDIO` on Android and `NSMicrophoneUsageDescription` (`src-tauri/Info.plist`) on macOS.
+- Math, diagrams and footnotes in the preview: `$…$` inline and `$$…$$` blocks (`mathRules.ts`, no
+  space inside the dollars and no digit after the closing one, so prices stay text) render with
+  KaTeX; ` ```mermaid ` blocks leave a `[data-mermaid]` placeholder that `drawDiagrams` fills with
+  Mermaid's SVG (`securityLevel: "strict"`, dark theme with the app; invalid diagrams show their
+  source); footnote references scroll to their definition.
 - Right-to-left text: each editor line (`perLineTextDirection`, `unicode-bidi: plaintext`)
   and each preview block takes the direction of its own text.
 - Slides (`slides:start`): `SlidesView` presents the open note full screen, one `---`-separated

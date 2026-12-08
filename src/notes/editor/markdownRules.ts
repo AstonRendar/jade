@@ -110,6 +110,9 @@ export function installRules(markdown: MarkdownIt): void {
     if (language === "base") {
       return `<div class="embedded-base" data-base-code="${escape(tokens[index]?.content ?? "")}"></div>`;
     }
+    if (language === "mermaid") {
+      return `<div class="mermaid-diagram" data-mermaid="${escape(tokens[index]?.content ?? "")}"></div>`;
+    }
     const code = fence ? fence(tokens, index, options, env, self) : "";
     if (!language) {
       return code;

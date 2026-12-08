@@ -17,6 +17,7 @@ import { useHoverPreview } from "../store/hoverPreviewStore";
 import { useImages } from "../store/imageStore";
 import { useReveal } from "../store/revealStore";
 import styles from "./NoteView.module.css";
+import { drawDiagrams } from "./mermaidDiagrams";
 import { renderMarkdown } from "./renderMarkdown";
 
 const HEADINGS =
@@ -24,6 +25,7 @@ const HEADINGS =
 
 const EMBEDDED_BASES = "[data-base-file], [data-base-code]";
 const EMBEDDED_NOTES = "[data-embed-target]";
+const DIAGRAMS = "[data-mermaid]";
 const MAX_EMBED_DEPTH = 3;
 
 type PreviewProps = {
@@ -80,6 +82,13 @@ export function Preview({
   }, [html, depth]);
 
   useEffect(() => {
+    const diagrams = Array.from(
+      article.current?.querySelectorAll<HTMLElement>(DIAGRAMS) ?? [],
+    );
+    void reportingErrors(() => drawDiagrams(diagrams));
+  }, [html]);
+
+  useEffect(() => {
     if (reveal === null || !article.current) {
       return;
     }
@@ -120,12 +129,20 @@ export function Preview({
     }
     event.preventDefault();
     const { target, subpath } = anchor.dataset;
-    if (target) {
+    const fragment = anchor.getAttribute("href") ?? "";
+    if (fragment.startsWith("#") && fragment.length > 1) {
+      revealFootnote(fragment.slice(1));
+    } else if (target) {
       onFollow(subpath ? `${target}#${subpath}` : target);
     } else if (/^https?:\/\//.test(anchor.href)) {
       void openUrl(anchor.href);
     }
   };
+  const revealFootnote = (id: string) =>
+    Array.from(article.current?.querySelectorAll("[id]") ?? [])
+      .find((element) => element.id === id)
+      ?.scrollIntoView({ block: "center" });
+
   return (
     <>
       <article

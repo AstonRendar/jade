@@ -268,4 +268,59 @@ describe("renderMarkdown", () => {
       '<span class="embed-image missing" data-media="falta.mp3">falta.mp3</span>',
     );
   });
+
+  it("renders inline and block math with KaTeX", () => {
+    // Arrange
+    const source = "Area $\\pi r^2$ costs $5 and $6.\n\n$$\n\\frac{a}{b}\n$$";
+
+    // Act
+    const html = renderMarkdown(source);
+
+    // Assert
+    const page = document.createElement("div");
+    page.innerHTML = html;
+    expect(page.querySelectorAll(".katex")).toHaveLength(2);
+    expect(page.querySelector(".math-block .katex-display")).not.toBeNull();
+    expect(page.textContent).toContain("costs $5 and $6.");
+  });
+
+  it("keeps math source free of other Markdown rules", () => {
+    // Arrange
+    const source = "$a_b_c #tag$";
+
+    // Act
+    const html = renderMarkdown(source);
+
+    // Assert
+    expect(html).not.toContain("<em>");
+    expect(html).not.toContain("data-tag");
+  });
+
+  it("renders footnotes", () => {
+    // Arrange
+    const source = "Claim[^1] and inline^[Aside].\n\n[^1]: Source.";
+
+    // Act
+    const html = renderMarkdown(source);
+
+    // Assert
+    const page = document.createElement("div");
+    page.innerHTML = html;
+    expect(page.querySelectorAll("sup.footnote-ref")).toHaveLength(2);
+    expect(page.querySelector(".footnotes")?.textContent).toContain("Source.");
+    expect(page.querySelector(".footnotes")?.textContent).toContain("Aside");
+  });
+
+  it("leaves a placeholder for Mermaid diagrams", () => {
+    // Arrange
+    const source = "```mermaid\ngraph TD\n  A --> B\n```";
+
+    // Act
+    const html = renderMarkdown(source);
+
+    // Assert
+    expect(html).toBe(
+      '<div class="mermaid-diagram" data-mermaid="graph TD\n  A --&gt; B\n"></div>',
+    );
+  });
 });
