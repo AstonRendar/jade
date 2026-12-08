@@ -245,7 +245,8 @@ jade/
   a subfolder of it or a fixed folder), `FilesAndLinks` (Obsidian's "Files and links" keys of
   `app.json`: `NewFileLocation` — root, the current note's folder or a fixed folder —,
   `LinkFormat` — shortest, relative or absolute —, `useMarkdownLinks`, the attachment folder,
-  `userIgnoreFilters` and `TrashOption` — system trash, `.trash` or permanent).
+  `userIgnoreFilters` and `TrashOption` — system trash, `.trash` or permanent), `ExcludedFiles`
+  (`userIgnoreFilters`: path prefixes, or regular expressions between slashes).
 - Model: `Note` (path + content), `Bookmarks` (Obsidian's `.obsidian/bookmarks.json`: files,
   headings, folders, searches and groups, addressed by position; unknown kinds and fields are
   kept), `FileRecord` (a vault file with its metadata and, for
@@ -288,10 +289,10 @@ jade/
   vault directly inside a given container: the app storage on mobile), `ListVaultEntries`, `ReadNote`, `SaveNote`, `CreateNote` (without a folder, where
   `newFileLocation` says, next to the note it was asked from for `current`),
   `CreateFolder`, `RenameEntry` (always updates links to the moved notes in the whole
-  vault — decision of 2026-11-22), `DeleteEntry`, `SearchNotes` (the notes the query matches, with their lines that
+  vault — decision of 2026-11-22), `DeleteEntry`, `SearchNotes` (the notes the query matches, excluded files left out, with their lines that
   contain a searched term, or their title; sorted by `SearchOrder`: name, modified or created time), `MergeNote` (appends a note's body to another, joins their properties,
   points its links to the other and deletes it), `FindBacklinks`,
-  `FindUnlinkedMentions` (whole-word mentions of the title, ignoring case, outside
+  `FindUnlinkedMentions` (whole-word mentions of the title in notes that are not excluded, ignoring case, outside
   frontmatter, code and links), `LinkMention` (turns one into `[[Title]]`, or
   `[[Title|text]]` when the text differs; `false` when it is no longer there),
   `FindOutgoingMentions` (titles of other notes named in a note's text, longest first,
@@ -501,7 +502,7 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
 - Slides (`slides:start`): `SlidesView` presents the open note full screen, one `---`-separated
   part at a time (`slidesOf`, ignoring `---` inside code), with arrows/space/PageUp/PageDown and
   `Escape` to leave.
-- Graph: `BuildGraph` (`GraphBuilder`: notes sorted by path, then unresolved targets; links
+- Graph: `BuildGraph` (`GraphBuilder` over the notes that are not excluded: sorted by path, then unresolved targets; links
   deduplicated, without self links or attachments) behind `notes_graph`; `graph:open` shows the
   whole vault (`GraphDialog`) and the side panel's local graph keeps the notes within 1–3 links
   of the open one (`localGraph`). `GraphCanvas` draws an SVG with a deterministic force layout

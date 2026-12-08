@@ -1,4 +1,5 @@
 mod attachment_folder;
+mod excluded_files;
 mod expression;
 mod files_and_links;
 mod hotkey;

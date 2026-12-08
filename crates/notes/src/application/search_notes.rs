@@ -3,6 +3,7 @@ use std::cmp::Reverse;
 use jade_shared::application::use_case::UseCase;
 
 use super::error::{vault_root, NotesError};
+use super::obsidian_settings;
 use crate::domain::model::Note;
 use crate::domain::port::{DataFormat, NoteRepository};
 use crate::domain::service::{FileCatalog, Frontmatter, NoteSearch, SearchHit, SearchableNote};
@@ -43,8 +44,15 @@ impl<R: NoteRepository, F: DataFormat> UseCase for SearchNotes<R, F> {
     fn execute(&self, request: Self::Request) -> Result<Self::Response, Self::Error> {
         let root = vault_root(&request.vault_root)?;
         let query = SearchQuery::parse(&request.query)?;
+        let excluded = obsidian_settings::excluded_files(&self.repository, &self.format, &root);
+        let included = self
+            .repository
+            .notes(&root)?
+            .into_iter()
+            .filter(|note| !excluded.excludes(note.path().as_str()))
+            .collect();
         let notes: Vec<SearchableNote> = self
-            .sorted(&root, self.repository.notes(&root)?, request.order)?
+            .sorted(&root, included, request.order)?
             .into_iter()
             .map(|note| {
                 let frontmatter = Frontmatter::split(note.content())

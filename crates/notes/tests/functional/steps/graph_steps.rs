@@ -1,7 +1,7 @@
 use cucumber::gherkin::Step;
 use cucumber::{then, when};
 use jade_notes::application::build_graph::{BuildGraph, BuildGraphRequest};
-use jade_notes::infrastructure::FsNoteRepository;
+use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
 use jade_shared::application::use_case::UseCase;
 
 use super::link_steps::table_rows;
@@ -10,7 +10,7 @@ use crate::world::NotesWorld;
 #[when("the graph is built")]
 fn the_graph_is_built(world: &mut NotesWorld) {
     world.graph = Some(
-        BuildGraph::new(FsNoteRepository)
+        BuildGraph::new(FsNoteRepository, YamlDataFormat)
             .execute(BuildGraphRequest {
                 vault_root: world.root(),
             })

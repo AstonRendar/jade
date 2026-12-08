@@ -300,9 +300,10 @@ where
     }
 
     pub fn graph(&self) -> Result<GraphView, ErrorView> {
-        let graph = BuildGraph::new(FsNoteRepository).execute(BuildGraphRequest {
-            vault_root: self.vault()?,
-        })?;
+        let graph =
+            BuildGraph::new(FsNoteRepository, YamlDataFormat).execute(BuildGraphRequest {
+                vault_root: self.vault()?,
+            })?;
         Ok(GraphView::from(graph))
     }
 
@@ -315,11 +316,12 @@ where
     }
 
     pub fn unlinked_mentions(&self, path: &str) -> Result<Vec<MentionView>, ErrorView> {
-        let mentions =
-            FindUnlinkedMentions::new(FsNoteRepository).execute(FindUnlinkedMentionsRequest {
+        let mentions = FindUnlinkedMentions::new(FsNoteRepository, YamlDataFormat).execute(
+            FindUnlinkedMentionsRequest {
                 vault_root: self.vault()?,
                 path: path.to_string(),
-            })?;
+            },
+        )?;
         Ok(mentions.into_iter().map(MentionView::from).collect())
     }
 

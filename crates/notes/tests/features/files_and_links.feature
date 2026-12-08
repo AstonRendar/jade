@@ -46,3 +46,27 @@ Feature: Files and links settings
       """
     When the link "Archive/Old" is followed from "Lore/Torre.md"
     Then the followed note is "Archive/Old.md"
+
+  Scenario: Excluded files are hidden from search, the graph and unlinked mentions
+    Given the file ".obsidian/app.json" contains:
+      """
+      {"userIgnoreFilters": ["Archive/", "/borrador/"]}
+      """
+    And the note "Roma.md" contains "Ciudad eterna"
+    And the note "diario.md" contains "Hoy en Roma."
+    And the note "Archive/viejo.md" contains "Roma otra vez. [[Roma]]"
+    And the note "borrador de Roma.md" contains "Roma"
+    When the vault is searched for "Roma"
+    Then the search hits are:
+      | path      | line | text         |
+      | diario.md | 1    | Hoy en Roma. |
+      | Roma.md   | 0    | Roma         |
+    When the graph is built
+    Then the graph nodes are:
+      | id        | resolved |
+      | Roma.md   | yes      |
+      | diario.md | yes      |
+    When the unlinked mentions of "Roma.md" are requested
+    Then the unlinked mentions are:
+      | source    | line | text         |
+      | diario.md | 1    | Hoy en Roma. |

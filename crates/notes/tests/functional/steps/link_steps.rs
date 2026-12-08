@@ -123,7 +123,7 @@ fn resolution(world: &NotesWorld, target: &str) -> Option<String> {
 
 #[when(expr = "the unlinked mentions of {string} are requested")]
 fn unlinked_mentions_are_requested(world: &mut NotesWorld, path: String) {
-    world.mentions = FindUnlinkedMentions::new(FsNoteRepository)
+    world.mentions = FindUnlinkedMentions::new(FsNoteRepository, YamlDataFormat)
         .execute(FindUnlinkedMentionsRequest {
             vault_root: world.root(),
             path: path.clone(),
