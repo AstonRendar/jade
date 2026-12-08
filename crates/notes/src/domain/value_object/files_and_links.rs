@@ -1,4 +1,4 @@
-use super::{Data, VaultPath};
+use super::{Data, ExcludedFiles, VaultPath};
 
 const NEW_FILE_LOCATION: &str = "newFileLocation";
 const NEW_FILE_FOLDER: &str = "newFileFolderPath";
@@ -132,6 +132,10 @@ impl FilesAndLinks {
 
     pub fn excluded(&self) -> &[String] {
         &self.excluded
+    }
+
+    pub fn excluded_files(&self) -> ExcludedFiles {
+        ExcludedFiles::new(&self.excluded)
     }
 
     pub fn trash(&self) -> TrashOption {
