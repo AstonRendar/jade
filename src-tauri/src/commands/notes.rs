@@ -409,8 +409,9 @@ pub async fn notes_link_mention(
 pub async fn notes_resolve_links(
     jade: State<'_, Arc<AppJade>>,
     targets: Vec<String>,
+    from: Option<String>,
 ) -> Result<Vec<ResolvedLinkView>, ErrorView> {
-    blocking(&jade, move |jade| jade.resolve_links(targets)).await
+    blocking(&jade, move |jade| jade.resolve_links(targets, from)).await
 }
 
 #[tauri::command]
@@ -475,8 +476,9 @@ pub async fn notes_delete_vault(
 pub async fn notes_resolve_files(
     jade: State<'_, Arc<AppJade>>,
     targets: Vec<String>,
+    from: Option<String>,
 ) -> Result<Vec<ResolvedLinkView>, ErrorView> {
-    blocking(&jade, move |jade| jade.resolve_files(targets)).await
+    blocking(&jade, move |jade| jade.resolve_files(targets, from)).await
 }
 
 #[tauri::command]

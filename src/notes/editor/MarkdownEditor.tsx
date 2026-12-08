@@ -461,12 +461,18 @@ async function readLinked(target: string): Promise<string | null> {
   if (target === "") {
     return useEditor.getState().draft;
   }
-  const [resolved] = await notesGateway.resolveLinks([target]);
+  const [resolved] = await notesGateway.resolveLinks(
+    [target],
+    useEditor.getState().path,
+  );
   return resolved?.path ? notesGateway.readNote(resolved.path) : null;
 }
 
 async function writeLinked(target: string, content: string) {
-  const [resolved] = await notesGateway.resolveLinks([target]);
+  const [resolved] = await notesGateway.resolveLinks(
+    [target],
+    useEditor.getState().path,
+  );
   const path = resolved?.path;
   if (path) {
     await reportingErrors(() => notesGateway.saveNote(path, content));

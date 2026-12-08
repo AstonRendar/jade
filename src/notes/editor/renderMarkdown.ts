@@ -49,6 +49,29 @@ markdown.inline.ruler.before("link", "wikilink", (state, silent) => {
   return true;
 });
 
+const renderLinkOpen =
+  markdown.renderer.rules.link_open ??
+  ((tokens, index, options, _env, self) =>
+    self.renderToken(tokens, index, options));
+
+markdown.renderer.rules.link_open = (tokens, index, options, env, self) => {
+  const token = tokens[index];
+  const href = String(token?.attrGet("href") ?? "");
+  if (token && href !== "" && !href.startsWith("#") && !hasScheme(href)) {
+    const [path = "", ...subpath] = href.split("#");
+    token.attrSet("class", "wikilink");
+    token.attrSet("data-target", safeDecode(path));
+    if (subpath.length > 0) {
+      token.attrSet("data-subpath", safeDecode(subpath.join("#")));
+    }
+  }
+  return renderLinkOpen(tokens, index, options, env, self);
+};
+
+function hasScheme(href: string): boolean {
+  return /^[a-z][a-z0-9+.-]*:/i.test(href);
+}
+
 markdown.renderer.rules.wikilink = (tokens, index) => {
   const { target, label, heading, embed } = tokens[index]?.meta as Wikilink & {
     embed: boolean;
