@@ -17,6 +17,8 @@ export type Command = {
 
 export type ShellActions = {
   openSwitcher: () => void;
+  openPalette: () => void;
+  openHotkeys: () => void;
   openSearch: () => void;
   openSettings: () => void;
   chooseBranch: () => void;
@@ -56,6 +58,12 @@ export function shellCommands(
       label: "commands.openSwitcher",
       hotkey: "Mod+O",
       run: actions.openSwitcher,
+    },
+    {
+      id: "command-palette:open",
+      label: "commands.openPalette",
+      hotkey: "Mod+P",
+      run: actions.openPalette,
     },
     {
       id: "global-search:open",
@@ -141,6 +149,11 @@ export function shellCommands(
       id: "app:open-settings",
       label: "settings.title",
       run: actions.openSettings,
+    },
+    {
+      id: "jade:open-hotkeys",
+      label: "hotkeys.title",
+      run: actions.openHotkeys,
     },
     {
       id: "app:open-vault",

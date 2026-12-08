@@ -332,6 +332,7 @@
     "pin": "Fixa",
     "unpin": "Deixa de fixar",
     "openSwitcher": "Obre una nota",
+    "openPalette": "Obre la paleta d'ordres",
     "search": "Cerca a tots els fitxers",
     "closeTab": "Tanca la pestanya actual",
     "nextTab": "Vés a la pestanya següent",
@@ -411,5 +412,15 @@
     "deleted": "eliminada",
     "choose": "Tria una instantània.",
     "restore": "Restaura"
+  },
+  "hotkeys": {
+    "title": "Dreceres de teclat",
+    "filter": "Filtra les ordres",
+    "add": "Afegeix una drecera a «{{command}}»",
+    "remove": "Treu {{hotkey}}",
+    "restore": "Restaura les dreceres per defecte de «{{command}}»",
+    "press": "Prem les tecles…",
+    "blank": "Sense drecera",
+    "conflict": "Una altra ordre fa servir aquesta drecera"
   }
 }

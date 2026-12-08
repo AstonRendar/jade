@@ -4,18 +4,20 @@ use jade_notes::application::list_properties::PropertySummary;
 use jade_notes::application::list_tags::TagSummary;
 use jade_notes::application::open_vault::VaultInfo;
 use jade_notes::application::query_base::QueryBaseResponse;
+use jade_notes::application::read_hotkeys::CommandHotkeys;
 use jade_notes::application::read_properties::NoteProperties;
 use jade_notes::application::resolve_files::ResolvedFile;
 use jade_notes::application::resolve_links::ResolvedLink;
 use jade_notes::application::save_attachment::SavedAttachment;
 use jade_notes::application::search_notes::SearchOrder;
+use jade_notes::application::set_hotkeys::HotkeyRequest;
 use jade_notes::domain::model::{Bookmark, Snapshot};
 use jade_notes::domain::model::{
     Cell, EntryKind, FilterSettings, SortSetting, TableColumn, TableRow, VaultEntry, ViewEdit,
     ViewSettings,
 };
 use jade_notes::domain::service::{Backlink, LinkGraph, Mention, SearchHit};
-use jade_notes::domain::value_object::{Data, EditorSettings, PropertyType};
+use jade_notes::domain::value_object::{Data, EditorSettings, Hotkey, PropertyType};
 use jade_preferences::domain::model::Preferences;
 use jade_sync::application::get_repository_status::RepositoryState;
 use jade_sync::application::list_branches::BranchList;
@@ -966,6 +968,53 @@ impl From<EditorSettings> for EditorSettingsView {
         Self {
             spellcheck: settings.spellcheck(),
             vim_mode: settings.vim_mode(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct HotkeyView {
+    pub modifiers: Vec<String>,
+    pub key: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct CommandHotkeysView {
+    pub command: String,
+    pub hotkeys: Vec<HotkeyView>,
+}
+
+impl From<&Hotkey> for HotkeyView {
+    fn from(hotkey: &Hotkey) -> Self {
+        Self {
+            modifiers: hotkey
+                .modifiers()
+                .iter()
+                .map(|modifier| modifier.name().to_string())
+                .collect(),
+            key: hotkey.key().to_string(),
+        }
+    }
+}
+
+impl From<CommandHotkeys> for CommandHotkeysView {
+    fn from(command: CommandHotkeys) -> Self {
+        Self {
+            hotkeys: command.hotkeys.iter().map(HotkeyView::from).collect(),
+            command: command.command,
+        }
+    }
+}
+
+impl From<HotkeyView> for HotkeyRequest {
+    fn from(view: HotkeyView) -> Self {
+        Self {
+            modifiers: view.modifiers,
+            key: view.key,
         }
     }
 }

@@ -30,9 +30,12 @@ import { usePlatform } from "./platformStore";
 import styles from "./AppShell.module.css";
 import { BranchPicker } from "./BranchPicker";
 import { CommandPalette } from "./CommandPalette";
-import { shellCommands } from "./commands";
+import { shellCommands, type ShellActions } from "./commands";
 import { useSlashCommands } from "../notes/store/slashCommandStore";
 import { SettingsDialog } from "./SettingsDialog";
+import { HotkeysDialog } from "./HotkeysDialog";
+import { commandFor, hotkeyOf } from "./hotkeys";
+import { useHotkeys } from "../notes/store/hotkeyStore";
 import { TabBar } from "./TabBar";
 import { GraphDialog } from "../notes/graph/GraphDialog";
 import { FileRecoveryDialog } from "../notes/recovery/FileRecoveryDialog";
@@ -48,6 +51,7 @@ type Overlay =
         | "branches"
         | "merge"
         | "graph"
+        | "hotkeys"
         | "recovery";
     }
   | { kind: "newNote" | "newFolder" | "newBase"; folder: null };
@@ -71,6 +75,7 @@ export function AppShell() {
     void reportingErrors(() => usePinnedCommands.getState().load());
     void reportingErrors(() => usePropertiesDisplay.getState().load());
     void reportingErrors(() => useEditorSettings.getState().load());
+    void reportingErrors(() => useHotkeys.getState().load());
     const subscriptions = [
       notesGateway.onChanged((paths) => {
         void reportingErrors(() => useImages.getState().refresh());
@@ -110,6 +115,7 @@ export function AppShell() {
           void reportingErrors(() => usePinnedCommands.getState().load());
           void reportingErrors(() => usePropertiesDisplay.getState().load());
           void reportingErrors(() => useEditorSettings.getState().load());
+          void reportingErrors(() => useHotkeys.getState().load());
         }
         if (state.selected !== previous.selected) {
           setNavigationOpen(false);
@@ -141,62 +147,43 @@ export function AppShell() {
     setNavigationOpen(true);
   };
 
-  useEffect(() => {
-    const handleShortcut = (event: KeyboardEvent) => {
-      if (event.ctrlKey && event.key === "Tab") {
-        event.preventDefault();
-        useVault.getState().cycleTab(event.shiftKey ? -1 : 1);
-        return;
-      }
-      if (!(event.metaKey || event.ctrlKey)) {
-        return;
-      }
-      const key = event.key.toLowerCase();
-      if (key === "w") {
-        const active = useVault.getState().selected;
-        if (active !== null) {
-          event.preventDefault();
-          useVault.getState().closeTab(active);
-        }
-        return;
-      }
-      if (key === "o") {
-        event.preventDefault();
-        setOverlay({ kind: "switcher" });
-      } else if (key === "p") {
-        event.preventDefault();
-        setOverlay({ kind: "palette" });
-      } else if (key === "f" && event.shiftKey) {
-        event.preventDefault();
-        useSearch.getState().show();
-        setNavigationOpen(true);
-      } else if (key === "s") {
-        event.preventDefault();
-        void reportingErrors(() => useSync.getState().synchronize());
-      }
-    };
-    window.addEventListener("keydown", handleShortcut);
-    return () => window.removeEventListener("keydown", handleShortcut);
-  }, []);
-
   const closeOverlay = () => setOverlay(null);
   const canPrint = usePlatform(
     (state) => state.capabilities?.canPrint ?? false,
   );
-  const commands = shellCommands(
-    {
-      openSwitcher: () => setOverlay({ kind: "switcher" }),
-      openSearch: showSearch,
-      openSettings: () => setOverlay({ kind: "settings" }),
-      chooseBranch: () => setOverlay({ kind: "branches" }),
-      mergeNote: () => setOverlay({ kind: "merge" }),
-      openGraph: () => setOverlay({ kind: "graph" }),
-      openFileRecovery: () => setOverlay({ kind: "recovery" }),
-      create: (kind) => setOverlay({ kind, folder: null }),
-    },
-    selectedNote !== null,
-    canPrint,
-  );
+  const actions: ShellActions = {
+    openSwitcher: () => setOverlay({ kind: "switcher" }),
+    openPalette: () => setOverlay({ kind: "palette" }),
+    openHotkeys: () => setOverlay({ kind: "hotkeys" }),
+    openSearch: showSearch,
+    openSettings: () => setOverlay({ kind: "settings" }),
+    chooseBranch: () => setOverlay({ kind: "branches" }),
+    mergeNote: () => setOverlay({ kind: "merge" }),
+    openGraph: () => setOverlay({ kind: "graph" }),
+    openFileRecovery: () => setOverlay({ kind: "recovery" }),
+    create: (kind) => setOverlay({ kind, folder: null }),
+  };
+  const commands = shellCommands(actions, selectedNote !== null, canPrint);
+  const allCommands = shellCommands(actions, true, canPrint);
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      const hotkey = hotkeyOf(event);
+      if (event.defaultPrevented || hotkey === null) {
+        return;
+      }
+      const command = commandFor(
+        hotkey,
+        commands,
+        useHotkeys.getState().custom,
+      );
+      if (command) {
+        event.preventDefault();
+        command.run();
+      }
+    };
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, [commands]);
   useEffect(() =>
     useSlashCommands
       .getState()
@@ -329,11 +316,17 @@ export function AppShell() {
         />
       )}
       {overlay?.kind === "graph" && <GraphDialog onClose={closeOverlay} />}
+      {overlay?.kind === "hotkeys" && (
+        <HotkeysDialog commands={allCommands} onClose={closeOverlay} />
+      )}
       {overlay?.kind === "recovery" && (
         <FileRecoveryDialog onClose={closeOverlay} />
       )}
       {overlay?.kind === "settings" && (
-        <SettingsDialog onClose={closeOverlay} />
+        <SettingsDialog
+          onClose={closeOverlay}
+          onHotkeys={() => setOverlay({ kind: "hotkeys" })}
+        />
       )}
       {(overlay?.kind === "newNote" ||
         overlay?.kind === "newFolder" ||

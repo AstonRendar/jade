@@ -6,11 +6,12 @@ use tauri::{AppHandle, State};
 use super::{blocking, expose_vault_files, percent_decode, AppJade};
 use crate::errors::ErrorView;
 use crate::view_models::{
-    AttachmentView, BacklinkView, BaseTableView, BookmarkView, EditorSettingsView,
-    EmbeddedBaseView, EntryView, FollowedLinkView, GraphView, InsertedTemplateView, MentionView,
-    NewBookmarkView, NotePropertiesView, OutgoingMentionView, PreferencesView, PropertySummaryView,
-    PropertyValueView, PropertyView, ResolvedLinkView, SearchHitView, SearchOrderView,
-    SnapshotView, TagView, TemplateInsertionView, VaultView, ViewEditView,
+    AttachmentView, BacklinkView, BaseTableView, BookmarkView, CommandHotkeysView,
+    EditorSettingsView, EmbeddedBaseView, EntryView, FollowedLinkView, GraphView, HotkeyView,
+    InsertedTemplateView, MentionView, NewBookmarkView, NotePropertiesView, OutgoingMentionView,
+    PreferencesView, PropertySummaryView, PropertyValueView, PropertyView, ResolvedLinkView,
+    SearchHitView, SearchOrderView, SnapshotView, TagView, TemplateInsertionView, VaultView,
+    ViewEditView,
 };
 use crate::watcher::VaultWatcher;
 
@@ -242,6 +243,22 @@ pub async fn notes_set_editor_setting(
     enabled: bool,
 ) -> Result<(), ErrorView> {
     blocking(&jade, move |jade| jade.set_editor_setting(&key, enabled)).await
+}
+
+#[tauri::command]
+pub async fn notes_get_hotkeys(
+    jade: State<'_, Arc<AppJade>>,
+) -> Result<Vec<CommandHotkeysView>, ErrorView> {
+    blocking(&jade, move |jade| jade.hotkeys()).await
+}
+
+#[tauri::command]
+pub async fn notes_set_hotkeys(
+    jade: State<'_, Arc<AppJade>>,
+    command: String,
+    hotkeys: Option<Vec<HotkeyView>>,
+) -> Result<(), ErrorView> {
+    blocking(&jade, move |jade| jade.set_hotkeys(&command, hotkeys)).await
 }
 
 #[tauri::command]

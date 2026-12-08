@@ -226,6 +226,8 @@ describe("Workspace", () => {
         return { properties: [], bodyStart: 0, valid: true };
       case "notes_get_editor_settings":
         return { spellcheck: true, vimMode: false };
+      case "notes_get_hotkeys":
+        return [];
       case "notes_list_bookmarks":
       case "notes_list_properties":
       case "notes_list_tags":

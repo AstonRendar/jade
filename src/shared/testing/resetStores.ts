@@ -4,6 +4,7 @@ import { useBookmarks } from "../../notes/store/bookmarkStore";
 import { useEditor } from "../../notes/store/editorStore";
 import { useEditorCommands } from "../../notes/store/editorCommandStore";
 import { useEditorSettings } from "../../notes/store/editorSettingsStore";
+import { useHotkeys } from "../../notes/store/hotkeyStore";
 import { useImages } from "../../notes/store/imageStore";
 import { usePinnedCommands } from "../../notes/store/pinnedCommandStore";
 import { useSlashCommands } from "../../notes/store/slashCommandStore";
@@ -30,6 +31,7 @@ export function resetStores() {
   useEditorSettings.setState(useEditorSettings.getInitialState(), true);
   usePropertyCatalog.setState(usePropertyCatalog.getInitialState(), true);
   useImages.setState(useImages.getInitialState(), true);
+  useHotkeys.setState(useHotkeys.getInitialState(), true);
   usePinnedCommands.setState(usePinnedCommands.getInitialState(), true);
   useEditorCommands.setState(useEditorCommands.getInitialState(), true);
   useSlashCommands.setState(useSlashCommands.getInitialState(), true);

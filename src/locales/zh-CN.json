@@ -332,6 +332,7 @@
     "pin": "置顶",
     "unpin": "取消置顶",
     "openSwitcher": "打开笔记",
+    "openPalette": "打开命令面板",
     "search": "在所有文件中搜索",
     "closeTab": "关闭当前标签页",
     "nextTab": "转到下一个标签页",
@@ -411,5 +412,15 @@
     "deleted": "已删除",
     "choose": "选择一个快照。",
     "restore": "恢复"
+  },
+  "hotkeys": {
+    "title": "快捷键",
+    "filter": "筛选命令",
+    "add": "为“{{command}}”添加快捷键",
+    "remove": "移除 {{hotkey}}",
+    "restore": "恢复“{{command}}”的默认快捷键",
+    "press": "请按下按键…",
+    "blank": "无",
+    "conflict": "另一个命令使用了此快捷键"
   }
 }

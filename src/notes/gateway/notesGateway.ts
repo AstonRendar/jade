@@ -1,3 +1,5 @@
+import type { CommandHotkeysView } from "../../shared/bindings/CommandHotkeysView";
+import type { HotkeyView } from "../../shared/bindings/HotkeyView";
 import type { EditorSettingsView } from "../../shared/bindings/EditorSettingsView";
 import type { GraphView } from "../../shared/bindings/GraphView";
 import type { SnapshotView } from "../../shared/bindings/SnapshotView";
@@ -107,6 +109,9 @@ export const notesGateway = {
     call<EditorSettingsView>("notes_get_editor_settings"),
   setEditorSetting: (key: string, enabled: boolean) =>
     call<null>("notes_set_editor_setting", { key, enabled }),
+  getHotkeys: () => call<CommandHotkeysView[]>("notes_get_hotkeys"),
+  setHotkeys: (command: string, hotkeys: HotkeyView[] | null) =>
+    call<null>("notes_set_hotkeys", { command, hotkeys }),
   getPinnedCommands: () => call<string[]>("notes_get_pinned_commands"),
   setPinnedCommands: (ids: string[]) =>
     call<null>("notes_set_pinned_commands", { ids }),

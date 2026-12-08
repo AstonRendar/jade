@@ -20,7 +20,13 @@ const LANGUAGES = [
   ["ca", "Català"],
 ] as const;
 
-export function SettingsDialog({ onClose }: { onClose: () => void }) {
+export function SettingsDialog({
+  onClose,
+  onHotkeys,
+}: {
+  onClose: () => void;
+  onHotkeys?: () => void;
+}) {
   const { t } = useTranslation();
   const preferences = usePreferences((state) => state.preferences);
   const vaultOpen = useVault((state) => state.vault !== null);
@@ -192,6 +198,15 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               />
               {t("settings.vimMode")}
             </label>
+            {onHotkeys && (
+              <button
+                type="button"
+                className={styles.inline}
+                onClick={onHotkeys}
+              >
+                {t("hotkeys.title")}
+              </button>
+            )}
           </>
         )}
         {!vaultOpen ? null : status?.isRepository ? (

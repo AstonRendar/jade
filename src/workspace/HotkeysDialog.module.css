@@ -1,0 +1,81 @@
+.dialog {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 12px;
+  width: min(640px, calc(100vw - 32px));
+  height: min(600px, 75vh);
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.dialog:focus {
+  outline: none;
+}
+
+.dialog h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.commands {
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.commands li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+}
+
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 2px 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  font-size: 0.85em;
+}
+
+.key[data-conflict="true"] {
+  border-color: var(--danger);
+  color: var(--danger-text);
+}
+
+.key button,
+.commands li > button {
+  padding: 0 6px;
+  border: none;
+  background: none;
+  color: var(--muted);
+}
+
+.recording,
+.blank {
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
+.recording {
+  color: var(--accent-text);
+}
