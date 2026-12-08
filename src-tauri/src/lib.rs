@@ -80,6 +80,8 @@ pub fn run() {
             notes::notes_rename_property,
             notes::notes_get_properties_display,
             notes::notes_set_properties_display,
+            notes::notes_get_editor_settings,
+            notes::notes_set_editor_setting,
             notes::notes_get_pinned_commands,
             notes::notes_set_pinned_commands,
             notes::notes_set_property_type,

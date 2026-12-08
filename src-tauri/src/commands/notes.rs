@@ -6,9 +6,9 @@ use tauri::{AppHandle, State};
 use super::{blocking, expose_vault_files, percent_decode, AppJade};
 use crate::errors::ErrorView;
 use crate::view_models::{
-    AttachmentView, BacklinkView, BaseTableView, BookmarkView, EmbeddedBaseView, EntryView,
-    FollowedLinkView, GraphView, InsertedTemplateView, MentionView, NewBookmarkView,
-    NotePropertiesView, OutgoingMentionView, PreferencesView, PropertySummaryView,
+    AttachmentView, BacklinkView, BaseTableView, BookmarkView, EditorSettingsView,
+    EmbeddedBaseView, EntryView, FollowedLinkView, GraphView, InsertedTemplateView, MentionView,
+    NewBookmarkView, NotePropertiesView, OutgoingMentionView, PreferencesView, PropertySummaryView,
     PropertyValueView, PropertyView, ResolvedLinkView, SearchHitView, SearchOrderView,
     SnapshotView, TagView, TemplateInsertionView, VaultView, ViewEditView,
 };
@@ -226,6 +226,22 @@ pub async fn notes_set_properties_display(
     mode: String,
 ) -> Result<(), ErrorView> {
     blocking(&jade, move |jade| jade.set_properties_display(&mode)).await
+}
+
+#[tauri::command]
+pub async fn notes_get_editor_settings(
+    jade: State<'_, Arc<AppJade>>,
+) -> Result<EditorSettingsView, ErrorView> {
+    blocking(&jade, move |jade| jade.editor_settings()).await
+}
+
+#[tauri::command]
+pub async fn notes_set_editor_setting(
+    jade: State<'_, Arc<AppJade>>,
+    key: String,
+    enabled: bool,
+) -> Result<(), ErrorView> {
+    blocking(&jade, move |jade| jade.set_editor_setting(&key, enabled)).await
 }
 
 #[tauri::command]

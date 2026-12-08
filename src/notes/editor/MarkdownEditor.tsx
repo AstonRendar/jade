@@ -33,6 +33,7 @@ import { useTranslation } from "react-i18next";
 import { imageEmbedsIn } from "../images/imageFiles";
 import { useAttachmentQueue } from "../store/attachmentQueueStore";
 import { useEditorCommands } from "../store/editorCommandStore";
+import { useEditorSettings } from "../store/editorSettingsStore";
 import { useReveal, type RevealRequest } from "../store/revealStore";
 import { imagePreview, setImageUrls } from "./imageWidgets";
 import { notesGateway } from "../gateway/notesGateway";
@@ -115,6 +116,10 @@ export function MarkdownEditor({
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const phrases = useRef(new Compartment());
+  const spelling = useRef(new Compartment());
+  const keys = useRef(new Compartment());
+  const spellcheck = useEditorSettings((state) => state.spellcheck);
+  const vimMode = useEditorSettings((state) => state.vimMode);
   const initialPhrases = useRef(searchPhrases(t));
   const initialValue = useRef(value);
   const initialFolds = useRef(folds);
@@ -159,6 +164,7 @@ export function MarkdownEditor({
       state: EditorState.create({
         doc: initialValue.current,
         extensions: [
+          keys.current.of([]),
           history(),
           drawSelection(),
           closeBrackets(),
@@ -186,6 +192,7 @@ export function MarkdownEditor({
           }),
           search({ top: true }),
           phrases.current.of(EditorState.phrases.of(initialPhrases.current)),
+          spelling.current.of([]),
           keymap.of([
             { key: "Mod-Alt-f", run: openReplacePanel },
             { key: "Mod-l", run: toggleTasks },
@@ -250,6 +257,31 @@ export function MarkdownEditor({
   useEffect(() => {
     view.current?.dispatch({ effects: setImageUrls.of(imageUrls) });
   }, [imageUrls]);
+
+  useEffect(() => {
+    view.current?.dispatch({
+      effects: spelling.current.reconfigure(
+        EditorView.contentAttributes.of({ spellcheck: String(spellcheck) }),
+      ),
+    });
+  }, [spellcheck]);
+
+  useEffect(() => {
+    let current = true;
+    void reportingErrors(async () => {
+      const extension = vimMode
+        ? (await import("@replit/codemirror-vim")).vim()
+        : [];
+      if (current) {
+        view.current?.dispatch({
+          effects: keys.current.reconfigure(extension),
+        });
+      }
+    });
+    return () => {
+      current = false;
+    };
+  }, [vimMode]);
 
   useEffect(() => {
     view.current?.dispatch({

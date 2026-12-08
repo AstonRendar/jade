@@ -157,6 +157,8 @@
     "propertiesVisible": "显示",
     "propertiesHidden": "隐藏",
     "propertiesSource": "源码",
+    "spellcheck": "拼写检查",
+    "vimMode": "Vim 键位",
     "save": "保存"
   },
   "bases": {

@@ -13,6 +13,7 @@ import { useVault } from "../notes/store/vaultStore";
 import { NotePicker, QuickSwitcher } from "../notes/ui/QuickSwitcher";
 import { useBookmarks } from "../notes/store/bookmarkStore";
 import { usePinnedCommands } from "../notes/store/pinnedCommandStore";
+import { useEditorSettings } from "../notes/store/editorSettingsStore";
 import { usePropertiesDisplay } from "../notes/store/propertiesDisplayStore";
 import { useSearch } from "../notes/store/searchStore";
 import { openDailyNote } from "../notes/ui/datedNote";
@@ -69,6 +70,7 @@ export function AppShell() {
     void reportingErrors(() => useBookmarks.getState().load());
     void reportingErrors(() => usePinnedCommands.getState().load());
     void reportingErrors(() => usePropertiesDisplay.getState().load());
+    void reportingErrors(() => useEditorSettings.getState().load());
     const subscriptions = [
       notesGateway.onChanged((paths) => {
         void reportingErrors(() => useImages.getState().refresh());
@@ -107,6 +109,7 @@ export function AppShell() {
           void reportingErrors(() => useBookmarks.getState().load());
           void reportingErrors(() => usePinnedCommands.getState().load());
           void reportingErrors(() => usePropertiesDisplay.getState().load());
+          void reportingErrors(() => useEditorSettings.getState().load());
         }
         if (state.selected !== previous.selected) {
           setNavigationOpen(false);

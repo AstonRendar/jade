@@ -17,6 +17,12 @@
   font: inherit;
 }
 
+.settings .check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .inline {
   justify-self: start;
 }

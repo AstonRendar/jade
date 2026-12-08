@@ -157,6 +157,8 @@
     "propertiesVisible": "Visible",
     "propertiesHidden": "Hidden",
     "propertiesSource": "Source",
+    "spellcheck": "Spellcheck",
+    "vimMode": "Vim key bindings",
     "save": "Save"
   },
   "bases": {
