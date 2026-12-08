@@ -410,7 +410,7 @@ function attachFiles(
     for (const file of files) {
       const link = await onAttach(file);
       if (link !== null) {
-        const text = `![[${link}]]\n`;
+        const text = `${link}\n`;
         editor.dispatch({ changes: { from: at, insert: text } });
         at += text.length;
       }

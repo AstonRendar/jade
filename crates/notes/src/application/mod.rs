@@ -54,4 +54,5 @@ pub mod set_properties_display;
 pub mod set_property_type;
 pub mod take_snapshot;
 mod templates_settings;
+pub mod write_link;
 pub mod write_properties;

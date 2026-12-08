@@ -3,8 +3,10 @@ use std::sync::{Arc, Mutex};
 use jade_notes::application::error::NotesError;
 use jade_notes::application::read_files_and_links::{ReadFilesAndLinks, ReadFilesAndLinksRequest};
 use jade_notes::application::set_files_and_links::{SetFilesAndLinks, SetFilesAndLinksRequest};
+use jade_notes::application::write_link::{WriteLink, WriteLinkRequest};
+use jade_notes::domain::model::{EntryKind, VaultEntry};
 use jade_notes::domain::port::{DataFormatError, NoteRepositoryError};
-use jade_notes::domain::value_object::{Data, LinkFormat, TrashOption};
+use jade_notes::domain::value_object::{Data, LinkFormat, TrashOption, VaultPath};
 use jade_shared::application::use_case::UseCase;
 
 use crate::support::mocks::{MockDataFormat, MockNoteRepository};
@@ -112,6 +114,41 @@ fn refuses_a_new_note_folder_outside_the_vault() {
     assert!(matches!(result, Err(NotesError::InvalidPath(_))));
 }
 
+#[test]
+fn writes_new_links_in_the_configured_format() {
+    // Arrange
+    let mut repository = given_the_settings("custom");
+    given_the_vault_lists(&mut repository, &["Viajes/Roma.md", "Diario/hoy.md"]);
+
+    // Act
+    let link = WriteLink::new(repository, given_the_documents())
+        .execute(link_request("Diario/hoy.md", "Viajes/Roma.md"));
+
+    // Assert
+    assert_eq!(link, Ok("[[Viajes/Roma]]".to_string()));
+}
+
+#[test]
+fn refuses_paths_outside_the_vault() {
+    // Arrange
+    let use_case = WriteLink::new(MockNoteRepository::new(), MockDataFormat::new());
+
+    // Act
+    let link = use_case.execute(link_request("hoy.md", "../Roma.md"));
+
+    // Assert
+    assert!(matches!(link, Err(NotesError::InvalidPath(_))));
+}
+
+fn link_request(from: &str, target: &str) -> WriteLinkRequest {
+    WriteLinkRequest {
+        vault_root: VAULT.to_string(),
+        from: from.to_string(),
+        target: target.to_string(),
+        embed: false,
+    }
+}
+
 fn request() -> SetFilesAndLinksRequest {
     SetFilesAndLinksRequest {
         vault_root: VAULT.to_string(),
@@ -135,6 +172,18 @@ fn given_the_settings(document: &'static str) -> MockNoteRepository {
             text => Ok(text.to_string()),
         });
     repository
+}
+
+fn given_the_vault_lists(repository: &mut MockNoteRepository, files: &'static [&'static str]) {
+    repository.expect_list().returning(move |_| {
+        Ok(files
+            .iter()
+            .map(|file| VaultEntry {
+                path: VaultPath::parse(file).expect("valid"),
+                kind: EntryKind::Note,
+            })
+            .collect())
+    });
 }
 
 fn expect_the_settings_are_written(repository: &mut MockNoteRepository) -> Arc<Mutex<String>> {

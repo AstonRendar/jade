@@ -123,3 +123,4 @@ Feature: Files and links settings
       Pienso en el [viaje a Roma](../Lugares/Viaje%20a%20Roma.md).
       """
     And the attachment was saved as "Recursos/mapa.png" and linked as "![](../Recursos/mapa.png)"
+    And a new link from "Diario/hoy.md" to "Lugares/Viaje a Roma.md" is "[Viaje a Roma](../Lugares/Viaje%20a%20Roma.md)"
