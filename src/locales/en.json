@@ -161,6 +161,25 @@
     "vimMode": "Vim key bindings",
     "save": "Save"
   },
+  "filesAndLinks": {
+    "title": "Files and links",
+    "newFileLocation": "Default location for new notes",
+    "locationRoot": "Vault folder",
+    "locationCurrent": "Same folder as current file",
+    "locationFolder": "In the folder specified below",
+    "newFileFolder": "Folder for new notes",
+    "linkFormat": "New link format",
+    "linkShortest": "Shortest path when possible",
+    "linkRelative": "Relative path to file",
+    "linkAbsolute": "Absolute path in vault",
+    "wikilinks": "Use [[Wikilinks]]",
+    "attachmentFolder": "Attachment folder (/ vault, ./ same folder as the note)",
+    "excluded": "Excluded files",
+    "trash": "Deleted files",
+    "trashSystem": "Move to system trash",
+    "trashLocal": "Move to Obsidian trash (.trash folder)",
+    "trashNone": "Permanently delete"
+  },
   "bases": {
     "untitledView": "View",
     "results_one": "{{count}} result",

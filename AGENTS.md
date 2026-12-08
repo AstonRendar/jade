@@ -242,7 +242,10 @@ jade/
   `Hotkey` (Obsidian's modifiers `Mod`, `Ctrl`, `Meta`, `Shift`, `Alt`, sorted and deduplicated,
   and a key),
   `AttachmentFolder` (Obsidian's `attachmentFolderPath`: vault root, the note's folder,
-  a subfolder of it or a fixed folder).
+  a subfolder of it or a fixed folder), `FilesAndLinks` (Obsidian's "Files and links" keys of
+  `app.json`: `NewFileLocation` — root, the current note's folder or a fixed folder —,
+  `LinkFormat` — shortest, relative or absolute —, `useMarkdownLinks`, the attachment folder,
+  `userIgnoreFilters` and `TrashOption` — system trash, `.trash` or permanent).
 - Model: `Note` (path + content), `Bookmarks` (Obsidian's `.obsidian/bookmarks.json`: files,
   headings, folders, searches and groups, addressed by position; unknown kinds and fields are
   kept), `FileRecord` (a vault file with its metadata and, for
@@ -310,14 +313,16 @@ jade/
   note named after the minute from `.obsidian/zk-prefixer.json`: folder, date format and
   template; created once), `ReadPropertiesDisplay`, `SetPropertiesDisplay` (`propertiesInDocument` in
   `.obsidian/app.json`, keeping its other settings), `ReadEditorSettings`, `SetEditorSetting`
-  (`spellcheck` or `vimMode` in `.obsidian/app.json`), `ReadHotkeys`, `SetHotkeys` (one command's
+  (`spellcheck` or `vimMode` in `.obsidian/app.json`), `ReadFilesAndLinks`, `SetFilesAndLinks`
+  (writes every "Files and links" key of `app.json`, keeping the others; unknown options and a
+  new-note folder outside the vault are refused), `ReadHotkeys`, `SetHotkeys` (one command's
   entry in `.obsidian/hotkeys.json`: an empty list unbinds it, none removes it to restore its
   default; the other commands are kept), `ReadPinnedCommands`, `SetPinnedCommands`
   (`pinned` in `.obsidian/command-palette.json`, deduplicated, keeping its other settings), `RenameProperty` (in every note that has it and not the new name yet), `SetNoteProperty` (one property of a note, from a base view; computed `file.*` and
   `formula.*` keys are refused), `ResolveFiles`, `SaveAttachment` (writes pasted or
   dropped files into the attachment folder read from `.obsidian/app.json`, adding ` 1`,
   ` 2`… to taken names, and returns the shortest link). `.obsidian/` is only written in `types.json`, `bookmarks.json`, the
-  `propertiesInDocument`, `spellcheck` and `vimMode` keys of `app.json`, `hotkeys.json` and the
+  `propertiesInDocument`, `spellcheck`, `vimMode` and "Files and links" keys of `app.json`, `hotkeys.json` and the
   `pinned` key of `command-palette.json`.
 
 Wikilink parsing and resolution exist **only in Rust**. The frontend asks the core
@@ -362,6 +367,7 @@ Tauri commands are named `<context>_<action>` in snake_case:
   vaults live);
 - `notes_get_properties_display`, `notes_set_properties_display` (`visible`, `hidden` or `source`);
 - `notes_get_editor_settings`, `notes_set_editor_setting` (`spellcheck` or `vimMode`, on or off);
+- `notes_get_files_and_links`, `notes_set_files_and_links` (`FilesAndLinksView`);
 - `notes_get_hotkeys`, `notes_set_hotkeys` (`null` hotkeys restore the command's default);
 - `notes_get_pinned_commands`, `notes_set_pinned_commands` (Obsidian command ids);
 - `notes_open_vault`, `notes_create_vault`, `notes_delete_vault` (mobile only: deletes a
@@ -484,6 +490,9 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   source); footnote references scroll to their definition.
 - Right-to-left text: each editor line (`perLineTextDirection`, `unicode-bidi: plaintext`)
   and each preview block takes the direction of its own text.
+- Files and links (Settings → Files and links, `FilesAndLinksDialog`, `useFilesAndLinks`): the
+  vault's new-note location, link format, wikilinks or Markdown links, attachment folder,
+  excluded files (one filter per line) and where deleted files go.
 - Spellcheck and Vim keys follow the vault's `.obsidian/app.json` (`useEditorSettings`, Settings
   dialog): the editor reconfigures a compartment for the `spellcheck` attribute and another,
   first in the extension list, for `vim()`.
@@ -579,9 +588,10 @@ Auto-save to disk 600 ms after the last keystroke.
 
 - Hidden entries (name starting with `.`) are not listed. `.obsidian/` is only modified in
   `types.json`, `bookmarks.json`, `hotkeys.json`, `app.json` (`propertiesInDocument`,
-  `spellcheck`, `vimMode`) and `command-palette.json` (`pinned` only), in the format Obsidian
+  `spellcheck`, `vimMode`, `newFileLocation`, `newFileFolderPath`, `newLinkFormat`,
+  `useMarkdownLinks`, `attachmentFolderPath`, `userIgnoreFilters`, `trashOption`) and `command-palette.json` (`pinned` only), in the format Obsidian
   writes. Approved on 2026-12-07 but not used yet: `appearance.json`, `workspaces.json` and the
-  other keys of `app.json`;
+  remaining keys of `app.json`;
   `.jade/` is reserved for future per-vault data.
 - Repositories opened or created by Jade get `core.precomposeunicode=true` and
   `core.autocrlf=false`. File contents are never rewritten.

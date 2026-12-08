@@ -33,8 +33,10 @@ import { CommandPalette } from "./CommandPalette";
 import { shellCommands, type ShellActions } from "./commands";
 import { useSlashCommands } from "../notes/store/slashCommandStore";
 import { SettingsDialog } from "./SettingsDialog";
+import { FilesAndLinksDialog } from "./FilesAndLinksDialog";
 import { HotkeysDialog } from "./HotkeysDialog";
 import { commandFor, hotkeyOf } from "./hotkeys";
+import { useFilesAndLinks } from "../notes/store/filesAndLinksStore";
 import { useHotkeys } from "../notes/store/hotkeyStore";
 import { TabBar } from "./TabBar";
 import { GraphDialog } from "../notes/graph/GraphDialog";
@@ -52,6 +54,7 @@ type Overlay =
         | "merge"
         | "graph"
         | "hotkeys"
+        | "filesAndLinks"
         | "recovery";
     }
   | { kind: "newNote" | "newFolder" | "newBase"; folder: null };
@@ -76,6 +79,7 @@ export function AppShell() {
     void reportingErrors(() => usePropertiesDisplay.getState().load());
     void reportingErrors(() => useEditorSettings.getState().load());
     void reportingErrors(() => useHotkeys.getState().load());
+    void reportingErrors(() => useFilesAndLinks.getState().load());
     const subscriptions = [
       notesGateway.onChanged((paths) => {
         void reportingErrors(() => useImages.getState().refresh());
@@ -116,6 +120,7 @@ export function AppShell() {
           void reportingErrors(() => usePropertiesDisplay.getState().load());
           void reportingErrors(() => useEditorSettings.getState().load());
           void reportingErrors(() => useHotkeys.getState().load());
+          void reportingErrors(() => useFilesAndLinks.getState().load());
         }
         if (state.selected !== previous.selected) {
           setNavigationOpen(false);
@@ -319,6 +324,9 @@ export function AppShell() {
       {overlay?.kind === "hotkeys" && (
         <HotkeysDialog commands={allCommands} onClose={closeOverlay} />
       )}
+      {overlay?.kind === "filesAndLinks" && (
+        <FilesAndLinksDialog onClose={closeOverlay} />
+      )}
       {overlay?.kind === "recovery" && (
         <FileRecoveryDialog onClose={closeOverlay} />
       )}
@@ -326,6 +334,7 @@ export function AppShell() {
         <SettingsDialog
           onClose={closeOverlay}
           onHotkeys={() => setOverlay({ kind: "hotkeys" })}
+          onFilesAndLinks={() => setOverlay({ kind: "filesAndLinks" })}
         />
       )}
       {(overlay?.kind === "newNote" ||

@@ -161,6 +161,25 @@
     "vimMode": "Dreceres de Vim",
     "save": "Desar"
   },
+  "filesAndLinks": {
+    "title": "Fitxers i enllaços",
+    "newFileLocation": "Ubicació predeterminada de les notes noves",
+    "locationRoot": "Carpeta de la volta",
+    "locationCurrent": "Mateixa carpeta que el fitxer actual",
+    "locationFolder": "A la carpeta indicada a sota",
+    "newFileFolder": "Carpeta de les notes noves",
+    "linkFormat": "Format dels enllaços nous",
+    "linkShortest": "Camí més curt quan sigui possible",
+    "linkRelative": "Camí relatiu al fitxer",
+    "linkAbsolute": "Camí absolut a la volta",
+    "wikilinks": "Fes servir [[Wikilinks]]",
+    "attachmentFolder": "Carpeta d'adjunts (/ volta, ./ mateixa carpeta que la nota)",
+    "excluded": "Fitxers exclosos",
+    "trash": "Fitxers eliminats",
+    "trashSystem": "Mou a la paperera del sistema",
+    "trashLocal": "Mou a la paperera d'Obsidian (carpeta .trash)",
+    "trashNone": "Elimina definitivament"
+  },
   "bases": {
     "untitledView": "Vista",
     "results_one": "{{count}} resultat",

@@ -23,9 +23,11 @@ const LANGUAGES = [
 export function SettingsDialog({
   onClose,
   onHotkeys,
+  onFilesAndLinks,
 }: {
   onClose: () => void;
   onHotkeys?: () => void;
+  onFilesAndLinks?: () => void;
 }) {
   const { t } = useTranslation();
   const preferences = usePreferences((state) => state.preferences);
@@ -205,6 +207,15 @@ export function SettingsDialog({
                 onClick={onHotkeys}
               >
                 {t("hotkeys.title")}
+              </button>
+            )}
+            {onFilesAndLinks && (
+              <button
+                type="button"
+                className={styles.inline}
+                onClick={onFilesAndLinks}
+              >
+                {t("filesAndLinks.title")}
               </button>
             )}
           </>

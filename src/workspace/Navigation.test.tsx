@@ -18,6 +18,7 @@ import { useVault } from "../notes/store/vaultStore";
 import type { PreferencesView } from "../shared/bindings/PreferencesView";
 import type { RepositoryStatusView } from "../shared/bindings/RepositoryStatusView";
 import { createI18n } from "../shared/i18n";
+import { useFilesAndLinks } from "../notes/store/filesAndLinksStore";
 import { resetStores } from "../shared/testing/resetStores";
 import { Workspace } from "./Workspace";
 
@@ -761,6 +762,8 @@ describe("navigation, history, sync and settings", () => {
         return { spellcheck: true, vimMode: false };
       case "notes_get_hotkeys":
         return [];
+      case "notes_get_files_and_links":
+        return useFilesAndLinks.getInitialState();
       case "notes_list_bookmarks":
       case "notes_list_properties":
       case "notes_list_tags":
