@@ -93,6 +93,62 @@ fn rewrites_several_links_on_a_line_with_multibyte_text() {
     );
 }
 
+#[test]
+fn rewrites_markdown_links_percent_encoded_with_their_extension() {
+    // Arrange
+    let moves = [note_move("Plan.md", "Archive/My Plan.md")];
+
+    // Act
+    let rewritten = rewrite(
+        "[the plan](Plan.md#Goals) and [same](Plan)",
+        &moves,
+        &["Plan.md", "My Plan.md"],
+    );
+
+    // Assert
+    assert_eq!(
+        rewritten.as_deref(),
+        Some("[the plan](Archive/My%20Plan.md#Goals) and [same](Archive/My%20Plan)")
+    );
+}
+
+#[test]
+fn keeps_relative_links_relative_to_their_note() {
+    // Arrange
+    let moves = [note_move("Lore/Plan.md", "Lore/old/Plan.md")];
+
+    // Act
+    let rewritten = rewrite_in(
+        "Lore/sub/Torre.md",
+        "[p](../Plan.md) [[../Plan]]",
+        &moves,
+        &["Lore/Plan.md", "Lore/sub/Torre.md"],
+    );
+
+    // Assert
+    assert_eq!(
+        rewritten.as_deref(),
+        Some("[p](../old/Plan.md) [[../old/Plan]]")
+    );
+}
+
+#[test]
+fn updates_the_relative_links_of_a_moved_note() {
+    // Arrange
+    let moves = [note_move("Lore/Torre.md", "Lore/sub/Torre.md")];
+
+    // Act
+    let rewritten = rewrite_in(
+        "Lore/Torre.md",
+        "[p](../Plan.md) [[Plan]]",
+        &moves,
+        &["Plan.md", "Lore/Torre.md"],
+    );
+
+    // Assert
+    assert_eq!(rewritten.as_deref(), Some("[p](../../Plan.md) [[Plan]]"));
+}
+
 fn note_move(from: &str, to: &str) -> NoteMove {
     NoteMove {
         from: NoteMother::path(from),
@@ -101,5 +157,14 @@ fn note_move(from: &str, to: &str) -> NoteMove {
 }
 
 fn rewrite(content: &str, moves: &[NoteMove], before: &[&str]) -> Option<String> {
-    LinkRewriter.rewrite(content, moves, &NoteMother::paths(before))
+    rewrite_in("inbox.md", content, moves, before)
+}
+
+fn rewrite_in(source: &str, content: &str, moves: &[NoteMove], before: &[&str]) -> Option<String> {
+    LinkRewriter.rewrite(
+        &NoteMother::path(source),
+        content,
+        moves,
+        &NoteMother::paths(before),
+    )
 }

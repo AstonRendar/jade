@@ -43,7 +43,7 @@ impl GraphBuilder {
                 if target.is_empty() || is_attachment(target) {
                     continue;
                 }
-                match resolver.resolve(target) {
+                match resolver.resolve_from(note.path().as_vault_path(), target) {
                     Some(path) => {
                         let at = position[path.as_str()];
                         if at != source {

@@ -9,6 +9,8 @@ use crate::domain::value_object::VaultPath;
 pub struct ResolveFilesRequest {
     pub vault_root: String,
     pub targets: Vec<String>,
+    /// The note the links are in, for paths written relative to it.
+    pub from: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -34,6 +36,10 @@ impl<R: NoteRepository> UseCase for ResolveFiles<R> {
 
     fn execute(&self, request: Self::Request) -> Result<Self::Response, Self::Error> {
         let root = vault_root(&request.vault_root)?;
+        let from = request
+            .from
+            .as_deref()
+            .and_then(|from| VaultPath::parse(from).ok());
         let files: Vec<VaultPath> = self
             .repository
             .list(&root)?
@@ -46,7 +52,10 @@ impl<R: NoteRepository> UseCase for ResolveFiles<R> {
             .targets
             .into_iter()
             .map(|target| ResolvedFile {
-                path: resolver.resolve(&target),
+                path: match &from {
+                    Some(from) => resolver.resolve_from(from, &target),
+                    None => resolver.resolve(&target),
+                },
                 target,
             })
             .collect())

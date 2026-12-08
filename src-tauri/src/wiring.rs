@@ -678,18 +678,28 @@ where
         )
     }
 
-    pub fn resolve_links(&self, targets: Vec<String>) -> Result<Vec<ResolvedLinkView>, ErrorView> {
+    pub fn resolve_links(
+        &self,
+        targets: Vec<String>,
+        from: Option<String>,
+    ) -> Result<Vec<ResolvedLinkView>, ErrorView> {
         let links = ResolveLinks::new(FsNoteRepository).execute(ResolveLinksRequest {
             vault_root: self.vault()?,
             targets,
+            from,
         })?;
         Ok(links.into_iter().map(ResolvedLinkView::from).collect())
     }
 
-    pub fn resolve_files(&self, targets: Vec<String>) -> Result<Vec<ResolvedLinkView>, ErrorView> {
+    pub fn resolve_files(
+        &self,
+        targets: Vec<String>,
+        from: Option<String>,
+    ) -> Result<Vec<ResolvedLinkView>, ErrorView> {
         let files = ResolveFiles::new(FsNoteRepository).execute(ResolveFilesRequest {
             vault_root: self.vault()?,
             targets,
+            from,
         })?;
         Ok(files.into_iter().map(ResolvedLinkView::from).collect())
     }

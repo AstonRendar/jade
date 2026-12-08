@@ -257,10 +257,14 @@ jade/
   settings and adds, configures, duplicates or deletes views, keeping keys it does not
   manage and nested filters untouched; the last view cannot be deleted), `Snapshot` (a local
   copy of a note: its path and when it was taken).
-- Domain services: `WikiLinkParser` (ignores links in fenced and inline code),
+- Domain services: `WikiLinkParser` (wikilinks and Markdown links to vault files —
+  `[text](path)`, percent-decoded, web addresses and `#anchors` left out —; ignores links in fenced
+  and inline code),
   `LinkResolver` (an index built once per operation over the note paths: exact path, then
-  name or partial path, case-insensitive, shortest path wins on ambiguity), `BacklinkFinder`, `NoteSearch` (title and line hits, capped),
-  `LinkRewriter` (points links at moved notes, keeping headings, aliases and embeds;
+  name or partial path, case-insensitive, shortest path wins on ambiguity; `resolve_from` first
+  reads the target from the linking note's folder, and only there for `./` and `../`), `BacklinkFinder`, `NoteSearch` (title and line hits, capped),
+  `LinkRewriter` (points links at moved notes, keeping headings, aliases and embeds, Markdown
+  links percent-encoded and relative paths relative, also those of a note that moved;
   keeps the link text when it still resolves, uses the title when it is unambiguous
   and the path otherwise), `Frontmatter` (splits the YAML block from the body),
   `YamlWriter` (block YAML Obsidian reads, quoting text that YAML would read as something
@@ -381,7 +385,7 @@ Tauri commands are named `<context>_<action>` in snake_case:
   `notes_create_note`, `notes_create_base`, `notes_create_folder`, `notes_rename_entry`, `notes_merge_note`,
   `notes_delete_entry`, `notes_search`, `notes_find_backlinks`, `notes_find_unlinked_mentions`, `notes_find_outgoing_mentions` (offsets in UTF-16 units of
   the given text), `notes_link_mention`,
-  `notes_resolve_links`,
+  `notes_resolve_links` (with `from`, the note the links are in, as `notes_resolve_files`),
   `notes_follow_link`, `notes_query_base` (`BaseTableView`), `notes_query_embedded_base` (a
   `.base` file or a code block shown in a note), `notes_add_note_to_base` (returns the new note's path), `notes_edit_base_view` (configure, add,
   duplicate or delete a view; returns the index to show), `notes_set_note_property`, `notes_rename_property`, `notes_list_tags`, `notes_list_templates`, `notes_create_unique_note`, `notes_insert_template` (cursor in UTF-16
@@ -607,7 +611,8 @@ Auto-save to disk 600 ms after the last keystroke.
   sign-in through a GitHub App with device flow comes in phase 8.
   Credential callbacks give up after 2 attempts to avoid libgit2 retry loops.
 - Wikilink syntax supported: `[[Target]]`, `[[Target|Alias]]`, `[[Target#Heading]]`,
-  `![[Embed]]`. Following a missing link creates the note where new notes go (Files and links).
+  `![[Embed]]`; Markdown links `[text](path.md#Heading)` and `![alt](file.png)`, also relative
+  (`./`, `../`). The outgoing links panel only lists wikilinks. Following a missing link creates the note where new notes go (Files and links).
 
 ## 7. Testing
 

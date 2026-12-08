@@ -88,3 +88,42 @@ fn matches_decomposed_targets_with_composed_names() {
     // Assert
     assert_eq!(resolved, Some(NoteMother::path("Caf\u{e9}.md")));
 }
+
+#[test]
+fn resolves_links_relative_to_the_note_they_are_in() {
+    // Arrange
+    let resolver = LinkResolver::new(&NoteMother::paths(&[
+        "Lore/Torre.md",
+        "Lore/sub/Faro.md",
+        "Plan.md",
+    ]));
+    let source = NoteMother::vault_path("Lore/sub/Faro.md");
+
+    // Act
+    let resolved: Vec<Option<String>> = [
+        "../Torre.md",
+        "./Faro",
+        "../../Plan.md",
+        "../../../Plan.md",
+        "Plan",
+    ]
+    .iter()
+    .map(|target| {
+        resolver
+            .resolve_from(&source, target)
+            .map(|path| path.as_str().to_string())
+    })
+    .collect();
+
+    // Assert
+    assert_eq!(
+        resolved,
+        vec![
+            Some("Lore/Torre.md".to_string()),
+            Some("Lore/sub/Faro.md".to_string()),
+            Some("Plan.md".to_string()),
+            None,
+            Some("Plan.md".to_string()),
+        ]
+    );
+}

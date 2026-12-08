@@ -7,6 +7,30 @@ pub struct VaultPath(String);
 #[error("invalid vault path `{0}`")]
 pub struct InvalidVaultPathError(pub String);
 
+/// `target` read from the folder of `source` (`.` and `..` applied); `None` when it leaves the vault.
+pub fn join_relative(source: &VaultPath, target: &str) -> Option<String> {
+    let mut parts: Vec<&str> = source
+        .as_str()
+        .rsplit_once('/')
+        .map_or(Vec::new(), |(folder, _)| folder.split('/').collect());
+    for part in target.trim().split('/') {
+        match part {
+            "" | "." => {}
+            ".." => {
+                parts.pop()?;
+            }
+            other => parts.push(other),
+        }
+    }
+    Some(parts.join("/"))
+}
+
+/// A target written explicitly relative to its note: `./…` or `../…`.
+pub fn is_relative(target: &str) -> bool {
+    let target = target.trim();
+    target.starts_with("./") || target.starts_with("../")
+}
+
 impl VaultPath {
     pub fn parse(raw: &str) -> Result<Self, InvalidVaultPathError> {
         let normalised: String = raw.nfc().collect();

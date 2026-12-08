@@ -77,3 +77,19 @@ fn does_not_resolve_missing_or_blank_targets() {
     // Assert
     assert!(resolved.iter().all(Option::is_none), "{resolved:?}");
 }
+
+#[test]
+fn resolves_files_relative_to_the_note_they_are_in() {
+    // Arrange
+    let resolver = FileResolver::new(&files(&["Lore/img/map.png", "map.png"]));
+
+    // Act
+    let resolved = resolver.resolve_from(&path("Lore/Torre.md"), "./img/map.png");
+
+    // Assert
+    assert_eq!(resolved, Some(path("Lore/img/map.png")));
+}
+
+fn path(raw: &str) -> VaultPath {
+    VaultPath::parse(raw).expect("valid path")
+}

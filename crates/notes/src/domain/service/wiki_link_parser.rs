@@ -1,14 +1,23 @@
 use std::ops::Range;
+use std::sync::LazyLock;
+
+use regex::Regex;
 
 use crate::domain::value_object::WikiLink;
 
 const FENCES: [&str; 2] = ["```", "~~~"];
+
+static MARKDOWN_LINK: LazyLock<Option<Regex>> = LazyLock::new(|| {
+    Regex::new(r#"(!?)\[([^\[\]]*)\]\(\s*(?:<([^<>\n]*)>|([^\s()<>]+))(?:\s+"[^"]*")?\s*\)"#).ok()
+});
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LocatedLink {
     pub line: usize,
     pub link: WikiLink,
     pub target_span: Range<usize>,
+    /// A Markdown link (`[text](path)`), whose target is written percent-encoded.
+    pub markdown: bool,
 }
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -19,12 +28,24 @@ impl WikiLinkParser {
         prose_lines(content)
             .into_iter()
             .flat_map(|prose| {
-                links_in(&without_inline_code(prose.text))
+                let text = without_inline_code(prose.text);
+                let mut links: Vec<(WikiLink, Range<usize>, bool)> = links_in(&text)
                     .into_iter()
-                    .map(move |(link, span)| LocatedLink {
+                    .map(|(link, span)| (link, span, false))
+                    .chain(
+                        markdown_links_in(&text)
+                            .into_iter()
+                            .map(|(link, span)| (link, span, true)),
+                    )
+                    .collect();
+                links.sort_by_key(|(_, span, _)| span.start);
+                links
+                    .into_iter()
+                    .map(move |(link, span, markdown)| LocatedLink {
                         line: prose.number,
                         link,
                         target_span: prose.start + span.start..prose.start + span.end,
+                        markdown,
                     })
             })
             .collect()
@@ -106,4 +127,65 @@ fn parse_inner(inner: &str, offset: usize, embed: bool) -> Option<(WikiLink, Ran
     let leading = target.len() - target.trim_start().len();
     let start = offset + leading;
     Some((link, start..start + target.trim().len()))
+}
+
+fn markdown_links_in(line: &str) -> Vec<(WikiLink, Range<usize>)> {
+    let Some(pattern) = MARKDOWN_LINK.as_ref() else {
+        return Vec::new();
+    };
+    pattern
+        .captures_iter(line)
+        .filter_map(|captures| {
+            let destination = captures.get(3).or_else(|| captures.get(4))?;
+            let written = destination.as_str();
+            if is_external(written) {
+                return None;
+            }
+            let (path, heading) = match written.split_once('#') {
+                Some((path, heading)) => (path, Some(percent_decoded(heading))),
+                None => (written, None),
+            };
+            let embed = captures
+                .get(1)
+                .is_some_and(|bang| !bang.as_str().is_empty());
+            let alias = captures.get(2).map(|text| text.as_str());
+            let link =
+                WikiLink::new(&percent_decoded(path), heading.as_deref(), alias, embed).ok()?;
+            let start = destination.start();
+            Some((link, start..start + path.len()))
+        })
+        .collect()
+}
+
+fn is_external(destination: &str) -> bool {
+    destination.starts_with('#')
+        || destination.split_once(':').is_some_and(|(scheme, _)| {
+            !scheme.is_empty()
+                && scheme
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || "+.-".contains(c))
+        })
+}
+
+fn percent_decoded(text: &str) -> String {
+    let bytes = text.as_bytes();
+    let mut decoded = Vec::with_capacity(bytes.len());
+    let mut at = 0;
+    while at < bytes.len() {
+        let escaped = (bytes[at] == b'%')
+            .then(|| text.get(at + 1..at + 3))
+            .flatten()
+            .and_then(|hex| u8::from_str_radix(hex, 16).ok());
+        match escaped {
+            Some(byte) => {
+                decoded.push(byte);
+                at += 3;
+            }
+            None => {
+                decoded.push(bytes[at]);
+                at += 1;
+            }
+        }
+    }
+    String::from_utf8_lossy(&decoded).into_owned()
 }

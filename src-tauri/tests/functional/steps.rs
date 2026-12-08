@@ -270,7 +270,7 @@ fn backlinks_come_from(world: &mut AppWorld, path: String, device: String, sourc
 fn the_link_resolves(world: &mut AppWorld, target: String, device: String, path: String) {
     let resolved = world
         .app(&device)
-        .resolve_links(vec![target])
+        .resolve_links(vec![target], None)
         .expect("links resolve");
     assert_eq!(resolved[0].path.as_deref(), Some(path.as_str()));
 }
@@ -709,7 +709,7 @@ fn the_image_resolves(
     assert_eq!(world.attachment_link.as_deref(), Some(link.as_str()));
     let resolved = world
         .app(&device)
-        .resolve_files(vec![target])
+        .resolve_files(vec![target], None)
         .expect("files resolve");
     assert_eq!(resolved[0].path.as_deref(), Some(path.as_str()));
 }

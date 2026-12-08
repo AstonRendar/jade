@@ -78,7 +78,7 @@ impl<R: NoteRepository, F: DataFormat> UseCase for MergeNote<R, F> {
             to: target.clone(),
         }];
         for note in &notes {
-            match LinkRewriter.rewrite(note.content(), &moves, &before) {
+            match LinkRewriter.rewrite(note.path(), note.content(), &moves, &before) {
                 Some(content) => self.repository.write(&root, note.path(), &content)?,
                 None if note.path() == &target => {
                     self.repository.write(&root, &target, &target_content)?

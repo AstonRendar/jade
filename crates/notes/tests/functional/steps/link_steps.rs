@@ -81,6 +81,7 @@ fn links_are_resolved(world: &mut NotesWorld, targets: String) {
         .execute(ResolveLinksRequest {
             vault_root: world.root(),
             targets: targets.split(", ").map(str::to_string).collect(),
+            from: None,
         })
         .expect("links are resolved");
 }

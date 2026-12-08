@@ -130,3 +130,51 @@ fn locates_the_target_text_of_each_link() {
     // Assert
     assert_eq!(targets, vec!["Plan", "Ideas"]);
 }
+
+#[test]
+fn parses_markdown_links_to_vault_files() {
+    // Arrange
+    let content = "[the plan](projects/Plan.md) ![a map](img/My%20map.png) [goals](<My Note.md#Goals>) [far](../Lore/Torre.md \"title\")";
+
+    // Act
+    let links = parse(content);
+
+    // Assert
+    assert_eq!(
+        links,
+        vec![
+            located(1, link("projects/Plan.md", None, Some("the plan"), false)),
+            located(1, link("img/My map.png", None, Some("a map"), true)),
+            located(1, link("My Note.md", Some("Goals"), Some("goals"), false)),
+            located(1, link("../Lore/Torre.md", None, Some("far"), false)),
+        ]
+    );
+}
+
+#[test]
+fn ignores_web_addresses_anchors_and_markdown_links_in_code() {
+    // Arrange
+    let content = "[web](https://example.com/a.md) [mail](mailto:a@example.com) [up](#top) `[code](Plan.md)`\n```\n[fenced](Plan.md)\n```";
+
+    // Act
+    let links = parse(content);
+
+    // Assert
+    assert!(links.is_empty());
+}
+
+#[test]
+fn marks_markdown_links_and_locates_their_written_target() {
+    // Arrange
+    let content = "[[Plan]] and [x](My%20Plan.md#Goals)";
+
+    // Act
+    let located: Vec<(bool, &str)> = WikiLinkParser
+        .parse(content)
+        .into_iter()
+        .map(|located| (located.markdown, &content[located.target_span]))
+        .collect();
+
+    // Assert
+    assert_eq!(located, vec![(false, "Plan"), (true, "My%20Plan.md")]);
+}

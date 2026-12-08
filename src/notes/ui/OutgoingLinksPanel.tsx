@@ -25,10 +25,12 @@ export function OutgoingLinksPanel() {
     const targets = key === "" ? [] : key.split("\n");
     void reportingErrors(async () =>
       setLinks(
-        targets.length === 0 ? [] : await notesGateway.resolveLinks(targets),
+        targets.length === 0
+          ? []
+          : await notesGateway.resolveLinks(targets, path),
       ),
     );
-  }, [key, entries]);
+  }, [key, entries, path]);
 
   const mentions = useOutgoingMentions(path, draft, entries);
   const resolved = links.filter((link) => link.path !== null);

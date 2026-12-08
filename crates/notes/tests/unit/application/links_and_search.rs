@@ -21,6 +21,7 @@ fn resolves_each_requested_target() {
     let resolved = ResolveLinks::new(repository).execute(ResolveLinksRequest {
         vault_root: VAULT.to_string(),
         targets: vec!["Plan".to_string(), "Missing".to_string()],
+        from: None,
     });
 
     // Assert

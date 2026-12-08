@@ -18,6 +18,22 @@ describe("renderMarkdown", () => {
     );
   });
 
+  it("renders Markdown links to vault files as links to their target", () => {
+    // Arrange
+    const source =
+      "[the plan](<../My Plan.md#Goals>) [web](https://example.com) [up](#top)";
+
+    // Act
+    const html = renderMarkdown(source);
+
+    // Assert
+    expect(html).toContain(
+      '<a href="../My%20Plan.md#Goals" class="wikilink" data-target="../My Plan.md" data-subpath="Goals">the plan</a>',
+    );
+    expect(html).toContain('<a href="https://example.com">web</a>');
+    expect(html).toContain('<a href="#top">up</a>');
+  });
+
   it("leaves a placeholder for embedded bases and base code blocks", () => {
     // Arrange
     const source = "![[Books.base#Read]]\n\n```base\nviews: []\n```\n";

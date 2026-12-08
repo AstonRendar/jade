@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { reportingErrors } from "../../shared/ui/notificationStore";
+import { useEditor } from "../store/editorStore";
 import { notesGateway } from "../gateway/notesGateway";
 import {
   useHoverPreview,
@@ -23,7 +24,10 @@ export function HoverPreview() {
     }
     let current = true;
     void reportingErrors(async () => {
-      const [resolved] = await notesGateway.resolveLinks([request.target]);
+      const [resolved] = await notesGateway.resolveLinks(
+        [request.target],
+        useEditor.getState().path,
+      );
       if (!resolved?.path) {
         return;
       }
