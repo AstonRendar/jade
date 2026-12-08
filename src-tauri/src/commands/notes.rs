@@ -7,11 +7,11 @@ use super::{blocking, expose_vault_files, percent_decode, AppJade};
 use crate::errors::ErrorView;
 use crate::view_models::{
     AttachmentView, BacklinkView, BaseTableView, BookmarkView, CommandHotkeysView,
-    EditorSettingsView, EmbeddedBaseView, EntryView, FollowedLinkView, GraphView, HotkeyView,
-    InsertedTemplateView, MentionView, NewBookmarkView, NotePropertiesView, OutgoingMentionView,
-    PreferencesView, PropertySummaryView, PropertyValueView, PropertyView, ResolvedLinkView,
-    SearchHitView, SearchOrderView, SnapshotView, TagView, TemplateInsertionView, VaultView,
-    ViewEditView,
+    EditorSettingsView, EmbeddedBaseView, EntryView, FilesAndLinksView, FollowedLinkView,
+    GraphView, HotkeyView, InsertedTemplateView, MentionView, NewBookmarkView, NotePropertiesView,
+    OutgoingMentionView, PreferencesView, PropertySummaryView, PropertyValueView, PropertyView,
+    ResolvedLinkView, SearchHitView, SearchOrderView, SnapshotView, TagView, TemplateInsertionView,
+    VaultView, ViewEditView,
 };
 use crate::watcher::VaultWatcher;
 
@@ -243,6 +243,21 @@ pub async fn notes_set_editor_setting(
     enabled: bool,
 ) -> Result<(), ErrorView> {
     blocking(&jade, move |jade| jade.set_editor_setting(&key, enabled)).await
+}
+
+#[tauri::command]
+pub async fn notes_get_files_and_links(
+    jade: State<'_, Arc<AppJade>>,
+) -> Result<FilesAndLinksView, ErrorView> {
+    blocking(&jade, move |jade| jade.files_and_links()).await
+}
+
+#[tauri::command]
+pub async fn notes_set_files_and_links(
+    jade: State<'_, Arc<AppJade>>,
+    settings: FilesAndLinksView,
+) -> Result<(), ErrorView> {
+    blocking(&jade, move |jade| jade.set_files_and_links(settings)).await
 }
 
 #[tauri::command]

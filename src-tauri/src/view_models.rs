@@ -17,7 +17,9 @@ use jade_notes::domain::model::{
     ViewSettings,
 };
 use jade_notes::domain::service::{Backlink, LinkGraph, Mention, SearchHit};
-use jade_notes::domain::value_object::{Data, EditorSettings, Hotkey, PropertyType};
+use jade_notes::domain::value_object::{
+    Data, EditorSettings, FilesAndLinks, Hotkey, NewFileLocation, PropertyType,
+};
 use jade_preferences::domain::model::Preferences;
 use jade_sync::application::get_repository_status::RepositoryState;
 use jade_sync::application::list_branches::BranchList;
@@ -1015,6 +1017,37 @@ impl From<HotkeyView> for HotkeyRequest {
         Self {
             modifiers: view.modifiers,
             key: view.key,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct FilesAndLinksView {
+    pub new_file_location: String,
+    pub new_file_folder: String,
+    pub link_format: String,
+    pub markdown_links: bool,
+    pub attachment_folder: String,
+    pub excluded: Vec<String>,
+    pub trash: String,
+}
+
+impl From<FilesAndLinks> for FilesAndLinksView {
+    fn from(files: FilesAndLinks) -> Self {
+        let location = files.new_file_location();
+        Self {
+            new_file_location: location.key().to_string(),
+            new_file_folder: match location {
+                NewFileLocation::Folder(folder) => folder.as_str().to_string(),
+                _ => String::new(),
+            },
+            link_format: files.link_format().key().to_string(),
+            markdown_links: files.markdown_links(),
+            attachment_folder: files.attachment_folder().to_string(),
+            excluded: files.excluded().to_vec(),
+            trash: files.trash().key().to_string(),
         }
     }
 }
