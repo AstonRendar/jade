@@ -67,6 +67,7 @@ use jade_notes::application::set_properties_display::{
 };
 use jade_notes::application::set_property_type::{SetPropertyType, SetPropertyTypeRequest};
 use jade_notes::application::take_snapshot::{TakeSnapshot, TakeSnapshotRequest};
+use jade_notes::application::write_link::{WriteLink, WriteLinkRequest};
 use jade_notes::application::write_properties::{WriteProperties, WritePropertiesRequest};
 use jade_notes::domain::port::SystemTrash;
 use jade_notes::infrastructure::{
@@ -690,6 +691,17 @@ where
             from,
         })?;
         Ok(links.into_iter().map(ResolvedLinkView::from).collect())
+    }
+
+    pub fn write_link(&self, from: &str, target: &str, embed: bool) -> Result<String, ErrorView> {
+        Ok(
+            WriteLink::new(FsNoteRepository, YamlDataFormat).execute(WriteLinkRequest {
+                vault_root: self.vault()?,
+                from: from.to_string(),
+                target: target.to_string(),
+                embed,
+            })?,
+        )
     }
 
     pub fn resolve_files(
