@@ -3,9 +3,7 @@ use jade_shared::application::use_case::UseCase;
 use super::available_path::available_path;
 use super::error::{vault_root, NotesError};
 use super::obsidian_settings::{self, APP_SETTINGS};
-use crate::domain::model::EntryKind;
 use crate::domain::port::{DataFormat, NoteRepository};
-use crate::domain::service::FileResolver;
 use crate::domain::value_object::{AttachmentFolder, FilesAndLinks, VaultPath, VaultRoot};
 
 pub struct SaveAttachmentRequest {
@@ -37,22 +35,6 @@ impl<R: NoteRepository, F: DataFormat> SaveAttachment<R, F> {
             FilesAndLinks::from_settings(&settings).attachment_folder(),
         ))
     }
-
-    fn shortest_link(&self, root: &VaultRoot, path: &VaultPath) -> Result<String, NotesError> {
-        let files: Vec<VaultPath> = self
-            .repository
-            .list(root)?
-            .into_iter()
-            .filter(|entry| entry.kind != EntryKind::Folder)
-            .map(|entry| entry.path)
-            .collect();
-        let name = path.file_name();
-        if FileResolver::new(&files).resolve(name).as_ref() == Some(path) {
-            Ok(name.to_string())
-        } else {
-            Ok(path.as_str().to_string())
-        }
-    }
 }
 
 impl<R: NoteRepository, F: DataFormat> UseCase for SaveAttachment<R, F> {
@@ -71,7 +53,8 @@ impl<R: NoteRepository, F: DataFormat> UseCase for SaveAttachment<R, F> {
         let path = available_path(&self.repository, &root, folder.as_ref(), file_name)?;
         self.repository
             .write_bytes(&root, &path, &request.content)?;
-        let link = self.shortest_link(&root, &path)?;
+        let link = obsidian_settings::link_writer(&self.repository, &self.format, &root)?
+            .write(&note, &path, None, true);
         Ok(SavedAttachment { path, link })
     }
 }

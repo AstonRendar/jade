@@ -76,7 +76,7 @@ fn saves_attachments_in_the_configured_folder_with_a_free_name() {
         saved,
         Ok(SavedAttachment {
             path: path("Recursos/foto 2.png"),
-            link: "foto 2.png".to_string()
+            link: "![[foto 2.png]]".to_string()
         })
     );
     assert_eq!(
@@ -105,7 +105,7 @@ fn links_by_path_when_the_name_is_ambiguous_and_saves_at_the_root_without_settin
         saved,
         Ok(SavedAttachment {
             path: path("mapa"),
-            link: "mapa".to_string()
+            link: "![[mapa]]".to_string()
         })
     );
 }
@@ -128,7 +128,7 @@ fn links_by_path_when_another_file_takes_the_name() {
         saved,
         Ok(SavedAttachment {
             path: path("Recursos/x.png"),
-            link: "Recursos/x.png".to_string()
+            link: "![[Recursos/x.png]]".to_string()
         })
     );
 }
@@ -155,6 +155,26 @@ fn ignores_malformed_settings() {
             .as_ref()
             .map(|(path, _)| path.clone()),
         Some("foto.png".to_string())
+    );
+}
+
+#[test]
+fn links_with_markdown_when_the_vault_uses_markdown_links() {
+    // Arrange
+    let mut repository = MockNoteRepository::new();
+    given_the_settings(&mut repository, "markdown");
+    given_existing(&mut repository, &[]);
+    let _written = expect_written(&mut repository);
+    given_the_vault_lists(&mut repository, &["Recursos/foto nueva.png"]);
+
+    // Act
+    let saved = SaveAttachment::new(repository, given_the_documents_are_understood())
+        .execute(request("Lore/Torre.md", "foto nueva.png"));
+
+    // Assert
+    assert_eq!(
+        saved.map(|saved| saved.link),
+        Ok("![](../Recursos/foto%20nueva.png)".to_string())
     );
 }
 
@@ -259,6 +279,17 @@ fn given_the_documents_are_understood() -> MockDataFormat {
             "attachmentFolderPath".to_string(),
             Data::Text("Recursos".to_string()),
         )])),
+        "markdown" => Ok(Data::Map(vec![
+            (
+                "attachmentFolderPath".to_string(),
+                Data::Text("Recursos".to_string()),
+            ),
+            (
+                "newLinkFormat".to_string(),
+                Data::Text("relative".to_string()),
+            ),
+            ("useMarkdownLinks".to_string(), Data::Boolean(true)),
+        ])),
         _ => Err(DataFormatError("malformed".to_string())),
     });
     format

@@ -337,12 +337,13 @@ where
         path: &str,
         content: &str,
     ) -> Result<Vec<OutgoingMentionView>, ErrorView> {
-        let mentions =
-            FindOutgoingMentions::new(FsNoteRepository).execute(FindOutgoingMentionsRequest {
+        let mentions = FindOutgoingMentions::new(FsNoteRepository, YamlDataFormat).execute(
+            FindOutgoingMentionsRequest {
                 vault_root: self.vault()?,
                 path: path.to_string(),
                 content: content.to_string(),
-            })?;
+            },
+        )?;
         Ok(mentions
             .into_iter()
             .map(|mention| OutgoingMentionView::new(mention, content))
@@ -357,7 +358,7 @@ where
     ) -> Result<bool, ErrorView> {
         let _exclusive = self.exclusive()?;
         Ok(
-            LinkMention::new(FsNoteRepository).execute(LinkMentionRequest {
+            LinkMention::new(FsNoteRepository, YamlDataFormat).execute(LinkMentionRequest {
                 vault_root: self.vault()?,
                 source: source.to_string(),
                 target: target.to_string(),

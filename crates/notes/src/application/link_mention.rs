@@ -1,9 +1,10 @@
 use jade_shared::application::use_case::UseCase;
 
 use super::error::{vault_root, NotesError};
-use crate::domain::model::{EntryKind, Note};
-use crate::domain::port::NoteRepository;
-use crate::domain::service::{LinkResolver, MentionFinder};
+use super::obsidian_settings;
+use crate::domain::model::Note;
+use crate::domain::port::{DataFormat, NoteRepository};
+use crate::domain::service::MentionFinder;
 use crate::domain::value_object::NotePath;
 
 pub struct LinkMentionRequest {
@@ -13,17 +14,18 @@ pub struct LinkMentionRequest {
     pub start: usize,
 }
 
-pub struct LinkMention<R> {
+pub struct LinkMention<R, F> {
     repository: R,
+    format: F,
 }
 
-impl<R: NoteRepository> LinkMention<R> {
-    pub fn new(repository: R) -> Self {
-        Self { repository }
+impl<R: NoteRepository, F: DataFormat> LinkMention<R, F> {
+    pub fn new(repository: R, format: F) -> Self {
+        Self { repository, format }
     }
 }
 
-impl<R: NoteRepository> UseCase for LinkMention<R> {
+impl<R: NoteRepository, F: DataFormat> UseCase for LinkMention<R, F> {
     type Request = LinkMentionRequest;
     type Response = bool;
     type Error = NotesError;
@@ -40,14 +42,12 @@ impl<R: NoteRepository> UseCase for LinkMention<R> {
         else {
             return Ok(false);
         };
-        let paths: Vec<NotePath> = self
-            .repository
-            .list(&root)?
-            .into_iter()
-            .filter(|entry| entry.kind == EntryKind::Note)
-            .filter_map(|entry| NotePath::from_vault_path(entry.path).ok())
-            .collect();
-        let link = mention.link(note.content(), LinkResolver::new(&paths).reference(&target));
+        let link = obsidian_settings::link_writer(&self.repository, &self.format, &root)?.write(
+            source.as_vault_path(),
+            target.as_vault_path(),
+            Some(&note.content()[mention.span.clone()]),
+            false,
+        );
         let mut content = note.content().to_string();
         content.replace_range(mention.span, &link);
         self.repository.write(&root, &source, &content)?;

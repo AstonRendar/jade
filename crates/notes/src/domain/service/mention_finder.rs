@@ -14,17 +14,6 @@ pub struct Mention {
     pub text: String,
 }
 
-impl Mention {
-    pub fn link(&self, content: &str, reference: &str) -> String {
-        let text = &content[self.span.clone()];
-        if text == reference {
-            format!("[[{reference}]]")
-        } else {
-            format!("[[{reference}|{text}]]")
-        }
-    }
-}
-
 #[derive(Debug, Clone, Copy, Default)]
 pub struct MentionFinder;
 

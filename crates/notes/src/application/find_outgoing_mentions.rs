@@ -1,9 +1,10 @@
 use jade_shared::application::use_case::UseCase;
 
 use super::error::{vault_root, NotesError};
+use super::obsidian_settings;
 use crate::domain::model::{EntryKind, Note};
-use crate::domain::port::NoteRepository;
-use crate::domain::service::{LinkResolver, Mention, MentionFinder};
+use crate::domain::port::{DataFormat, NoteRepository};
+use crate::domain::service::{Mention, MentionFinder};
 use crate::domain::value_object::NotePath;
 
 pub struct FindOutgoingMentionsRequest {
@@ -20,17 +21,18 @@ pub struct OutgoingMention {
     pub link: String,
 }
 
-pub struct FindOutgoingMentions<R> {
+pub struct FindOutgoingMentions<R, F> {
     repository: R,
+    format: F,
 }
 
-impl<R: NoteRepository> FindOutgoingMentions<R> {
-    pub fn new(repository: R) -> Self {
-        Self { repository }
+impl<R: NoteRepository, F: DataFormat> FindOutgoingMentions<R, F> {
+    pub fn new(repository: R, format: F) -> Self {
+        Self { repository, format }
     }
 }
 
-impl<R: NoteRepository> UseCase for FindOutgoingMentions<R> {
+impl<R: NoteRepository, F: DataFormat> UseCase for FindOutgoingMentions<R, F> {
     type Request = FindOutgoingMentionsRequest;
     type Response = Vec<OutgoingMention>;
     type Error = NotesError;
@@ -45,15 +47,23 @@ impl<R: NoteRepository> UseCase for FindOutgoingMentions<R> {
             .filter(|entry| entry.kind == EntryKind::Note)
             .filter_map(|entry| NotePath::from_vault_path(entry.path).ok())
             .collect();
-        let resolver = LinkResolver::new(&paths);
+        let writer = obsidian_settings::link_writer(&self.repository, &self.format, &root)?;
         Ok(MentionFinder
             .outgoing(&note, &paths)
             .into_iter()
-            .map(|(target, mention)| OutgoingMention {
-                text: note.content()[mention.span.clone()].to_string(),
-                link: mention.link(note.content(), resolver.reference(&target)),
-                target,
-                mention,
+            .map(|(target, mention)| {
+                let text = note.content()[mention.span.clone()].to_string();
+                OutgoingMention {
+                    link: writer.write(
+                        note.path().as_vault_path(),
+                        target.as_vault_path(),
+                        Some(&text),
+                        false,
+                    ),
+                    text,
+                    target,
+                    mention,
+                }
             })
             .collect())
     }

@@ -33,14 +33,6 @@ impl LinkResolver {
         Self { by_path, by_name }
     }
 
-    pub fn reference<'a>(&self, note: &'a NotePath) -> &'a str {
-        if self.resolve(note.title()).as_ref() == Some(note) {
-            note.title()
-        } else {
-            note.without_extension()
-        }
-    }
-
     /// Like Obsidian: first the path read from the folder of `source`, then (unless it starts
     /// with `./` or `../`) as `resolve` does.
     pub fn resolve_from(&self, source: &VaultPath, target: &str) -> Option<NotePath> {

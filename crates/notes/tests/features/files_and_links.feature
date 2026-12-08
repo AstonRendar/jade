@@ -107,3 +107,19 @@ Feature: Files and links settings
     When "Torre.md" is deleted
     Then the vault does not list "Torre.md"
     And the folder ".trash" does not exist
+
+  Scenario: New links are written in the configured format
+    Given the file ".obsidian/app.json" contains:
+      """
+      {"newLinkFormat": "relative", "useMarkdownLinks": true, "attachmentFolderPath": "Recursos"}
+      """
+    And the note "Lugares/Viaje a Roma.md" contains ""
+    And the note "Diario/hoy.md" contains "Pienso en el viaje a Roma.\n"
+    When the unlinked mentions of "Lugares/Viaje a Roma.md" are requested
+    And the unlinked mention 1 is linked
+    And the image "mapa.png" is attached to "Diario/hoy.md"
+    Then the file "Diario/hoy.md" reads:
+      """
+      Pienso en el [viaje a Roma](../Lugares/Viaje%20a%20Roma.md).
+      """
+    And the attachment was saved as "Recursos/mapa.png" and linked as "![](../Recursos/mapa.png)"

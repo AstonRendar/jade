@@ -152,7 +152,7 @@ fn the_unlinked_mentions_are(world: &mut NotesWorld, step: &Step) {
 #[when(expr = "the unlinked mention {int} is linked")]
 fn the_unlinked_mention_is_linked(world: &mut NotesWorld, position: usize) {
     let mention = world.mentions[position - 1].clone();
-    let result = LinkMention::new(FsNoteRepository).execute(LinkMentionRequest {
+    let result = LinkMention::new(FsNoteRepository, YamlDataFormat).execute(LinkMentionRequest {
         vault_root: world.root(),
         source: mention.source.as_str().to_string(),
         target: world.mentioned.clone().expect("mentions were requested"),
@@ -168,7 +168,7 @@ fn the_mention_was_not_linked(world: &mut NotesWorld) {
 
 #[when(expr = "the outgoing mentions of {string} with the text {string} are requested")]
 fn outgoing_mentions_are_requested(world: &mut NotesWorld, path: String, content: String) {
-    world.outgoing = FindOutgoingMentions::new(FsNoteRepository)
+    world.outgoing = FindOutgoingMentions::new(FsNoteRepository, YamlDataFormat)
         .execute(FindOutgoingMentionsRequest {
             vault_root: world.root(),
             path,

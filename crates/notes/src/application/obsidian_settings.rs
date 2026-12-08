@@ -1,6 +1,7 @@
 use super::error::NotesError;
+use crate::domain::model::EntryKind;
 use crate::domain::port::{DataFormat, NoteRepository, NoteRepositoryError};
-use crate::domain::service::JsonWriter;
+use crate::domain::service::{JsonWriter, LinkWriter};
 use crate::domain::value_object::{Data, ExcludedFiles, FilesAndLinks, VaultPath, VaultRoot};
 
 pub(crate) const APP_SETTINGS: &str = ".obsidian/app.json";
@@ -102,4 +103,23 @@ pub(crate) fn new_note_folder(
     FilesAndLinks::from_settings(&settings)
         .new_file_location()
         .folder_for(from.as_ref())
+}
+
+pub(crate) fn link_writer(
+    repository: &impl NoteRepository,
+    format: &impl DataFormat,
+    root: &VaultRoot,
+) -> Result<LinkWriter, NotesError> {
+    let settings = FilesAndLinks::from_settings(&read(repository, format, root, APP_SETTINGS));
+    let files: Vec<VaultPath> = repository
+        .list(root)?
+        .into_iter()
+        .filter(|entry| entry.kind != EntryKind::Folder)
+        .map(|entry| entry.path)
+        .collect();
+    Ok(LinkWriter::new(
+        settings.link_format(),
+        settings.markdown_links(),
+        &files,
+    ))
 }
