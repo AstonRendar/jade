@@ -3,6 +3,7 @@ mod base_steps;
 mod bookmark_steps;
 mod command_palette_steps;
 mod dated_note_steps;
+mod editor_setting_steps;
 mod graph_steps;
 mod link_steps;
 mod property_steps;

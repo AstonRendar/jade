@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createI18n } from "../../shared/i18n";
 import { resetStores } from "../../shared/testing/resetStores";
 import { useEditor } from "../store/editorStore";
+import { useEditorSettings } from "../store/editorSettingsStore";
 import { usePropertiesDisplay } from "../store/propertiesDisplayStore";
 import { useReveal } from "../store/revealStore";
 import { useSearch } from "../store/searchStore";
@@ -613,6 +614,21 @@ describe("NoteView", () => {
     expect(
       await screen.findByRole("dialog", { name: "Merge conflict copy" }),
     ).toBeInTheDocument();
+  });
+
+  it("follows the spellcheck and Vim settings of the vault", async () => {
+    // Arrange
+    await renderNote("ideas.md");
+    const content = document.querySelector(".cm-content") as HTMLElement;
+
+    // Act
+    useEditorSettings.setState({ spellcheck: false, vimMode: true });
+
+    // Assert
+    await waitFor(() =>
+      expect(document.querySelector(".cm-vimMode")).not.toBeNull(),
+    );
+    expect(content).toHaveAttribute("spellcheck", "false");
   });
 
   async function renderNote(path: string) {

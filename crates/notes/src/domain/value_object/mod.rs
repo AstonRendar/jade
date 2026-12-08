@@ -1,6 +1,7 @@
 mod attachment_folder;
 mod calendar_date;
 mod data;
+mod editor_settings;
 mod expression;
 mod folding;
 mod moment_format;
@@ -15,6 +16,7 @@ mod wiki_link;
 pub use attachment_folder::AttachmentFolder;
 pub use calendar_date::{CalendarDate, InvalidDateError};
 pub use data::Data;
+pub use editor_settings::{EditorSetting, EditorSettings};
 pub use expression::{BinaryOperator, Expression, InvalidExpressionError};
 pub(crate) use folding::fold;
 pub use moment_format::MomentFormat;

@@ -651,6 +651,26 @@ describe("navigation, history, sync and settings", () => {
     ]);
   });
 
+  it("saves the spellcheck and Vim settings in the vault", async () => {
+    // Arrange
+    await openVault();
+    await userEvent.click(screen.getByRole("button", { name: "Settings" }));
+    const dialog = await screen.findByRole("dialog", { name: "Settings" });
+
+    // Act
+    await userEvent.click(within(dialog).getByLabelText("Spellcheck"));
+    await userEvent.click(within(dialog).getByLabelText("Vim key bindings"));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    // Assert
+    await waitFor(() =>
+      expect(called("notes_set_editor_setting")).toEqual([
+        { key: "spellcheck", enabled: false },
+        { key: "vimMode", enabled: true },
+      ]),
+    );
+  });
+
   it("stores the access token and the remote", async () => {
     // Arrange
     await openVault();
@@ -737,6 +757,8 @@ describe("navigation, history, sync and settings", () => {
         return { properties: [], bodyStart: 0, valid: true };
       case "notes_get_properties_display":
         return "visible";
+      case "notes_get_editor_settings":
+        return { spellcheck: true, vimMode: false };
       case "notes_list_bookmarks":
       case "notes_list_properties":
       case "notes_list_tags":

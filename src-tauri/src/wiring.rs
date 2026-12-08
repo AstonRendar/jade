@@ -35,6 +35,9 @@ use jade_notes::application::open_dated_note::{
 };
 use jade_notes::application::open_vault::{OpenVault, OpenVaultRequest};
 use jade_notes::application::query_base::{BaseSource, QueryBase, QueryBaseRequest};
+use jade_notes::application::read_editor_settings::{
+    ReadEditorSettings, ReadEditorSettingsRequest,
+};
 use jade_notes::application::read_note::{ReadNote, ReadNoteRequest};
 use jade_notes::application::read_pinned_commands::{
     ReadPinnedCommands, ReadPinnedCommandsRequest,
@@ -52,6 +55,7 @@ use jade_notes::application::resolve_links::{ResolveLinks, ResolveLinksRequest};
 use jade_notes::application::save_attachment::{SaveAttachment, SaveAttachmentRequest};
 use jade_notes::application::save_note::{SaveNote, SaveNoteRequest};
 use jade_notes::application::search_notes::{SearchNotes, SearchNotesRequest};
+use jade_notes::application::set_editor_setting::{SetEditorSetting, SetEditorSettingRequest};
 use jade_notes::application::set_note_property::{SetNoteProperty, SetNotePropertyRequest};
 use jade_notes::application::set_pinned_commands::{SetPinnedCommands, SetPinnedCommandsRequest};
 use jade_notes::application::set_properties_display::{
@@ -91,9 +95,9 @@ use jade_sync::infrastructure::Git2VersionControl;
 
 use crate::errors::{ErrorCode, ErrorView};
 use crate::view_models::{
-    AttachmentView, BacklinkView, BaseTableView, BookmarkView, BranchListView, EmbeddedBaseView,
-    EntryView, FollowedLinkView, GraphView, InsertedTemplateView, MentionView, NewBookmarkView,
-    NotePropertiesView, OutgoingMentionView, PreferencesView, PropertySummaryView,
+    AttachmentView, BacklinkView, BaseTableView, BookmarkView, BranchListView, EditorSettingsView,
+    EmbeddedBaseView, EntryView, FollowedLinkView, GraphView, InsertedTemplateView, MentionView,
+    NewBookmarkView, NotePropertiesView, OutgoingMentionView, PreferencesView, PropertySummaryView,
     PropertyValueView, PropertyView, RepositoryStatusView, ResolvedLinkView, RevisionView,
     SearchHitView, SearchOrderView, SnapshotView, SyncReportView, TagView, TemplateInsertionView,
     VaultView, ViewEditView,
@@ -542,6 +546,28 @@ where
                 SetPropertiesDisplayRequest {
                     vault_root: self.vault()?,
                     mode: mode.to_string(),
+                },
+            )?,
+        )
+    }
+
+    pub fn editor_settings(&self) -> Result<EditorSettingsView, ErrorView> {
+        let settings = ReadEditorSettings::new(FsNoteRepository, YamlDataFormat).execute(
+            ReadEditorSettingsRequest {
+                vault_root: self.vault()?,
+            },
+        )?;
+        Ok(EditorSettingsView::from(settings))
+    }
+
+    pub fn set_editor_setting(&self, key: &str, enabled: bool) -> Result<(), ErrorView> {
+        let _exclusive = self.exclusive()?;
+        Ok(
+            SetEditorSetting::new(FsNoteRepository, YamlDataFormat).execute(
+                SetEditorSettingRequest {
+                    vault_root: self.vault()?,
+                    key: key.to_string(),
+                    enabled,
                 },
             )?,
         )

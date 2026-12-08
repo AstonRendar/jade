@@ -3,6 +3,7 @@ import { useRecorder } from "../../notes/recorder/recorderStore";
 import { useBookmarks } from "../../notes/store/bookmarkStore";
 import { useEditor } from "../../notes/store/editorStore";
 import { useEditorCommands } from "../../notes/store/editorCommandStore";
+import { useEditorSettings } from "../../notes/store/editorSettingsStore";
 import { useImages } from "../../notes/store/imageStore";
 import { usePinnedCommands } from "../../notes/store/pinnedCommandStore";
 import { useSlashCommands } from "../../notes/store/slashCommandStore";
@@ -26,6 +27,7 @@ export function resetStores() {
   useTreeReveal.setState(useTreeReveal.getInitialState(), true);
   useSearch.setState(useSearch.getInitialState(), true);
   usePropertiesDisplay.setState(usePropertiesDisplay.getInitialState(), true);
+  useEditorSettings.setState(useEditorSettings.getInitialState(), true);
   usePropertyCatalog.setState(usePropertyCatalog.getInitialState(), true);
   useImages.setState(useImages.getInitialState(), true);
   usePinnedCommands.setState(usePinnedCommands.getInitialState(), true);

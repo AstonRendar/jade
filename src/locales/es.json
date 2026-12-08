@@ -157,6 +157,8 @@
     "propertiesVisible": "Visibles",
     "propertiesHidden": "Ocultas",
     "propertiesSource": "Código fuente",
+    "spellcheck": "Corrector ortográfico",
+    "vimMode": "Atajos de Vim",
     "save": "Guardar"
   },
   "bases": {

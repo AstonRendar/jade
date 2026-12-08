@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { useEditorSettings } from "../notes/store/editorSettingsStore";
 import {
   usePropertiesDisplay,
   type PropertiesDisplay,
@@ -34,6 +35,10 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const [remote, setRemote] = useState(status?.remote ?? "");
   const savedDisplay = usePropertiesDisplay((state) => state.display);
   const [display, setDisplay] = useState(savedDisplay);
+  const savedSpellcheck = useEditorSettings((state) => state.spellcheck);
+  const savedVimMode = useEditorSettings((state) => state.vimMode);
+  const [spellcheck, setSpellcheck] = useState(savedSpellcheck);
+  const [vimMode, setVimMode] = useState(savedVimMode);
 
   useEffect(() => {
     void reportingErrors(async () =>
@@ -52,6 +57,12 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
       });
       if (vaultOpen && display !== savedDisplay) {
         await usePropertiesDisplay.getState().change(display);
+      }
+      if (vaultOpen && spellcheck !== savedSpellcheck) {
+        await useEditorSettings.getState().change("spellcheck", spellcheck);
+      }
+      if (vaultOpen && vimMode !== savedVimMode) {
+        await useEditorSettings.getState().change("vimMode", vimMode);
       }
       if (token.trim() !== "") {
         await syncGateway.storeAccessToken(token.trim());
@@ -162,6 +173,26 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               <option value="source">{t("settings.propertiesSource")}</option>
             </select>
           </label>
+        )}
+        {vaultOpen && (
+          <>
+            <label className={styles.check}>
+              <input
+                type="checkbox"
+                checked={spellcheck}
+                onChange={(event) => setSpellcheck(event.target.checked)}
+              />
+              {t("settings.spellcheck")}
+            </label>
+            <label className={styles.check}>
+              <input
+                type="checkbox"
+                checked={vimMode}
+                onChange={(event) => setVimMode(event.target.checked)}
+              />
+              {t("settings.vimMode")}
+            </label>
+          </>
         )}
         {!vaultOpen ? null : status?.isRepository ? (
           <label>

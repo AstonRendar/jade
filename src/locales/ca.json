@@ -157,6 +157,8 @@
     "propertiesVisible": "Visibles",
     "propertiesHidden": "Amagades",
     "propertiesSource": "Codi font",
+    "spellcheck": "Corrector ortogràfic",
+    "vimMode": "Dreceres de Vim",
     "save": "Desar"
   },
   "bases": {

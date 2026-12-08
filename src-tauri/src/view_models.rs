@@ -15,7 +15,7 @@ use jade_notes::domain::model::{
     ViewSettings,
 };
 use jade_notes::domain::service::{Backlink, LinkGraph, Mention, SearchHit};
-use jade_notes::domain::value_object::{Data, PropertyType};
+use jade_notes::domain::value_object::{Data, EditorSettings, PropertyType};
 use jade_preferences::domain::model::Preferences;
 use jade_sync::application::get_repository_status::RepositoryState;
 use jade_sync::application::list_branches::BranchList;
@@ -949,6 +949,23 @@ impl From<Snapshot> for SnapshotView {
         Self {
             path: snapshot.path().as_str().to_string(),
             taken_at: snapshot.taken_at(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct EditorSettingsView {
+    pub spellcheck: bool,
+    pub vim_mode: bool,
+}
+
+impl From<EditorSettings> for EditorSettingsView {
+    fn from(settings: EditorSettings) -> Self {
+        Self {
+            spellcheck: settings.spellcheck(),
+            vim_mode: settings.vim_mode(),
         }
     }
 }
