@@ -459,6 +459,11 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   `hotkeys.json` entry if any, else the command's default `hotkey`; events the editor already
   handled are skipped). `HotkeysDialog` (Settings → Hotkeys, `jade:open-hotkeys`) records, removes
   and restores hotkeys per command and marks the ones two commands share.
+- Tabs (`TabBar`, `useVault.tabs`): a click on a note opens it in the current tab, `Mod`+click
+  (tree, search, preview links) or `Mod+Shift`+click (editor links) and the middle button on
+  preview links open a new tab; tabs are reordered by dragging and closed from their menu
+  (close, close others, close all), the middle button or `Mod+W`. The open tabs are remembered
+  per vault in `localStorage` (`jade:tabs:<vault>`) and reopened without the missing files.
 - Command palette (`Mod+P` or the sidebar button): every command in `workspace/commands.ts`
   with Obsidian's command ids where Obsidian has one (`jade:` otherwise). With no query it
   lists pinned commands, then recent ones, then the rest by name; a query ranks them with
