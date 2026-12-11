@@ -4,6 +4,7 @@ import type { VaultView } from "../../shared/bindings/VaultView";
 import { syncGateway } from "../../sync/gateway/syncGateway";
 import { notesGateway } from "../gateway/notesGateway";
 import { useEditor } from "./editorStore";
+import { readTabs, writeTabs } from "./tabMemory";
 
 type VaultState = {
   vault: VaultView | null;
@@ -17,6 +18,9 @@ type VaultState = {
   select: (path: string) => void;
   openInNewTab: (path: string) => void;
   closeTab: (path: string) => void;
+  closeOtherTabs: (path: string) => void;
+  closeAllTabs: () => void;
+  moveTab: (path: string, before: string | null) => void;
   cycleTab: (step: number) => void;
   createNote: (folder: string | null, title: string) => Promise<void>;
   createBase: (folder: string | null, name: string) => Promise<void>;
@@ -39,30 +43,15 @@ export const useVault = create<VaultState>((set, get) => ({
   tabs: [],
   open: async (path) => {
     const vault = await notesGateway.openVault(path);
-    set({
-      vault,
-      selected: null,
-      tabs: [],
-      entries: await notesGateway.listEntries(),
-    });
+    set(opened(vault, await notesGateway.listEntries()));
   },
   createVault: async (parent, name) => {
     const vault = await notesGateway.createVault(parent, name);
-    set({
-      vault,
-      selected: null,
-      tabs: [],
-      entries: await notesGateway.listEntries(),
-    });
+    set(opened(vault, await notesGateway.listEntries()));
   },
   clone: async (url, parent) => {
     const vault = await syncGateway.cloneRepository(url, parent);
-    set({
-      vault,
-      selected: null,
-      tabs: [],
-      entries: await notesGateway.listEntries(),
-    });
+    set(opened(vault, await notesGateway.listEntries()));
   },
   refresh: async () => {
     if (get().vault) {
@@ -89,6 +78,19 @@ export const useVault = create<VaultState>((set, get) => ({
       return {
         tabs: remaining,
         selected: remaining[Math.min(index, remaining.length - 1)] ?? null,
+      };
+    }),
+  closeOtherTabs: (path) => set({ tabs: [path], selected: path }),
+  closeAllTabs: () => set({ tabs: [], selected: null }),
+  moveTab: (path, before) =>
+    set(({ tabs }) => {
+      const rest = tabs.filter((tab) => tab !== path);
+      const index = before === null ? -1 : rest.indexOf(before);
+      return {
+        tabs:
+          index === -1
+            ? [...rest, path]
+            : [...rest.slice(0, index), path, ...rest.slice(index)],
       };
     }),
   cycleTab: (step) => {
@@ -155,6 +157,27 @@ export const useVault = create<VaultState>((set, get) => ({
   },
   close: () => set({ vault: null, entries: [], selected: null, tabs: [] }),
 }));
+
+useVault.subscribe((state, previous) => {
+  if (
+    state.vault !== null &&
+    state.vault === previous.vault &&
+    (state.tabs !== previous.tabs || state.selected !== previous.selected)
+  ) {
+    writeTabs(state.vault.path, { tabs: state.tabs, selected: state.selected });
+  }
+});
+
+function opened(vault: VaultView, entries: EntryView[]) {
+  const existing = new Set(entries.map((entry) => entry.path));
+  const remembered = readTabs(vault.path);
+  const tabs = remembered.tabs.filter((tab) => existing.has(tab));
+  const selected =
+    remembered.selected !== null && tabs.includes(remembered.selected)
+      ? remembered.selected
+      : (tabs[0] ?? null);
+  return { vault, entries, tabs, selected };
+}
 
 function replaceTab(
   tabs: string[],
