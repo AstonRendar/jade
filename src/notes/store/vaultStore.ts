@@ -3,7 +3,12 @@ import type { EntryView } from "../../shared/bindings/EntryView";
 import type { VaultView } from "../../shared/bindings/VaultView";
 import { syncGateway } from "../../sync/gateway/syncGateway";
 import { notesGateway } from "../gateway/notesGateway";
-import { useEditor } from "./editorStore";
+import {
+  flushEditors,
+  forgetEditor,
+  reloadEditors,
+  setActiveEditor,
+} from "./editorStore";
 import {
   movedTab,
   newPane,
@@ -52,6 +57,7 @@ type VaultState = Layout & {
   ) => Promise<void>;
   createFolder: (path: string) => Promise<void>;
   rename: (from: string, to: string) => Promise<void>;
+  closeMissingTabs: () => void;
   remove: (path: string) => Promise<void>;
   merge: (source: string, target: string) => Promise<void>;
   close: () => void;
@@ -152,10 +158,14 @@ export const useVault = create<VaultState>((set, get) => {
       await get().refresh();
     },
     rename: async (from, to) => {
-      await useEditor.getState().flush();
+      await flushEditors();
       await notesGateway.renameEntry(from, to);
       await get().refresh();
       changeEvery((pane) => renamedIn(pane, from, to));
+    },
+    closeMissingTabs: () => {
+      const existing = new Set(get().entries.map((entry) => entry.path));
+      changeEvery((pane) => withoutTabs(pane, (tab) => !existing.has(tab)));
     },
     remove: async (path) => {
       await notesGateway.deleteEntry(path);
@@ -165,18 +175,28 @@ export const useVault = create<VaultState>((set, get) => {
       );
     },
     merge: async (source, target) => {
-      await useEditor.getState().flush();
+      await flushEditors();
       await notesGateway.mergeNote(source, target);
       await get().refresh();
       changeEvery((pane) => renamedIn(pane, source, target));
       changeActive((pane) => selectIn(pane, target));
-      await useEditor.getState().reloadIfChanged([target]);
+      await reloadEditors([target]);
     },
     close: () => set({ vault: null, entries: [], ...emptyLayout() }),
   };
 });
 
+setActiveEditor(useVault.getState().activePane);
+
 useVault.subscribe((state, previous) => {
+  if (state.activePane !== previous.activePane) {
+    setActiveEditor(state.activePane);
+  }
+  for (const closed of previous.panes) {
+    if (!state.panes.some((pane) => pane.id === closed.id)) {
+      void forgetEditor(closed.id);
+    }
+  }
   if (
     state.vault !== null &&
     state.vault === previous.vault &&

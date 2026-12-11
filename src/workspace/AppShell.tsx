@@ -6,7 +6,7 @@ import { isImage } from "../notes/images/imageFiles";
 import { ImageView } from "../notes/images/ImageView";
 import { NoteView } from "../notes/editor/NoteView";
 import { notesGateway } from "../notes/gateway/notesGateway";
-import { useEditor } from "../notes/store/editorStore";
+import { reloadEditors, useEditor } from "../notes/store/editorStore";
 import { useImages } from "../notes/store/imageStore";
 import { useTreeReveal } from "../notes/store/treeRevealStore";
 import { useVault } from "../notes/store/vaultStore";
@@ -85,11 +85,11 @@ export function AppShell() {
         void reportingErrors(() => useImages.getState().refresh());
         void reportingErrors(async () => {
           await useVault.getState().refresh();
-          await useEditor.getState().reloadIfChanged(paths);
+          await reloadEditors(paths);
         });
       }),
       notesGateway.onSynchronized((paths) => {
-        void reportingErrors(() => useEditor.getState().reloadIfChanged(paths));
+        void reportingErrors(() => reloadEditors(paths));
       }),
       notesGateway.onFlushRequested((id) => {
         void useEditor.getState().answerFlushRequest(id);

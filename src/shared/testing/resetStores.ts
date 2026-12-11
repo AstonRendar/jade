@@ -1,7 +1,7 @@
 import { useAttachmentQueue } from "../../notes/store/attachmentQueueStore";
 import { useRecorder } from "../../notes/recorder/recorderStore";
 import { useBookmarks } from "../../notes/store/bookmarkStore";
-import { useEditor } from "../../notes/store/editorStore";
+import { resetEditors } from "../../notes/store/editorStore";
 import { useEditorCommands } from "../../notes/store/editorCommandStore";
 import { useEditorSettings } from "../../notes/store/editorSettingsStore";
 import { useFilesAndLinks } from "../../notes/store/filesAndLinksStore";
@@ -22,7 +22,7 @@ import { usePlatform } from "../../workspace/platformStore";
 import { useNotifications } from "../ui/notificationStore";
 
 export function resetStores() {
-  useEditor.getState().reset();
+  resetEditors();
   useVault.setState(useVault.getInitialState(), true);
   useBookmarks.setState(useBookmarks.getInitialState(), true);
   useReveal.setState(useReveal.getInitialState(), true);

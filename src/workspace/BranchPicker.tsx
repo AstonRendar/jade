@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useEditor } from "../notes/store/editorStore";
+import { flushEditors, reloadEditors } from "../notes/store/editorStore";
 import { useVault } from "../notes/store/vaultStore";
 import type { BranchListView } from "../shared/bindings/BranchListView";
 import { BusyOverlay } from "../shared/ui/BusyOverlay";
@@ -58,18 +58,10 @@ export function BranchPicker({ onClose }: { onClose: () => void }) {
 }
 
 async function switchTo(branch: string) {
-  await useEditor.getState().flush();
+  await flushEditors();
   await syncGateway.switchBranch(branch);
   await useVault.getState().refresh();
-  const { entries, tabs, selected } = useVault.getState();
-  const exists = (path: string) => entries.some((entry) => entry.path === path);
-  for (const tab of tabs.filter((tab) => !exists(tab))) {
-    useVault.getState().closeTab(tab);
-  }
-  if (selected !== null && exists(selected)) {
-    await useEditor.getState().load(selected);
-  } else {
-    useEditor.getState().reset();
-  }
+  useVault.getState().closeMissingTabs();
+  await reloadEditors(useVault.getState().entries.map((entry) => entry.path));
   await useSync.getState().refresh();
 }
