@@ -136,13 +136,13 @@ describe("editor store", () => {
 
   it("keeps one editor per pane and follows the active one", async () => {
     // Arrange
-    await editorFor(1).getState().load("ideas.md");
-    await editorFor(2).getState().load("plan.md");
+    await editorFor("1").getState().load("ideas.md");
+    await editorFor("2").getState().load("plan.md");
 
     // Act
-    setActiveEditor(2);
+    setActiveEditor("2");
     const active = useEditor.getState().path;
-    setActiveEditor(1);
+    setActiveEditor("1");
 
     // Assert
     expect(active).toBe("plan.md");
@@ -151,27 +151,27 @@ describe("editor store", () => {
 
   it("shares the draft of a note open in two panes and saves it once", async () => {
     // Arrange
-    await editorFor(1).getState().load("ideas.md");
-    editorFor(1).getState().edit("unsaved");
-    await editorFor(2).getState().load("ideas.md");
+    await editorFor("1").getState().load("ideas.md");
+    editorFor("1").getState().edit("unsaved");
+    await editorFor("2").getState().load("ideas.md");
 
     // Act
-    editorFor(2).getState().edit("both");
-    const shared = editorFor(1).getState().draft;
+    editorFor("2").getState().edit("both");
+    const shared = editorFor("1").getState().draft;
     await flushEditors();
 
     // Assert
     expect(shared).toBe("both");
     expect(saves()).toEqual([{ path: "ideas.md", content: "both" }]);
-    expect(editorFor(1).getState().isDirty()).toBe(false);
-    expect(editorFor(2).getState().isDirty()).toBe(false);
+    expect(editorFor("1").getState().isDirty()).toBe(false);
+    expect(editorFor("2").getState().isDirty()).toBe(false);
   });
 
   it("flushes and reloads every pane's note", async () => {
     // Arrange
-    await editorFor(1).getState().load("ideas.md");
-    await editorFor(2).getState().load("plan.md");
-    editorFor(1).getState().edit("edited");
+    await editorFor("1").getState().load("ideas.md");
+    await editorFor("2").getState().load("plan.md");
+    editorFor("1").getState().edit("edited");
     disk["plan.md"] = "from another device";
 
     // Act
@@ -180,7 +180,7 @@ describe("editor store", () => {
 
     // Assert
     expect(saves()).toEqual([{ path: "ideas.md", content: "edited" }]);
-    expect(editorFor(2).getState().draft).toBe("from another device");
+    expect(editorFor("2").getState().draft).toBe("from another device");
   });
 
   function saves() {

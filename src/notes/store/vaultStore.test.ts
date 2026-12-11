@@ -142,8 +142,9 @@ describe("vault tabs", () => {
     vault.openInNewTab("c.md");
 
     // Act
-    vault.moveTab("c.md", "a.md");
-    vault.moveTab("a.md", null);
+    const pane = useVault.getState().activePane;
+    vault.moveTabToPane("c.md", pane, pane, "a.md");
+    vault.moveTabToPane("a.md", pane, pane, null);
 
     // Assert
     expect(state()).toEqual({
@@ -262,6 +263,65 @@ describe("split panes", () => {
       { tabs: ["z.md"], selected: "z.md" },
       { tabs: ["z.md"], selected: "z.md" },
     ]);
+  });
+});
+
+describe("tab groups", () => {
+  beforeEach(() => {
+    resetStores();
+    mockIPC((command) => (command === "notes_list_entries" ? [] : null));
+    useVault.setState({ vault: { path: "/vaults/work", name: "work" } });
+  });
+
+  afterEach(() => {
+    clearMocks();
+  });
+
+  it("moves a tab to another pane, closing the pane it leaves empty", () => {
+    // Arrange
+    const vault = useVault.getState();
+    vault.select("a.md");
+    vault.split("row", "b.md");
+    useVault.getState().openInNewTab("c.md");
+    const [first, second] = useVault.getState().panes.map((pane) => pane.id);
+
+    // Act
+    useVault
+      .getState()
+      .moveTabToPane("c.md", second ?? -1, first ?? -1, "a.md");
+    const afterFirstMove = useVault
+      .getState()
+      .panes.map(({ tabs, selected }) => ({ tabs, selected }));
+    useVault.getState().moveTabToPane("b.md", second ?? -1, first ?? -1, null);
+
+    // Assert
+    expect(afterFirstMove).toEqual([
+      { tabs: ["c.md", "a.md"], selected: "c.md" },
+      { tabs: ["b.md"], selected: "b.md" },
+    ]);
+    expect(
+      useVault
+        .getState()
+        .panes.map(({ tabs, selected }) => ({ tabs, selected })),
+    ).toEqual([{ tabs: ["c.md", "a.md", "b.md"], selected: "b.md" }]);
+    expect(useVault.getState().activePane).toBe(first);
+  });
+
+  it("stacks the tabs of a pane and unstacks them", () => {
+    // Arrange
+    const vault = useVault.getState();
+    vault.select("a.md");
+    vault.openInNewTab("b.md");
+    const pane = useVault.getState().activePane;
+
+    // Act
+    useVault.getState().toggleStacked(pane);
+    const stacked = useVault.getState().panes[0]?.stacked;
+    useVault.getState().toggleStacked(pane);
+
+    // Assert
+    expect(stacked).toBe(true);
+    expect(useVault.getState().panes[0]?.stacked).toBe(false);
   });
 });
 

@@ -21,30 +21,39 @@ type EditorState = {
 
 type Editor = StoreApi<EditorState>;
 
-const editors = new Map<number, Editor>();
-const useActiveEditor = create<{ id: number }>(() => ({ id: 0 }));
+const editors = new Map<string, Editor>();
+const useActiveEditor = create<{ key: string }>(() => ({ key: "" }));
 
-/** The pane whose editor `useEditor` reads inside it; the active pane's outside any pane. */
-export const PaneContext = createContext<number | null>(null);
+/** The editor `useEditor` reads inside a pane; the active one outside any pane. */
+export const EditorContext = createContext<string | null>(null);
 
-export function editorFor(pane: number): Editor {
-  const existing = editors.get(pane);
+export function editorFor(key: string): Editor {
+  const existing = editors.get(key);
   if (existing) {
     return existing;
   }
   const editor = createEditor();
-  editors.set(pane, editor);
+  editors.set(key, editor);
   return editor;
 }
 
-export function setActiveEditor(pane: number) {
-  useActiveEditor.setState({ id: pane });
+export function setActiveEditor(key: string) {
+  useActiveEditor.setState({ key });
 }
 
-export async function forgetEditor(pane: number) {
-  await editors.get(pane)?.getState().flush();
-  editors.get(pane)?.getState().reset();
-  editors.delete(pane);
+export function isActiveEditor(key: string | null): boolean {
+  return key === null || useActiveEditor.getState().key === key;
+}
+
+/** Saves and drops the editors no pane shows any more. */
+export async function keepEditors(keys: string[]) {
+  for (const [key, editor] of [...editors]) {
+    if (!keys.includes(key)) {
+      editors.delete(key);
+      await editor.getState().flush();
+      editor.getState().reset();
+    }
+  }
 }
 
 export async function flushEditors() {
@@ -67,7 +76,7 @@ export function resetEditors() {
 }
 
 function activeEditor(): Editor {
-  return editorFor(useActiveEditor.getState().id);
+  return editorFor(useActiveEditor.getState().key);
 }
 
 function showing(path: string, except: Editor): Editor[] {
@@ -147,9 +156,9 @@ function createEditor(): Editor {
 }
 
 function useEditorState<T>(selector: (state: EditorState) => T): T {
-  const pane = useContext(PaneContext);
-  const active = useActiveEditor((state) => state.id);
-  return useStore(editorFor(pane ?? active), selector);
+  const key = useContext(EditorContext);
+  const active = useActiveEditor((state) => state.key);
+  return useStore(editorFor(key ?? active), selector);
 }
 
 /** The editor of the pane it is used in, or of the active pane. */
