@@ -113,6 +113,16 @@ export function shellCommands(
       },
     },
     {
+      id: "workspace:split-vertical",
+      label: "commands.splitRight",
+      run: () => useVault.getState().split("row"),
+    },
+    {
+      id: "workspace:split-horizontal",
+      label: "commands.splitDown",
+      run: () => useVault.getState().split("column"),
+    },
+    {
       id: "workspace:next-tab",
       label: "commands.nextTab",
       hotkey: "Ctrl+Tab",

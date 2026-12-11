@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { NotePropertiesView } from "../../shared/bindings/NotePropertiesView";
 import type { PropertyTypeView } from "../../shared/bindings/PropertyTypeView";
@@ -18,7 +18,7 @@ import { flipTask } from "./taskLists";
 import { TemplatePicker } from "./TemplatePicker";
 import { useImages } from "../store/imageStore";
 import { useEditorCommands } from "../store/editorCommandStore";
-import { useEditor } from "../store/editorStore";
+import { PaneContext, useEditor } from "../store/editorStore";
 import { usePropertyCatalog } from "../store/propertyStore";
 import { useVault } from "../store/vaultStore";
 import { followLink } from "../ui/followLink";
@@ -46,6 +46,7 @@ type Head = NotePropertiesView & { content: string };
 
 export function NoteView() {
   const { t } = useTranslation();
+  const pane = useContext(PaneContext);
   const path = useEditor((state) => state.path);
   const draft = useEditor((state) => state.draft);
   const edit = useEditor((state) => state.edit);
@@ -77,7 +78,11 @@ export function NoteView() {
   }, [path]);
 
   useEffect(() => {
-    if (pendingReveal === null || pendingReveal.path !== path) {
+    if (
+      pendingReveal === null ||
+      pendingReveal.path !== path ||
+      !isActivePane(pane)
+    ) {
       return;
     }
     const { settle, reveal } = useReveal.getState();
@@ -86,7 +91,7 @@ export function NoteView() {
     if (found) {
       reveal(found.line, found.heading);
     }
-  }, [pendingReveal, path, draft]);
+  }, [pendingReveal, path, draft, pane]);
 
   useEffect(() => {
     void reportingErrors(async () =>
@@ -97,7 +102,7 @@ export function NoteView() {
   useEffect(
     () =>
       useEditorCommands.subscribe(({ pending, handled }) => {
-        if (pending === null) {
+        if (pending === null || !isActivePane(pane)) {
           return;
         }
         setMode("edit");
@@ -118,7 +123,7 @@ export function NoteView() {
           void reportingErrors(() => useRecorder.getState().toggle());
         }
       }),
-    [],
+    [pane],
   );
 
   useEffect(() => {
@@ -472,4 +477,8 @@ function BookmarkToggle({
       <Icon name="bookmark" filled={position !== null} />
     </button>
   );
+}
+
+function isActivePane(pane: number | null): boolean {
+  return pane === null || useVault.getState().activePane === pane;
 }

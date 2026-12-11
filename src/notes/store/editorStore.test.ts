@@ -1,7 +1,14 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetStores } from "../../shared/testing/resetStores";
-import { AUTOSAVE_DELAY_MS, useEditor } from "./editorStore";
+import {
+  AUTOSAVE_DELAY_MS,
+  editorFor,
+  flushEditors,
+  reloadEditors,
+  setActiveEditor,
+  useEditor,
+} from "./editorStore";
 
 type Call = { command: string; args: Record<string, unknown> };
 
@@ -125,6 +132,55 @@ describe("editor store", () => {
       "editor_flush_completed",
     ]);
     expect(calls.at(-1)?.args).toEqual({ id: 7 });
+  });
+
+  it("keeps one editor per pane and follows the active one", async () => {
+    // Arrange
+    await editorFor(1).getState().load("ideas.md");
+    await editorFor(2).getState().load("plan.md");
+
+    // Act
+    setActiveEditor(2);
+    const active = useEditor.getState().path;
+    setActiveEditor(1);
+
+    // Assert
+    expect(active).toBe("plan.md");
+    expect(useEditor.getState().path).toBe("ideas.md");
+  });
+
+  it("shares the draft of a note open in two panes and saves it once", async () => {
+    // Arrange
+    await editorFor(1).getState().load("ideas.md");
+    editorFor(1).getState().edit("unsaved");
+    await editorFor(2).getState().load("ideas.md");
+
+    // Act
+    editorFor(2).getState().edit("both");
+    const shared = editorFor(1).getState().draft;
+    await flushEditors();
+
+    // Assert
+    expect(shared).toBe("both");
+    expect(saves()).toEqual([{ path: "ideas.md", content: "both" }]);
+    expect(editorFor(1).getState().isDirty()).toBe(false);
+    expect(editorFor(2).getState().isDirty()).toBe(false);
+  });
+
+  it("flushes and reloads every pane's note", async () => {
+    // Arrange
+    await editorFor(1).getState().load("ideas.md");
+    await editorFor(2).getState().load("plan.md");
+    editorFor(1).getState().edit("edited");
+    disk["plan.md"] = "from another device";
+
+    // Act
+    await flushEditors();
+    await reloadEditors(["plan.md"]);
+
+    // Assert
+    expect(saves()).toEqual([{ path: "ideas.md", content: "edited" }]);
+    expect(editorFor(2).getState().draft).toBe("from another device");
   });
 
   function saves() {

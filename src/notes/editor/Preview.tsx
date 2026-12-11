@@ -19,6 +19,7 @@ import { useReveal } from "../store/revealStore";
 import styles from "./NoteView.module.css";
 import { drawDiagrams } from "./mermaidDiagrams";
 import { renderMarkdown } from "./renderMarkdown";
+import { linkTargetOf, type LinkTarget } from "../ui/followLink";
 
 const HEADINGS =
   ":scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > h5, :scope > h6";
@@ -31,7 +32,7 @@ const MAX_EMBED_DEPTH = 3;
 type PreviewProps = {
   path: string;
   source: string;
-  onFollow: (target: string, newTab: boolean) => void;
+  onFollow: (target: string, where: LinkTarget) => void;
   onToggleTask?: (line: number) => void;
   onTag?: (tag: string) => void;
   depth?: number;
@@ -135,10 +136,7 @@ export function Preview({
     if (fragment.startsWith("#") && fragment.length > 1) {
       revealFootnote(fragment.slice(1));
     } else if (target) {
-      onFollow(
-        subpath ? `${target}#${subpath}` : target,
-        event.metaKey || event.ctrlKey || event.button === MIDDLE_BUTTON,
-      );
+      onFollow(subpath ? `${target}#${subpath}` : target, linkTargetOf(event));
     } else if (/^https?:\/\//.test(anchor.href)) {
       void openUrl(anchor.href);
     }

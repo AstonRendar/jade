@@ -4,7 +4,7 @@ import type { BacklinkView } from "../../shared/bindings/BacklinkView";
 import type { MentionView } from "../../shared/bindings/MentionView";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { notesGateway } from "../gateway/notesGateway";
-import { useEditor } from "../store/editorStore";
+import { flushEditors, reloadEditors } from "../store/editorStore";
 import { useVault } from "../store/vaultStore";
 import styles from "./SidePanel.module.css";
 
@@ -24,9 +24,9 @@ export function BacklinksPanel({ path }: { path: string }) {
 
   const link = (mention: MentionView) =>
     void reportingErrors(async () => {
-      await useEditor.getState().flush();
+      await flushEditors();
       await notesGateway.linkMention(mention.source, path, mention.start);
-      await useEditor.getState().reloadIfChanged([mention.source]);
+      await reloadEditors([mention.source]);
       setVersion((current) => current + 1);
     });
 

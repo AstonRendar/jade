@@ -1,23 +1,41 @@
+import type { Pane, SplitDirection } from "./panes";
+
 const PREFIX = "jade:tabs:";
 
-export type OpenTabs = { tabs: string[]; selected: string | null };
+export type Layout = {
+  panes: Omit<Pane, "id">[];
+  active: number;
+  direction: SplitDirection;
+};
 
-export function readTabs(vault: string): OpenTabs {
+export function readLayout(vault: string): Layout {
   const stored: unknown = JSON.parse(
     localStorage.getItem(`${PREFIX}${vault}`) ?? "null",
   );
-  if (typeof stored !== "object" || stored === null) {
-    return { tabs: [], selected: null };
-  }
-  const { tabs, selected } = stored as Partial<Record<string, unknown>>;
+  const { panes, active, direction } =
+    typeof stored === "object" && stored !== null
+      ? (stored as Partial<Record<string, unknown>>)
+      : {};
+  return {
+    panes: Array.isArray(panes) ? panes.map(paneOf) : [],
+    active: typeof active === "number" ? active : 0,
+    direction: direction === "column" ? "column" : "row",
+  };
+}
+
+export function writeLayout(vault: string, layout: Layout): void {
+  localStorage.setItem(`${PREFIX}${vault}`, JSON.stringify(layout));
+}
+
+function paneOf(stored: unknown): Omit<Pane, "id"> {
+  const { tabs, selected } =
+    typeof stored === "object" && stored !== null
+      ? (stored as Partial<Record<string, unknown>>)
+      : {};
   return {
     tabs: Array.isArray(tabs)
       ? tabs.filter((tab): tab is string => typeof tab === "string")
       : [],
     selected: typeof selected === "string" ? selected : null,
   };
-}
-
-export function writeTabs(vault: string, open: OpenTabs): void {
-  localStorage.setItem(`${PREFIX}${vault}`, JSON.stringify(open));
 }

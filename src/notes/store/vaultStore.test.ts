@@ -170,6 +170,101 @@ describe("vault tabs", () => {
   });
 });
 
+describe("split panes", () => {
+  beforeEach(() => {
+    resetStores();
+    mockIPC((command) => (command === "notes_list_entries" ? [] : null));
+    useVault.setState({ vault: { path: "/vaults/work", name: "work" } });
+  });
+
+  afterEach(() => {
+    clearMocks();
+  });
+
+  function panes() {
+    return useVault
+      .getState()
+      .panes.map(({ tabs, selected }) => ({ tabs, selected }));
+  }
+
+  it("splits the active pane with its note and works on the new pane", () => {
+    // Arrange
+    const vault = useVault.getState();
+    vault.select("a.md");
+
+    // Act
+    vault.split("row");
+    useVault.getState().select("b.md");
+
+    // Assert
+    expect(panes()).toEqual([
+      { tabs: ["a.md"], selected: "a.md" },
+      { tabs: ["b.md"], selected: "b.md" },
+    ]);
+    expect(useVault.getState()).toMatchObject({
+      direction: "row",
+      selected: "b.md",
+      tabs: ["b.md"],
+    });
+  });
+
+  it("opens a note in a new pane and focuses panes", () => {
+    // Arrange
+    const vault = useVault.getState();
+    vault.select("a.md");
+    const first = useVault.getState().activePane;
+
+    // Act
+    vault.split("column", "c.md");
+    useVault.getState().focusPane(first);
+
+    // Assert
+    expect(panes()).toEqual([
+      { tabs: ["a.md"], selected: "a.md" },
+      { tabs: ["c.md"], selected: "c.md" },
+    ]);
+    expect(useVault.getState()).toMatchObject({
+      direction: "column",
+      selected: "a.md",
+    });
+  });
+
+  it("closes a pane with its last tab, keeping the only pane", () => {
+    // Arrange
+    const vault = useVault.getState();
+    vault.select("a.md");
+    vault.split("row", "b.md");
+
+    // Act
+    useVault.getState().closeTab("b.md");
+    const afterSplitClosed = panes();
+    useVault.getState().closeTab("a.md");
+
+    // Assert
+    expect(afterSplitClosed).toEqual([{ tabs: ["a.md"], selected: "a.md" }]);
+    expect(panes()).toEqual([{ tabs: [], selected: null }]);
+    expect(useVault.getState().selected).toBeNull();
+  });
+
+  it("follows renamed and deleted notes in every pane", async () => {
+    // Arrange
+    const vault = useVault.getState();
+    vault.select("a.md");
+    vault.split("row", "b.md");
+    useVault.getState().openInNewTab("a.md");
+
+    // Act
+    await useVault.getState().rename("a.md", "z.md");
+    await useVault.getState().remove("b.md");
+
+    // Assert
+    expect(panes()).toEqual([
+      { tabs: ["z.md"], selected: "z.md" },
+      { tabs: ["z.md"], selected: "z.md" },
+    ]);
+  });
+});
+
 describe("remembered tabs", () => {
   beforeEach(() => {
     resetStores();
@@ -208,6 +303,25 @@ describe("remembered tabs", () => {
     const { tabs, selected } = useVault.getState();
     expect({ tabs, selected }).toEqual({
       tabs: ["a.md", "b.md"],
+      selected: "b.md",
+    });
+  });
+
+  it("reopens the vault with its split panes", async () => {
+    // Arrange
+    await useVault.getState().open("/vaults/work");
+    useVault.getState().select("a.md");
+    useVault.getState().split("column", "b.md");
+    useVault.getState().close();
+
+    // Act
+    await useVault.getState().open("/vaults/work");
+
+    // Assert
+    const { panes, direction, selected } = useVault.getState();
+    expect(panes.map((pane) => pane.tabs)).toEqual([["a.md"], ["b.md"]]);
+    expect({ direction, selected }).toEqual({
+      direction: "column",
       selected: "b.md",
     });
   });

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { notesGateway } from "../../notes/gateway/notesGateway";
-import { useEditor } from "../../notes/store/editorStore";
+import { flushEditors } from "../../notes/store/editorStore";
 import { useVault } from "../../notes/store/vaultStore";
 import dialogStyles from "../../shared/ui/Dialog.module.css";
 import { reportingErrors } from "../../shared/ui/notificationStore";
@@ -41,7 +41,7 @@ export function ConflictMergeDialog({
 
   const save = () =>
     void reportingErrors(async () => {
-      await useEditor.getState().flush();
+      await flushEditors();
       await notesGateway.saveNote(original, mergeHunks(hunks, choices));
       useVault.getState().select(original);
       await useVault.getState().remove(copy);

@@ -1,6 +1,6 @@
 import { useRef, useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { useVault } from "../notes/store/vaultStore";
+import { useVault, type Pane } from "../notes/store/vaultStore";
 import { ContextMenu } from "../shared/ui/ContextMenu";
 import styles from "./TabBar.module.css";
 
@@ -8,11 +8,10 @@ const MIDDLE_BUTTON = 1;
 
 type Menu = { path: string; x: number; y: number };
 
-export function TabBar() {
+export function TabBar({ pane }: { pane: Pane }) {
   const { t } = useTranslation();
-  const tabs = useVault((state) => state.tabs);
-  const selected = useVault((state) => state.selected);
-  const { select, closeTab, closeOtherTabs, closeAllTabs, moveTab } =
+  const { tabs, selected } = pane;
+  const { select, closeTab, closeOtherTabs, closeAllTabs, moveTab, split } =
     useVault.getState();
   const dragged = useRef<string | null>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
@@ -96,6 +95,14 @@ export function TabBar() {
               action: () => closeOtherTabs(menu.path),
             },
             { label: t("tabs.closeAll"), action: closeAllTabs },
+            {
+              label: t("tabs.splitRight"),
+              action: () => split("row", menu.path),
+            },
+            {
+              label: t("tabs.splitDown"),
+              action: () => split("column", menu.path),
+            },
           ]}
           onClose={() => setMenu(null)}
         />

@@ -288,7 +288,9 @@
     "openInNewTab": "Abrir en pestaña nueva",
     "closeTab": "Cerrar",
     "closeOthers": "Cerrar las demás pestañas",
-    "closeAll": "Cerrar todas las pestañas"
+    "closeAll": "Cerrar todas las pestañas",
+    "splitRight": "Dividir a la derecha",
+    "splitDown": "Dividir hacia abajo"
   },
   "search": {
     "title": "Buscar",
@@ -362,7 +364,9 @@
     "sync": "Sincronizar ahora",
     "chooseBranch": "Elegir rama",
     "randomNote": "Abrir nota aleatoria",
-    "uniqueNote": "Crear nota única"
+    "uniqueNote": "Crear nota única",
+    "splitRight": "Dividir a la derecha",
+    "splitDown": "Dividir hacia abajo"
   },
   "footnotes": {
     "title": "Notas al pie",
@@ -444,5 +448,8 @@
     "press": "Pulsa las teclas…",
     "blank": "Sin atajo",
     "conflict": "Otro comando usa este atajo"
+  },
+  "panes": {
+    "pane": "Panel"
   }
 }
