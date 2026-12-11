@@ -290,7 +290,9 @@
     "closeOthers": "Cerrar las demás pestañas",
     "closeAll": "Cerrar todas las pestañas",
     "splitRight": "Dividir a la derecha",
-    "splitDown": "Dividir hacia abajo"
+    "splitDown": "Dividir hacia abajo",
+    "stack": "Apilar pestañas",
+    "unstack": "Desapilar pestañas"
   },
   "search": {
     "title": "Buscar",

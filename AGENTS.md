@@ -465,12 +465,15 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   makes it active, so tree, palette and side panels act on it (on phones only the active pane
   shows). A click on a note opens it in the current tab; `Mod`+click (tree, search, preview links),
   `Mod+Shift`+click (editor links) or the middle button opens a new tab, and `Mod+Alt`+click a
-  new pane to the right (`linkTargetOf`). Tabs are reordered by dragging and have a menu (close,
-  close others, close all, split right or down; also `workspace:split-vertical` and
-  `workspace:split-horizontal`); closing a pane's last tab closes the pane. The layout is
+  new pane to the right (`linkTargetOf`). Tabs are dragged to reorder them or onto another pane's
+  tab bar to move them there (`moveTabToPane`), and have a menu (close, close others, close all,
+  split right or down, stack or unstack; also `workspace:split-vertical` and
+  `workspace:split-horizontal`); closing a pane's last tab closes the pane. A stacked pane shows
+  all its tabs side by side, each with its title and its own editor. The layout is
   remembered per vault in `localStorage` (`jade:tabs:<vault>`) without the missing files.
-- One editor per pane (`editorFor(pane)`): `useEditor` reads the editor of the pane it is
-  rendered in (`PaneContext`), or the active pane's outside panes and in `getState()`. A note
+- One editor per pane, or per tab in a stacked pane (`editorFor(editorKey(pane, tab))`): `useEditor`
+  reads the editor it is rendered under (`EditorContext`), or the active one outside panes and in
+  `getState()`; editors no pane shows are saved and dropped (`keepEditors`). A note
   open in two panes shares its draft and is saved once; `flushEditors` (before syncs, renames,
   merges and branch switches) and `reloadEditors` cover every pane.
 - Command palette (`Mod+P` or the sidebar button): every command in `workspace/commands.ts`

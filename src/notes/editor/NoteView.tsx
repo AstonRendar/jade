@@ -18,7 +18,7 @@ import { flipTask } from "./taskLists";
 import { TemplatePicker } from "./TemplatePicker";
 import { useImages } from "../store/imageStore";
 import { useEditorCommands } from "../store/editorCommandStore";
-import { PaneContext, useEditor } from "../store/editorStore";
+import { EditorContext, isActiveEditor, useEditor } from "../store/editorStore";
 import { usePropertyCatalog } from "../store/propertyStore";
 import { useVault } from "../store/vaultStore";
 import { followLink } from "../ui/followLink";
@@ -46,7 +46,7 @@ type Head = NotePropertiesView & { content: string };
 
 export function NoteView() {
   const { t } = useTranslation();
-  const pane = useContext(PaneContext);
+  const editorKey = useContext(EditorContext);
   const path = useEditor((state) => state.path);
   const draft = useEditor((state) => state.draft);
   const edit = useEditor((state) => state.edit);
@@ -81,7 +81,7 @@ export function NoteView() {
     if (
       pendingReveal === null ||
       pendingReveal.path !== path ||
-      !isActivePane(pane)
+      !isActiveEditor(editorKey)
     ) {
       return;
     }
@@ -91,7 +91,7 @@ export function NoteView() {
     if (found) {
       reveal(found.line, found.heading);
     }
-  }, [pendingReveal, path, draft, pane]);
+  }, [pendingReveal, path, draft, editorKey]);
 
   useEffect(() => {
     void reportingErrors(async () =>
@@ -102,7 +102,7 @@ export function NoteView() {
   useEffect(
     () =>
       useEditorCommands.subscribe(({ pending, handled }) => {
-        if (pending === null || !isActivePane(pane)) {
+        if (pending === null || !isActiveEditor(editorKey)) {
           return;
         }
         setMode("edit");
@@ -123,7 +123,7 @@ export function NoteView() {
           void reportingErrors(() => useRecorder.getState().toggle());
         }
       }),
-    [pane],
+    [editorKey],
   );
 
   useEffect(() => {
@@ -477,8 +477,4 @@ function BookmarkToggle({
       <Icon name="bookmark" filled={position !== null} />
     </button>
   );
-}
-
-function isActivePane(pane: number | null): boolean {
-  return pane === null || useVault.getState().activePane === pane;
 }

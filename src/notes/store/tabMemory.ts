@@ -28,7 +28,7 @@ export function writeLayout(vault: string, layout: Layout): void {
 }
 
 function paneOf(stored: unknown): Omit<Pane, "id"> {
-  const { tabs, selected } =
+  const { tabs, selected, stacked } =
     typeof stored === "object" && stored !== null
       ? (stored as Partial<Record<string, unknown>>)
       : {};
@@ -37,5 +37,6 @@ function paneOf(stored: unknown): Omit<Pane, "id"> {
       ? tabs.filter((tab): tab is string => typeof tab === "string")
       : [],
     selected: typeof selected === "string" ? selected : null,
+    stacked: stacked === true,
   };
 }

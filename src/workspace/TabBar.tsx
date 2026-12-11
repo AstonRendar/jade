@@ -1,5 +1,6 @@
-import { useRef, useState, type MouseEvent } from "react";
+import { useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { create } from "zustand";
 import { useVault, type Pane } from "../notes/store/vaultStore";
 import { ContextMenu } from "../shared/ui/ContextMenu";
 import styles from "./TabBar.module.css";
@@ -8,12 +9,24 @@ const MIDDLE_BUTTON = 1;
 
 type Menu = { path: string; x: number; y: number };
 
+type DraggedTab = { pane: number; path: string };
+
+const useDraggedTab = create<{ tab: DraggedTab | null }>(() => ({
+  tab: null,
+}));
+
 export function TabBar({ pane }: { pane: Pane }) {
   const { t } = useTranslation();
   const { tabs, selected } = pane;
-  const { select, closeTab, closeOtherTabs, closeAllTabs, moveTab, split } =
-    useVault.getState();
-  const dragged = useRef<string | null>(null);
+  const {
+    select,
+    closeTab,
+    closeOtherTabs,
+    closeAllTabs,
+    moveTabToPane,
+    split,
+    toggleStacked,
+  } = useVault.getState();
   const [menu, setMenu] = useState<Menu | null>(null);
 
   if (tabs.length === 0) {
@@ -21,10 +34,11 @@ export function TabBar({ pane }: { pane: Pane }) {
   }
 
   const dropOn = (before: string | null) => {
-    if (dragged.current !== null && dragged.current !== before) {
-      moveTab(dragged.current, before);
+    const dragged = useDraggedTab.getState().tab;
+    if (dragged !== null && dragged.path !== before) {
+      moveTabToPane(dragged.path, dragged.pane, pane.id, before);
     }
-    dragged.current = null;
+    useDraggedTab.setState({ tab: null });
   };
 
   return (
@@ -50,9 +64,9 @@ export function TabBar({ pane }: { pane: Pane }) {
             data-active={path === selected}
             title={path}
             draggable
-            onDragStart={() => {
-              dragged.current = path;
-            }}
+            onDragStart={() =>
+              useDraggedTab.setState({ tab: { pane: pane.id, path } })
+            }
             onDragOver={(event) => event.preventDefault()}
             onDrop={(event) => {
               event.stopPropagation();
@@ -102,6 +116,10 @@ export function TabBar({ pane }: { pane: Pane }) {
             {
               label: t("tabs.splitDown"),
               action: () => split("column", menu.path),
+            },
+            {
+              label: t(pane.stacked ? "tabs.unstack" : "tabs.stack"),
+              action: () => toggleStacked(pane.id),
             },
           ]}
           onClose={() => setMenu(null)}

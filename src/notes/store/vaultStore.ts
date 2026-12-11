@@ -5,11 +5,13 @@ import { syncGateway } from "../../sync/gateway/syncGateway";
 import { notesGateway } from "../gateway/notesGateway";
 import {
   flushEditors,
-  forgetEditor,
+  keepEditors,
   reloadEditors,
   setActiveEditor,
 } from "./editorStore";
 import {
+  editorKey,
+  insertTab,
   movedTab,
   newPane,
   openTabIn,
@@ -43,10 +45,16 @@ type VaultState = Layout & {
   closeTab: (path: string) => void;
   closeOtherTabs: (path: string) => void;
   closeAllTabs: () => void;
-  moveTab: (path: string, before: string | null) => void;
   cycleTab: (step: number) => void;
   split: (direction: SplitDirection, path?: string) => void;
   focusPane: (id: number) => void;
+  moveTabToPane: (
+    path: string,
+    from: number,
+    to: number,
+    before: string | null,
+  ) => void;
+  toggleStacked: (id: number) => void;
   closePane: (id: number) => void;
   createNote: (folder: string | null, title: string) => Promise<void>;
   createBase: (folder: string | null, name: string) => Promise<void>;
@@ -105,8 +113,6 @@ export const useVault = create<VaultState>((set, get) => {
       changeActive((pane) => ({ ...pane, tabs: [path], selected: path })),
     closeAllTabs: () =>
       changeActive((pane) => ({ ...pane, tabs: [], selected: null })),
-    moveTab: (path, before) =>
-      changeActive((pane) => movedTab(pane, path, before)),
     cycleTab: (step) =>
       changeActive((pane) => {
         if (pane.tabs.length === 0) {
@@ -130,6 +136,44 @@ export const useVault = create<VaultState>((set, get) => {
       }),
     focusPane: (id) =>
       set(({ panes, direction }) => layout(panes, id, direction)),
+    moveTabToPane: (path, from, to, before) =>
+      set(({ panes, direction }) => {
+        if (from === to) {
+          return layout(
+            panes.map((pane) =>
+              pane.id === to ? movedTab(pane, path, before) : pane,
+            ),
+            to,
+            direction,
+          );
+        }
+        return layout(
+          panes.map((pane) => {
+            if (pane.id === from) {
+              return withoutTabs(pane, (tab) => tab === path);
+            }
+            return pane.id === to
+              ? insertTab(
+                  withoutTabs(pane, (tab) => tab === path),
+                  path,
+                  before,
+                )
+              : pane;
+          }),
+          to,
+          direction,
+        );
+      }),
+    toggleStacked: (id) =>
+      set(({ panes, activePane, direction }) =>
+        layout(
+          panes.map((pane) =>
+            pane.id === id ? { ...pane, stacked: !pane.stacked } : pane,
+          ),
+          activePane,
+          direction,
+        ),
+      ),
     closePane: (id) =>
       set(({ panes, activePane, direction }) =>
         layout(
@@ -186,16 +230,18 @@ export const useVault = create<VaultState>((set, get) => {
   };
 });
 
-setActiveEditor(useVault.getState().activePane);
+setActiveEditor(activeEditorKey(useVault.getState()));
 
 useVault.subscribe((state, previous) => {
-  if (state.activePane !== previous.activePane) {
-    setActiveEditor(state.activePane);
-  }
-  for (const closed of previous.panes) {
-    if (!state.panes.some((pane) => pane.id === closed.id)) {
-      void forgetEditor(closed.id);
-    }
+  setActiveEditor(activeEditorKey(state));
+  if (state.panes !== previous.panes) {
+    void keepEditors(
+      state.panes.flatMap((pane) =>
+        pane.stacked
+          ? pane.tabs.map((tab) => editorKey(pane, tab))
+          : [editorKey(pane)],
+      ),
+    );
   }
   if (
     state.vault !== null &&
@@ -203,12 +249,21 @@ useVault.subscribe((state, previous) => {
     (state.panes !== previous.panes || state.activePane !== previous.activePane)
   ) {
     writeLayout(state.vault.path, {
-      panes: state.panes.map(({ tabs, selected }) => ({ tabs, selected })),
+      panes: state.panes.map(({ tabs, selected, stacked }) => ({
+        tabs,
+        selected,
+        stacked,
+      })),
       active: state.panes.findIndex((pane) => pane.id === state.activePane),
       direction: state.direction,
     });
   }
 });
+
+function activeEditorKey({ panes, activePane }: Layout): string {
+  const pane = panes.find((candidate) => candidate.id === activePane);
+  return pane ? editorKey(pane) : "";
+}
 
 function emptyLayout(): Layout {
   return layout([newPane()], -1, "row");
@@ -241,7 +296,10 @@ function opened(vault: VaultView, entries: EntryView[]) {
   const existing = new Set(entries.map((entry) => entry.path));
   const remembered = readLayout(vault.path);
   const panes = remembered.panes.map((pane) =>
-    withoutTabs(newPane(pane.tabs, pane.selected), (tab) => !existing.has(tab)),
+    withoutTabs(
+      newPane(pane.tabs, pane.selected, pane.stacked),
+      (tab) => !existing.has(tab),
+    ),
   );
   const active = panes[remembered.active] ?? panes[0];
   return {

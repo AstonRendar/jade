@@ -1,12 +1,34 @@
-export type Pane = { id: number; tabs: string[]; selected: string | null };
+export type Pane = {
+  id: number;
+  tabs: string[];
+  selected: string | null;
+  stacked: boolean;
+};
 
 export type SplitDirection = "row" | "column";
 
 let lastId = 0;
 
-export function newPane(tabs: string[] = [], selected: string | null = null) {
+export function newPane(
+  tabs: string[] = [],
+  selected: string | null = null,
+  stacked = false,
+): Pane {
   lastId += 1;
-  return { id: lastId, tabs, selected };
+  return { id: lastId, tabs, selected, stacked };
+}
+
+/** The editor showing `path` in `pane`: one per pane, or one per tab when its tabs are stacked. */
+export function editorKey(pane: Pane, path = pane.selected): string {
+  return pane.stacked ? `${pane.id}/${path ?? ""}` : `${pane.id}`;
+}
+
+export function insertTab(pane: Pane, path: string, before: string | null) {
+  return movedTab(
+    { ...pane, tabs: [...pane.tabs, path], selected: path },
+    path,
+    before,
+  );
 }
 
 export function selectIn(pane: Pane, path: string): Pane {
