@@ -1,5 +1,5 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetStores } from "../../shared/testing/resetStores";
@@ -46,6 +46,34 @@ describe("Preview", () => {
     expect(mermaid.initialize).toHaveBeenCalledWith(
       expect.objectContaining({ securityLevel: "strict" }),
     );
+  });
+
+  it("follows links, in a new tab with Mod or the middle button", async () => {
+    // Arrange
+    const onFollow = vi.fn();
+    render(
+      <Preview
+        path="note.md"
+        source="See [[Plan#Goals]]."
+        onFollow={onFollow}
+      />,
+    );
+    await waitFor(() =>
+      expect(document.querySelector("a[data-target]")).not.toBeNull(),
+    );
+    const link = document.querySelector("a[data-target]") as HTMLElement;
+
+    // Act
+    await userEvent.click(link);
+    fireEvent.click(link, { metaKey: true });
+    await userEvent.pointer({ keys: "[MouseMiddle]", target: link });
+
+    // Assert
+    expect(onFollow.mock.calls).toEqual([
+      ["Plan#Goals", false],
+      ["Plan#Goals", true],
+      ["Plan#Goals", true],
+    ]);
   });
 
   it("scrolls to a footnote when its reference is clicked", async () => {

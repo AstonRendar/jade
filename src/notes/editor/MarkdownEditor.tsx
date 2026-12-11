@@ -81,7 +81,7 @@ type MarkdownEditorProps = {
   imageUrls: Record<string, string | null>;
   filePicker: RefObject<HTMLInputElement | null>;
   onChange: (text: string) => void;
-  onFollow: (target: string) => void;
+  onFollow: (target: string, newTab: boolean) => void;
   onTag: (tag: string) => void;
   onImageTargets: (targets: string[]) => void;
   onAttach: (file: File) => Promise<string | null>;
@@ -503,7 +503,7 @@ function followOnModifierClick(
   event: MouseEvent,
   editor: EditorView,
   handlers: {
-    onFollow: (target: string) => void;
+    onFollow: (target: string, newTab: boolean) => void;
     onTag: (tag: string) => void;
   },
 ): boolean {
@@ -518,7 +518,7 @@ function followOnModifierClick(
   const target = wikilinkReferenceAt(line.text, position - line.from);
   const tag = target === null ? tagAt(editor.state, position) : null;
   if (target !== null) {
-    handlers.onFollow(target);
+    handlers.onFollow(target, event.shiftKey);
   } else if (tag !== null) {
     handlers.onTag(tag);
   } else {

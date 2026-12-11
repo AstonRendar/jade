@@ -285,7 +285,10 @@
   "tabs": {
     "label": "Notes obertes",
     "close": "Tanca {{name}}",
-    "openInNewTab": "Obre en una pestanya nova"
+    "openInNewTab": "Obre en una pestanya nova",
+    "closeTab": "Tanca",
+    "closeOthers": "Tanca les altres pestanyes",
+    "closeAll": "Tanca totes les pestanyes"
   },
   "search": {
     "title": "Cerca",

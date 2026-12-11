@@ -133,4 +133,82 @@ describe("vault tabs", () => {
     // Assert
     expect(state()).toEqual({ tabs: ["a.md", "b.md"], selected: "a.md" });
   });
+
+  it("moves a tab before another one or to the end", () => {
+    // Arrange
+    const vault = useVault.getState();
+    vault.select("a.md");
+    vault.openInNewTab("b.md");
+    vault.openInNewTab("c.md");
+
+    // Act
+    vault.moveTab("c.md", "a.md");
+    vault.moveTab("a.md", null);
+
+    // Assert
+    expect(state()).toEqual({
+      tabs: ["c.md", "b.md", "a.md"],
+      selected: "c.md",
+    });
+  });
+
+  it("closes the other tabs or every tab", () => {
+    // Arrange
+    const vault = useVault.getState();
+    vault.select("a.md");
+    vault.openInNewTab("b.md");
+    vault.openInNewTab("c.md");
+
+    // Act
+    vault.closeOtherTabs("b.md");
+    const others = state();
+    vault.closeAllTabs();
+
+    // Assert
+    expect(others).toEqual({ tabs: ["b.md"], selected: "b.md" });
+    expect(state()).toEqual({ tabs: [], selected: null });
+  });
+});
+
+describe("remembered tabs", () => {
+  beforeEach(() => {
+    resetStores();
+    localStorage.clear();
+    mockIPC((command) => {
+      if (command === "notes_open_vault") {
+        return { path: "/vaults/work", name: "work" };
+      }
+      if (command === "notes_list_entries") {
+        return [
+          { path: "a.md", kind: "note" },
+          { path: "b.md", kind: "note" },
+        ];
+      }
+      return null;
+    });
+  });
+
+  afterEach(() => {
+    clearMocks();
+    localStorage.clear();
+  });
+
+  it("reopens the vault with the tabs it had, leaving out missing files", async () => {
+    // Arrange
+    await useVault.getState().open("/vaults/work");
+    useVault.getState().select("a.md");
+    useVault.getState().openInNewTab("gone.md");
+    useVault.getState().openInNewTab("b.md");
+    useVault.getState().close();
+
+    // Act
+    await useVault.getState().open("/vaults/work");
+
+    // Assert
+    const { tabs, selected } = useVault.getState();
+    expect({ tabs, selected }).toEqual({
+      tabs: ["a.md", "b.md"],
+      selected: "b.md",
+    });
+  });
 });

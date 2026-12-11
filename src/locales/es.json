@@ -285,7 +285,10 @@
   "tabs": {
     "label": "Notas abiertas",
     "close": "Cerrar {{name}}",
-    "openInNewTab": "Abrir en pestaña nueva"
+    "openInNewTab": "Abrir en pestaña nueva",
+    "closeTab": "Cerrar",
+    "closeOthers": "Cerrar las demás pestañas",
+    "closeAll": "Cerrar todas las pestañas"
   },
   "search": {
     "title": "Buscar",

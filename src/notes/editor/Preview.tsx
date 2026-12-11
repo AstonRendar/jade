@@ -31,11 +31,13 @@ const MAX_EMBED_DEPTH = 3;
 type PreviewProps = {
   path: string;
   source: string;
-  onFollow: (target: string) => void;
+  onFollow: (target: string, newTab: boolean) => void;
   onToggleTask?: (line: number) => void;
   onTag?: (tag: string) => void;
   depth?: number;
 };
+
+const MIDDLE_BUTTON = 1;
 
 function showLinkPreview(event: MouseEvent<HTMLElement>) {
   const target = (event.target as HTMLElement).closest<HTMLElement>(
@@ -107,7 +109,7 @@ export function Preview({
     }
   }, [source]);
 
-  const handleClick = (event: MouseEvent<HTMLDivElement>) => {
+  const handleClick = (event: MouseEvent<HTMLElement>) => {
     const element = event.target as HTMLElement;
     if (element instanceof HTMLImageElement) {
       setEnlarged({ src: element.src, alt: element.alt });
@@ -133,7 +135,10 @@ export function Preview({
     if (fragment.startsWith("#") && fragment.length > 1) {
       revealFootnote(fragment.slice(1));
     } else if (target) {
-      onFollow(subpath ? `${target}#${subpath}` : target);
+      onFollow(
+        subpath ? `${target}#${subpath}` : target,
+        event.metaKey || event.ctrlKey || event.button === MIDDLE_BUTTON,
+      );
     } else if (/^https?:\/\//.test(anchor.href)) {
       void openUrl(anchor.href);
     }
@@ -149,6 +154,14 @@ export function Preview({
         ref={article}
         className={styles.preview}
         onClick={handleClick}
+        onAuxClick={(event) => {
+          if (
+            event.button === MIDDLE_BUTTON &&
+            (event.target as HTMLElement).closest("a[data-target]")
+          ) {
+            handleClick(event);
+          }
+        }}
         onMouseOver={showLinkPreview}
         onMouseOut={(event) => {
           if ((event.target as HTMLElement).closest("a[data-target]")) {

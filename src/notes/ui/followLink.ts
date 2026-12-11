@@ -4,7 +4,7 @@ import { useEditor } from "../store/editorStore";
 import { useReveal } from "../store/revealStore";
 import { useVault } from "../store/vaultStore";
 
-export function followLink(reference: string) {
+export function followLink(reference: string, newTab = false) {
   const [target = "", ...rest] = reference.split("#");
   const subpath = rest.join("#").trim();
   void reportingErrors(async () => {
@@ -24,6 +24,10 @@ export function followLink(reference: string) {
     if (subpath !== "") {
       useReveal.getState().revealIn(path, subpath);
     }
-    useVault.getState().select(path);
+    if (newTab) {
+      useVault.getState().openInNewTab(path);
+    } else {
+      useVault.getState().select(path);
+    }
   });
 }

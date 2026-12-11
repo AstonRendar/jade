@@ -18,7 +18,7 @@ export function EmbeddedNote({
   target: string;
   subpath: string | undefined;
   depth: number;
-  onFollow: (target: string) => void;
+  onFollow: (target: string, newTab: boolean) => void;
 }) {
   const { t } = useTranslation();
   const entries = useVault((state) => state.entries);
@@ -53,7 +53,7 @@ export function EmbeddedNote({
       <button
         type="button"
         className={styles.embeddedTitle}
-        onClick={() => onFollow(reference)}
+        onClick={(event) => onFollow(reference, event.metaKey || event.ctrlKey)}
       >
         {subpath ? `${target} › ${subpath}` : target}
       </button>
