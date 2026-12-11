@@ -343,6 +343,33 @@ describe("navigation, history, sync and settings", () => {
     expect(useVault.getState().selected).toBeNull();
   });
 
+  it("closes other tabs from a tab's menu and reorders tabs by dragging", async () => {
+    // Arrange
+    await openVault();
+    useVault.getState().select("ideas.md");
+    useVault.getState().openInNewTab("projects/plan.md");
+    useVault.getState().openInNewTab("ideas.md");
+    const plan = await screen.findByRole("tab", { name: "plan" });
+
+    // Act
+    const dragged = plan.closest("[draggable]") as HTMLElement;
+    fireEvent.dragStart(dragged);
+    fireEvent.drop(
+      screen
+        .getByRole("tab", { name: "ideas" })
+        .closest("[draggable]") as HTMLElement,
+    );
+    const reordered = useVault.getState().tabs;
+    fireEvent.contextMenu(screen.getByRole("tab", { name: "ideas" }));
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Close other tabs" }),
+    );
+
+    // Assert
+    expect(reordered).toEqual(["projects/plan.md", "ideas.md"]);
+    expect(useVault.getState().tabs).toEqual(["ideas.md"]);
+  });
+
   it("opens a note in a new tab from its context menu", async () => {
     // Arrange
     await openVault();

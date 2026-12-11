@@ -285,7 +285,10 @@
   "tabs": {
     "label": "Open notes",
     "close": "Close {{name}}",
-    "openInNewTab": "Open in new tab"
+    "openInNewTab": "Open in new tab",
+    "closeTab": "Close",
+    "closeOthers": "Close other tabs",
+    "closeAll": "Close all tabs"
   },
   "search": {
     "title": "Search",

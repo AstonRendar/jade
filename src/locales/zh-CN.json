@@ -285,7 +285,10 @@
   "tabs": {
     "label": "打开的笔记",
     "close": "关闭 {{name}}",
-    "openInNewTab": "在新标签页中打开"
+    "openInNewTab": "在新标签页中打开",
+    "closeTab": "关闭",
+    "closeOthers": "关闭其他标签页",
+    "closeAll": "关闭所有标签页"
   },
   "search": {
     "title": "搜索",

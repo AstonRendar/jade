@@ -1,22 +1,41 @@
-import type { MouseEvent } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useVault } from "../notes/store/vaultStore";
+import { ContextMenu } from "../shared/ui/ContextMenu";
 import styles from "./TabBar.module.css";
 
 const MIDDLE_BUTTON = 1;
+
+type Menu = { path: string; x: number; y: number };
 
 export function TabBar() {
   const { t } = useTranslation();
   const tabs = useVault((state) => state.tabs);
   const selected = useVault((state) => state.selected);
-  const { select, closeTab } = useVault.getState();
+  const { select, closeTab, closeOtherTabs, closeAllTabs, moveTab } =
+    useVault.getState();
+  const dragged = useRef<string | null>(null);
+  const [menu, setMenu] = useState<Menu | null>(null);
 
   if (tabs.length === 0) {
     return null;
   }
 
+  const dropOn = (before: string | null) => {
+    if (dragged.current !== null && dragged.current !== before) {
+      moveTab(dragged.current, before);
+    }
+    dragged.current = null;
+  };
+
   return (
-    <div role="tablist" aria-label={t("tabs.label")} className={styles.bar}>
+    <div
+      role="tablist"
+      aria-label={t("tabs.label")}
+      className={styles.bar}
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={() => dropOn(null)}
+    >
       {tabs.map((path) => {
         const name = titleOf(path);
         const closeOnMiddleClick = (event: MouseEvent) => {
@@ -31,7 +50,20 @@ export function TabBar() {
             className={styles.tab}
             data-active={path === selected}
             title={path}
+            draggable
+            onDragStart={() => {
+              dragged.current = path;
+            }}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={(event) => {
+              event.stopPropagation();
+              dropOn(path);
+            }}
             onAuxClick={closeOnMiddleClick}
+            onContextMenu={(event) => {
+              event.preventDefault();
+              setMenu({ path, x: event.clientX, y: event.clientY });
+            }}
           >
             <button
               type="button"
@@ -53,6 +85,21 @@ export function TabBar() {
           </div>
         );
       })}
+      {menu && (
+        <ContextMenu
+          x={menu.x}
+          y={menu.y}
+          items={[
+            { label: t("tabs.closeTab"), action: () => closeTab(menu.path) },
+            {
+              label: t("tabs.closeOthers"),
+              action: () => closeOtherTabs(menu.path),
+            },
+            { label: t("tabs.closeAll"), action: closeAllTabs },
+          ]}
+          onClose={() => setMenu(null)}
+        />
+      )}
     </div>
   );
 }
