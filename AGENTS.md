@@ -459,11 +459,20 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   `hotkeys.json` entry if any, else the command's default `hotkey`; events the editor already
   handled are skipped). `HotkeysDialog` (Settings → Hotkeys, `jade:open-hotkeys`) records, removes
   and restores hotkeys per command and marks the ones two commands share.
-- Tabs (`TabBar`, `useVault.tabs`): a click on a note opens it in the current tab, `Mod`+click
-  (tree, search, preview links) or `Mod+Shift`+click (editor links) and the middle button on
-  preview links open a new tab; tabs are reordered by dragging and closed from their menu
-  (close, close others, close all), the middle button or `Mod+W`. The open tabs are remembered
-  per vault in `localStorage` (`jade:tabs:<vault>`) and reopened without the missing files.
+- Tabs and split panes: `useVault.panes` holds the panes side by side (`direction`: `row` or
+  `column` for all of them), each with its own tabs and selected file; `selected` and `tabs`
+  are the active pane's. `Panes` shows every pane with its `TabBar`; pressing or focusing a pane
+  makes it active, so tree, palette and side panels act on it (on phones only the active pane
+  shows). A click on a note opens it in the current tab; `Mod`+click (tree, search, preview links),
+  `Mod+Shift`+click (editor links) or the middle button opens a new tab, and `Mod+Alt`+click a
+  new pane to the right (`linkTargetOf`). Tabs are reordered by dragging and have a menu (close,
+  close others, close all, split right or down; also `workspace:split-vertical` and
+  `workspace:split-horizontal`); closing a pane's last tab closes the pane. The layout is
+  remembered per vault in `localStorage` (`jade:tabs:<vault>`) without the missing files.
+- One editor per pane (`editorFor(pane)`): `useEditor` reads the editor of the pane it is
+  rendered in (`PaneContext`), or the active pane's outside panes and in `getState()`. A note
+  open in two panes shares its draft and is saved once; `flushEditors` (before syncs, renames,
+  merges and branch switches) and `reloadEditors` cover every pane.
 - Command palette (`Mod+P` or the sidebar button): every command in `workspace/commands.ts`
   with Obsidian's command ids where Obsidian has one (`jade:` otherwise). With no query it
   lists pinned commands, then recent ones, then the rest by name; a query ranks them with
