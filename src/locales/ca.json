@@ -290,7 +290,9 @@
     "closeOthers": "Tanca les altres pestanyes",
     "closeAll": "Tanca totes les pestanyes",
     "splitRight": "Divideix a la dreta",
-    "splitDown": "Divideix cap avall"
+    "splitDown": "Divideix cap avall",
+    "stack": "Apila les pestanyes",
+    "unstack": "Desapila les pestanyes"
   },
   "search": {
     "title": "Cerca",

@@ -5,7 +5,8 @@ import { isBase } from "../notes/bases/isBase";
 import { NoteView } from "../notes/editor/NoteView";
 import { isImage } from "../notes/images/imageFiles";
 import { ImageView } from "../notes/images/ImageView";
-import { editorFor, PaneContext } from "../notes/store/editorStore";
+import { EditorContext, editorFor } from "../notes/store/editorStore";
+import { editorKey } from "../notes/store/panes";
 import { useVault, type Pane } from "../notes/store/vaultStore";
 import { reportingErrors } from "../shared/ui/notificationStore";
 import styles from "./Panes.module.css";
@@ -39,17 +40,6 @@ function PaneView({
   split: boolean;
 }) {
   const { t } = useTranslation();
-  const { selected } = pane;
-  const note =
-    selected !== null && !isBase(selected) && !isImage(selected)
-      ? selected
-      : null;
-
-  useEffect(() => {
-    if (note !== null) {
-      void reportingErrors(() => editorFor(pane.id).getState().load(note));
-    }
-  }, [pane.id, note]);
 
   const focus = () => {
     if (!active) {
@@ -58,26 +48,61 @@ function PaneView({
   };
 
   return (
-    <PaneContext.Provider value={pane.id}>
-      <section
-        className={styles.pane}
-        data-active={active}
-        data-split={split}
-        aria-label={t("panes.pane")}
-        onPointerDownCapture={focus}
-        onFocusCapture={focus}
-      >
-        <TabBar pane={pane} />
-        {selected !== null && isBase(selected) ? (
-          <BaseView key={selected} path={selected} />
-        ) : selected !== null && isImage(selected) ? (
-          <ImageView key={selected} path={selected} />
-        ) : note !== null ? (
-          <NoteView />
-        ) : (
-          <p className={styles.placeholder}>{t("layout.selectNote")}</p>
-        )}
-      </section>
-    </PaneContext.Provider>
+    <section
+      className={styles.pane}
+      data-active={active}
+      data-split={split}
+      aria-label={t("panes.pane")}
+      onPointerDownCapture={focus}
+      onFocusCapture={focus}
+    >
+      <TabBar pane={pane} />
+      {pane.stacked ? (
+        <div className={styles.stack}>
+          {pane.tabs.map((tab) => (
+            <div
+              key={tab}
+              className={styles.column}
+              data-active={tab === pane.selected}
+              onPointerDownCapture={() => useVault.getState().select(tab)}
+              onFocusCapture={() => useVault.getState().select(tab)}
+            >
+              <h2 className={styles.spine}>{titleOf(tab)}</h2>
+              <FileView path={tab} editor={editorKey(pane, tab)} />
+            </div>
+          ))}
+        </div>
+      ) : pane.selected !== null ? (
+        <FileView path={pane.selected} editor={editorKey(pane)} />
+      ) : (
+        <p className={styles.placeholder}>{t("layout.selectNote")}</p>
+      )}
+    </section>
   );
+}
+
+function FileView({ path, editor }: { path: string; editor: string }) {
+  const note = !isBase(path) && !isImage(path);
+
+  useEffect(() => {
+    if (note) {
+      void reportingErrors(() => editorFor(editor).getState().load(path));
+    }
+  }, [editor, path, note]);
+
+  if (isBase(path)) {
+    return <BaseView key={path} path={path} />;
+  }
+  if (isImage(path)) {
+    return <ImageView key={path} path={path} />;
+  }
+  return (
+    <EditorContext.Provider value={editor}>
+      <NoteView />
+    </EditorContext.Provider>
+  );
+}
+
+function titleOf(path: string): string {
+  return path.slice(path.lastIndexOf("/") + 1).replace(/\.md$/i, "");
 }

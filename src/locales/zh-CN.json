@@ -290,7 +290,9 @@
     "closeOthers": "关闭其他标签页",
     "closeAll": "关闭所有标签页",
     "splitRight": "向右拆分",
-    "splitDown": "向下拆分"
+    "splitDown": "向下拆分",
+    "stack": "堆叠标签页",
+    "unstack": "取消堆叠标签页"
   },
   "search": {
     "title": "搜索",

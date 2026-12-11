@@ -401,6 +401,41 @@ describe("navigation, history, sync and settings", () => {
     ).toHaveAttribute("aria-selected", "true");
   });
 
+  it("drags a tab to another pane and stacks a pane's tabs", async () => {
+    // Arrange
+    await openVault();
+    useVault.getState().select("ideas.md");
+    useVault.getState().split("row", "projects/plan.md");
+    const [first, second] = await waitFor(() => {
+      const panes = screen.getAllByRole("region", { name: "Pane" });
+      expect(panes).toHaveLength(2);
+      return panes as HTMLElement[];
+    });
+
+    // Act
+    fireEvent.dragStart(
+      within(second as HTMLElement)
+        .getByRole("tab", { name: "plan" })
+        .closest("[draggable]") as HTMLElement,
+    );
+    fireEvent.drop(within(first as HTMLElement).getByRole("tablist"));
+    await waitFor(() =>
+      expect(screen.getAllByRole("region", { name: "Pane" })).toHaveLength(1),
+    );
+    fireEvent.contextMenu(screen.getByRole("tab", { name: "ideas" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Stack tabs" }));
+
+    // Assert
+    expect(useVault.getState().tabs).toEqual(["ideas.md", "projects/plan.md"]);
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "ideas" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "plan" }),
+    ).toBeInTheDocument();
+    await screen.findByText("Notes about jade");
+  });
+
   it("opens a note in a new tab from its context menu", async () => {
     // Arrange
     await openVault();

@@ -44,3 +44,34 @@
     border: none;
   }
 }
+
+.stack {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: auto;
+}
+
+.column {
+  display: grid;
+  flex: 0 0 min(640px, 100%);
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  border-inline-end: 1px solid var(--border);
+}
+
+.column[data-active="false"] {
+  opacity: 0.85;
+}
+
+.spine {
+  margin: 0;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
