@@ -6,6 +6,7 @@ import { useVault } from "../store/vaultStore";
 import styles from "./NoteView.module.css";
 import { bodyOf, embeddedPart } from "./outline";
 import { Preview } from "./Preview";
+import { linkTargetOf, type LinkTarget } from "../ui/followLink";
 
 type Embedded = { path: string; part: string | null };
 
@@ -18,7 +19,7 @@ export function EmbeddedNote({
   target: string;
   subpath: string | undefined;
   depth: number;
-  onFollow: (target: string, newTab: boolean) => void;
+  onFollow: (target: string, where: LinkTarget) => void;
 }) {
   const { t } = useTranslation();
   const entries = useVault((state) => state.entries);
@@ -53,7 +54,7 @@ export function EmbeddedNote({
       <button
         type="button"
         className={styles.embeddedTitle}
-        onClick={(event) => onFollow(reference, event.metaKey || event.ctrlKey)}
+        onClick={(event) => onFollow(reference, linkTargetOf(event))}
       >
         {subpath ? `${target} › ${subpath}` : target}
       </button>

@@ -370,6 +370,37 @@ describe("navigation, history, sync and settings", () => {
     expect(useVault.getState().tabs).toEqual(["ideas.md"]);
   });
 
+  it("splits a tab into a new pane and works on the pane clicked", async () => {
+    // Arrange
+    await openVault();
+    useVault.getState().select("ideas.md");
+    useVault.getState().openInNewTab("projects/plan.md");
+    fireEvent.contextMenu(await screen.findByRole("tab", { name: "plan" }));
+
+    // Act
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Split right" }),
+    );
+    const [first, second] = await waitFor(() => {
+      const panes = screen.getAllByRole("region", { name: "Pane" });
+      expect(panes).toHaveLength(2);
+      return panes;
+    });
+    await within(second as HTMLElement).findByText("current content");
+    fireEvent.pointerDown(first as HTMLElement);
+
+    // Assert
+    expect(
+      within(first as HTMLElement).getByRole("tab", { name: "ideas" }),
+    ).toBeInTheDocument();
+    expect(useVault.getState().activePane).toBe(
+      useVault.getState().panes[0]?.id,
+    );
+    expect(
+      within(second as HTMLElement).getByRole("tab", { name: "plan" }),
+    ).toHaveAttribute("aria-selected", "true");
+  });
+
   it("opens a note in a new tab from its context menu", async () => {
     // Arrange
     await openVault();

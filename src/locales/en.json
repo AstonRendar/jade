@@ -288,7 +288,9 @@
     "openInNewTab": "Open in new tab",
     "closeTab": "Close",
     "closeOthers": "Close other tabs",
-    "closeAll": "Close all tabs"
+    "closeAll": "Close all tabs",
+    "splitRight": "Split right",
+    "splitDown": "Split down"
   },
   "search": {
     "title": "Search",
@@ -362,7 +364,9 @@
     "sync": "Sync now",
     "chooseBranch": "Choose branch",
     "randomNote": "Open random note",
-    "uniqueNote": "Create new unique note"
+    "uniqueNote": "Create new unique note",
+    "splitRight": "Split right",
+    "splitDown": "Split down"
   },
   "footnotes": {
     "title": "Footnotes",
@@ -444,5 +448,8 @@
     "press": "Press the keys…",
     "blank": "Blank",
     "conflict": "Another command uses this hotkey"
+  },
+  "panes": {
+    "pane": "Pane"
   }
 }

@@ -48,7 +48,7 @@ describe("Preview", () => {
     );
   });
 
-  it("follows links, in a new tab with Mod or the middle button", async () => {
+  it("follows links, in a new tab with Mod or the middle button and in a new pane with Mod+Alt", async () => {
     // Arrange
     const onFollow = vi.fn();
     render(
@@ -66,13 +66,15 @@ describe("Preview", () => {
     // Act
     await userEvent.click(link);
     fireEvent.click(link, { metaKey: true });
+    fireEvent.click(link, { metaKey: true, altKey: true });
     await userEvent.pointer({ keys: "[MouseMiddle]", target: link });
 
     // Assert
     expect(onFollow.mock.calls).toEqual([
-      ["Plan#Goals", false],
-      ["Plan#Goals", true],
-      ["Plan#Goals", true],
+      ["Plan#Goals", "here"],
+      ["Plan#Goals", "tab"],
+      ["Plan#Goals", "split"],
+      ["Plan#Goals", "tab"],
     ]);
   });
 

@@ -288,7 +288,9 @@
     "openInNewTab": "在新标签页中打开",
     "closeTab": "关闭",
     "closeOthers": "关闭其他标签页",
-    "closeAll": "关闭所有标签页"
+    "closeAll": "关闭所有标签页",
+    "splitRight": "向右拆分",
+    "splitDown": "向下拆分"
   },
   "search": {
     "title": "搜索",
@@ -362,7 +364,9 @@
     "sync": "立即同步",
     "chooseBranch": "选择分支",
     "randomNote": "打开随机笔记",
-    "uniqueNote": "创建唯一笔记"
+    "uniqueNote": "创建唯一笔记",
+    "splitRight": "向右拆分",
+    "splitDown": "向下拆分"
   },
   "footnotes": {
     "title": "脚注",
@@ -444,5 +448,8 @@
     "press": "请按下按键…",
     "blank": "无",
     "conflict": "另一个命令使用了此快捷键"
+  },
+  "panes": {
+    "pane": "窗格"
   }
 }

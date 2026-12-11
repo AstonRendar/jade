@@ -288,7 +288,9 @@
     "openInNewTab": "Obre en una pestanya nova",
     "closeTab": "Tanca",
     "closeOthers": "Tanca les altres pestanyes",
-    "closeAll": "Tanca totes les pestanyes"
+    "closeAll": "Tanca totes les pestanyes",
+    "splitRight": "Divideix a la dreta",
+    "splitDown": "Divideix cap avall"
   },
   "search": {
     "title": "Cerca",
@@ -362,7 +364,9 @@
     "sync": "Sincronitza ara",
     "chooseBranch": "Tria la branca",
     "randomNote": "Obre una nota aleatòria",
-    "uniqueNote": "Crea una nota única"
+    "uniqueNote": "Crea una nota única",
+    "splitRight": "Divideix a la dreta",
+    "splitDown": "Divideix cap avall"
   },
   "footnotes": {
     "title": "Notes al peu",
@@ -444,5 +448,8 @@
     "press": "Prem les tecles…",
     "blank": "Sense drecera",
     "conflict": "Una altra ordre fa servir aquesta drecera"
+  },
+  "panes": {
+    "pane": "Panell"
   }
 }

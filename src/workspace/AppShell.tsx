@@ -1,10 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BaseView } from "../notes/bases/BaseView";
 import { isBase } from "../notes/bases/isBase";
 import { isImage } from "../notes/images/imageFiles";
-import { ImageView } from "../notes/images/ImageView";
-import { NoteView } from "../notes/editor/NoteView";
 import { notesGateway } from "../notes/gateway/notesGateway";
 import { reloadEditors, useEditor } from "../notes/store/editorStore";
 import { useImages } from "../notes/store/imageStore";
@@ -38,7 +35,7 @@ import { HotkeysDialog } from "./HotkeysDialog";
 import { commandFor, hotkeyOf } from "./hotkeys";
 import { useFilesAndLinks } from "../notes/store/filesAndLinksStore";
 import { useHotkeys } from "../notes/store/hotkeyStore";
-import { TabBar } from "./TabBar";
+import { Panes } from "./Panes";
 import { GraphDialog } from "../notes/graph/GraphDialog";
 import { FileRecoveryDialog } from "../notes/recovery/FileRecoveryDialog";
 import { SidePanel } from "./SidePanel";
@@ -140,12 +137,6 @@ export function AppShell() {
     ];
     return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
   }, []);
-
-  useEffect(() => {
-    if (selectedNote !== null) {
-      void reportingErrors(() => useEditor.getState().load(selectedNote));
-    }
-  }, [selectedNote]);
 
   const showSearch = () => {
     useSearch.getState().show();
@@ -290,16 +281,7 @@ export function AppShell() {
           </button>
           <span>{vault?.name}</span>
         </div>
-        <TabBar />
-        {selected !== null && isBase(selected) ? (
-          <BaseView key={selected} path={selected} />
-        ) : selected !== null && isImage(selected) ? (
-          <ImageView key={selected} path={selected} />
-        ) : selectedNote ? (
-          <NoteView />
-        ) : (
-          <p className={styles.placeholder}>{t("layout.selectNote")}</p>
-        )}
+        <Panes />
       </main>
       {selectedNote && <SidePanel path={selectedNote} />}
       {overlay?.kind === "switcher" && <QuickSwitcher onClose={closeOverlay} />}
