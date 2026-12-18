@@ -4,7 +4,6 @@ import type { EntryView } from "../../shared/bindings/EntryView";
 import type { OutgoingMentionView } from "../../shared/bindings/OutgoingMentionView";
 import type { ResolvedLinkView } from "../../shared/bindings/ResolvedLinkView";
 import { reportingErrors } from "../../shared/ui/notificationStore";
-import { bodyOf, linkTargetsOf } from "../editor/outline";
 import { notesGateway } from "../gateway/notesGateway";
 import { useEditor } from "../store/editorStore";
 import { useVault } from "../store/vaultStore";
@@ -12,6 +11,7 @@ import { followLink } from "./followLink";
 import styles from "./SidePanel.module.css";
 
 const MENTIONS_DELAY_MS = 400;
+const LINKS_DELAY_MS = 200;
 
 export function OutgoingLinksPanel() {
   const { t } = useTranslation();
@@ -19,25 +19,26 @@ export function OutgoingLinksPanel() {
   const path = useEditor((state) => state.path);
   const entries = useVault((state) => state.entries);
   const [links, setLinks] = useState<ResolvedLinkView[]>([]);
-  const key = linkTargetsOf(bodyOf(draft)).join("\n");
 
   useEffect(() => {
-    const targets = key === "" ? [] : key.split("\n");
-    void reportingErrors(async () =>
-      setLinks(
-        targets.length === 0
-          ? []
-          : await notesGateway.resolveLinks(targets, path),
-      ),
-    );
-  }, [key, entries, path]);
+    if (path === null) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      void reportingErrors(async () =>
+        setLinks(await notesGateway.listOutgoingLinks(path, draft)),
+      );
+    }, LINKS_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [draft, entries, path]);
 
   const mentions = useOutgoingMentions(path, draft, entries);
-  const resolved = links.filter((link) => link.path !== null);
-  const unresolved = links.filter((link) => link.path === null);
+  const shown = path === null ? [] : links;
+  const resolved = shown.filter((link) => link.path !== null);
+  const unresolved = shown.filter((link) => link.path === null);
   return (
     <>
-      {links.length === 0 && (
+      {shown.length === 0 && (
         <p className={styles.empty}>{t("outgoing.empty")}</p>
       )}
       <ul className={styles.list}>
