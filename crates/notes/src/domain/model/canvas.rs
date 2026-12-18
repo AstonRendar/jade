@@ -85,8 +85,8 @@ pub enum InvalidCanvasError {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Canvas {
     document: Vec<(String, Data)>,
-    nodes: Vec<(CanvasNode, Vec<(String, Data)>)>,
-    edges: Vec<(CanvasEdge, Vec<(String, Data)>)>,
+    nodes: Vec<(CanvasNode, Extra)>,
+    edges: Vec<(CanvasEdge, Extra)>,
 }
 
 impl Canvas {
@@ -198,12 +198,13 @@ impl Canvas {
     }
 }
 
-type Parsed<T> = Result<(T, Vec<(String, Data)>), InvalidCanvasError>;
+type Extra = Vec<(String, Data)>;
+type Parsed<T> = Result<(T, Extra), InvalidCanvasError>;
 
 fn list_of<T>(
     value: Data,
     parse: fn(Vec<(String, Data)>) -> Parsed<T>,
-) -> Result<Vec<(T, Vec<(String, Data)>)>, InvalidCanvasError> {
+) -> Result<Vec<(T, Extra)>, InvalidCanvasError> {
     match value {
         Data::List(items) => items
             .into_iter()
