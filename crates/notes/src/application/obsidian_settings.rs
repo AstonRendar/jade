@@ -6,6 +6,7 @@ use crate::domain::value_object::{Data, ExcludedFiles, FilesAndLinks, VaultPath,
 
 pub(crate) const APP_SETTINGS: &str = ".obsidian/app.json";
 pub(crate) const COMMAND_PALETTE_SETTINGS: &str = ".obsidian/command-palette.json";
+pub(crate) const APPEARANCE_SETTINGS: &str = ".obsidian/appearance.json";
 
 pub(crate) fn read(
     repository: &impl NoteRepository,

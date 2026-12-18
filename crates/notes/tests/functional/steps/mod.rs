@@ -1,3 +1,4 @@
+mod appearance_steps;
 mod attachment_steps;
 mod base_steps;
 mod bookmark_steps;
