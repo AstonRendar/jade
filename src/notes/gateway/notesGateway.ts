@@ -1,3 +1,4 @@
+import type { CanvasView } from "../../shared/bindings/CanvasView";
 import type { CommandHotkeysView } from "../../shared/bindings/CommandHotkeysView";
 import type { HotkeyView } from "../../shared/bindings/HotkeyView";
 import type { EditorSettingsView } from "../../shared/bindings/EditorSettingsView";
@@ -44,6 +45,11 @@ export const notesGateway = {
   deleteVault: (path: string) =>
     call<PreferencesView>("notes_delete_vault", { path }),
   listEntries: () => call<EntryView[]>("notes_list_entries"),
+  createCanvas: (folder: string | null, name: string) =>
+    call<string>("notes_create_canvas", { folder, name }),
+  readCanvas: (path: string) => call<CanvasView>("notes_read_canvas", { path }),
+  saveCanvas: (path: string, canvas: CanvasView) =>
+    call<null>("notes_save_canvas", { path, canvas }),
   createBase: (folder: string | null, name: string) =>
     call<string>("notes_create_base", { folder, name }),
   createNote: (folder: string | null, title: string, from: string | null) =>

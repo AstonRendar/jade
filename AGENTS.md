@@ -253,7 +253,10 @@ jade/
   headings, folders, searches and groups, addressed by position; unknown kinds and fields are
   kept), `Workspaces` (Obsidian's `.obsidian/workspaces.json`: named layouts of the main
   area — splits flattened into panes, each tabs group with its files, current tab and `stacked`
-  flag; side panels and unknown keys kept), `FileRecord` (a vault file with its metadata and, for
+  flag; side panels and unknown keys kept), `Canvas` (a JSON Canvas `.canvas` file: text, file,
+  link and group nodes with position, size and colour, and edges between them, optionally from
+  and to a side; ids are unique and edges join existing nodes; keys Jade does not know are kept
+  per node and edge id), `FileRecord` (a vault file with its metadata and, for
   notes, properties, tags and link targets), `Base` (global filters, formulas, display
   names and views; an empty base gets one table of file names), `BaseTable` (columns
   and rows of typed `Cell`s), `BaseDocument` (a `.base` file as data: reads each view's
@@ -295,7 +298,9 @@ jade/
   desktop's trash; mobile systems have none), `Clock` (local wall-clock
   milliseconds read as UTC, like dates in notes; adapter `SystemClock`). Watching the vault for external changes is a shell concern
   (`src-tauri/src/watcher.rs`), not part of the domain.
-- Use cases: `WriteLink` (a new link from a note to a vault file, for the editor), `CreateBase` (a `.base` file with one table view), `ListWorkspaces`, `SaveWorkspace` (replaces the
+- Use cases: `WriteLink` (a new link from a note to a vault file, for the editor), `CreateBase` (a `.base` file with one table view),
+  `CreateCanvas` (an empty `.canvas` file), `ReadCanvas`, `SaveCanvas` (replaces the nodes and
+  edges, keeping each one's unknown keys), `ListWorkspaces`, `SaveWorkspace` (replaces the
   workspace's main area and makes it active), `LoadWorkspace` (makes it active),
   `DeleteWorkspace`, `ListBookmarks`, `AddBookmark`, `RemoveBookmark`, `MoveBookmark` (before a
   position or at the end of a group), `OpenVault`, `CreateVault` (a new folder inside a parent), `DeleteVault` (only a
@@ -391,7 +396,8 @@ Tauri commands are named `<context>_<action>` in snake_case:
 - `notes_get_pinned_commands`, `notes_set_pinned_commands` (Obsidian command ids);
 - `notes_open_vault`, `notes_create_vault`, `notes_delete_vault` (mobile only: deletes a
   vault kept in the app storage, closes it if open and forgets it), `notes_list_entries`, `notes_read_note`, `notes_save_note`,
-  `notes_create_note`, `notes_create_base`, `notes_create_folder`, `notes_rename_entry`, `notes_merge_note`,
+  `notes_create_note`, `notes_create_base`, `notes_create_canvas`, `notes_read_canvas`,
+  `notes_save_canvas` (`CanvasView`: flat nodes with `kind` `text`, `file`, `link` or `group`), `notes_create_folder`, `notes_rename_entry`, `notes_merge_note`,
   `notes_delete_entry`, `notes_search`, `notes_find_backlinks`, `notes_find_unlinked_mentions`, `notes_find_outgoing_mentions` (offsets in UTF-16 units of
   the given text), `notes_link_mention`,
   `notes_resolve_links` (with `from`, the note the links are in, as `notes_resolve_files`),
@@ -427,7 +433,7 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
 `invalid_path`, `already_exists`, `not_found`, `invalid_move`, `empty_query`,
 `invalid_url`, `invalid_token`, `invalid_preference`, `not_a_repository`,
 `already_a_repository`, `auth_required`, `auth_failed`, `network`, `file_too_large`,
-`push_rejected`, `credentials_unavailable`, `invalid_base`, `invalid_property`, `invalid_date`, `invalid_bookmarks`, `invalid_settings`, `io`,
+`push_rejected`, `credentials_unavailable`, `invalid_base`, `invalid_property`, `invalid_date`, `invalid_bookmarks`, `invalid_settings`, `invalid_canvas`, `io`,
 `unexpected`.
 
 ### 4.8 Frontend conventions
@@ -483,6 +489,15 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   `workspace:split-horizontal`); closing a pane's last tab closes the pane. A stacked pane shows
   all its tabs side by side, each with its title and its own editor. The layout is
   remembered per vault in `localStorage` (`jade:tabs:<vault>`) without the missing files.
+- Canvas (`.canvas` files, `CanvasBoard`; `canvas:new-file` and the tree's New canvas): text cards
+  rendered as Markdown and edited with a double click, notes (`EmbeddedNote`) and images, web pages,
+  groups and edges drawn as SVG curves with arrows and labels. Drag the background or scroll to
+  pan, `Mod`+wheel or the toolbar to zoom, drag cards to move them (a group takes the cards inside
+  it, `movingWith`), the corner to resize and a side handle onto another card to connect them;
+  double-click the background to add a card, `Delete` removes the selection and its edges, and
+  the toolbar adds cards, files, web pages and groups and colours the selection (Obsidian's six
+  colours or `#hex`). The pure edits live in `canvasEdits.ts`; changes are saved 500 ms after
+  the last one and when the canvas closes.
 - Workspaces (`workspaces:save-and-load`, `WorkspacesDialog`): save the open panes and tabs
   under a name (`savedLayout`), load one (`restoreLayout`, missing files left out) or delete it.
 - One editor per pane, or per tab in a stacked pane (`editorFor(editorKey(pane, tab))`): `useEditor`

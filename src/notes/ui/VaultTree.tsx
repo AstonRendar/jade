@@ -26,6 +26,7 @@ type Dialog =
   | { kind: "newNote"; folder: string | null }
   | { kind: "newFolder"; folder: string | null }
   | { kind: "newBase"; folder: string | null }
+  | { kind: "newCanvas"; folder: string | null }
   | { kind: "rename"; node: TreeNode }
   | { kind: "delete"; node: TreeNode };
 
@@ -121,6 +122,10 @@ export function VaultTree() {
       {
         label: t("tree.newBase"),
         action: () => setDialog({ kind: "newBase", folder }),
+      },
+      {
+        label: t("tree.newCanvas"),
+        action: () => setDialog({ kind: "newCanvas", folder }),
       },
       {
         label: t("bookmarks.add"),
@@ -258,7 +263,7 @@ export function TreeDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const { createNote, createBase, createFolder, rename, remove } =
+  const { createNote, createBase, createCanvas, createFolder, rename, remove } =
     useVault.getState();
   const run = (action: () => Promise<void>) => {
     onClose();
@@ -280,6 +285,15 @@ export function TreeDialog({
           title={t("tree.newBase")}
           submitLabel={t("common.create")}
           onSubmit={(name) => run(() => createBase(dialog.folder, name))}
+          onCancel={onClose}
+        />
+      );
+    case "newCanvas":
+      return (
+        <PromptDialog
+          title={t("tree.newCanvas")}
+          submitLabel={t("common.create")}
+          onSubmit={(name) => run(() => createCanvas(dialog.folder, name))}
           onCancel={onClose}
         />
       );

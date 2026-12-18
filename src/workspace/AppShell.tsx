@@ -56,7 +56,7 @@ type Overlay =
         | "recovery"
         | "workspaces";
     }
-  | { kind: "newNote" | "newFolder" | "newBase"; folder: null };
+  | { kind: "newNote" | "newFolder" | "newBase" | "newCanvas"; folder: null };
 
 export function AppShell() {
   const { t } = useTranslation();
@@ -327,7 +327,8 @@ export function AppShell() {
       )}
       {(overlay?.kind === "newNote" ||
         overlay?.kind === "newFolder" ||
-        overlay?.kind === "newBase") && (
+        overlay?.kind === "newBase" ||
+        overlay?.kind === "newCanvas") && (
         <TreeDialog dialog={overlay} onClose={closeOverlay} />
       )}
     </div>

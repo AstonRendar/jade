@@ -27,7 +27,7 @@ export type ShellActions = {
   openGraph: () => void;
   openFileRecovery: () => void;
   openWorkspaces: () => void;
-  create: (kind: "newNote" | "newFolder" | "newBase") => void;
+  create: (kind: "newNote" | "newFolder" | "newBase" | "newCanvas") => void;
 };
 
 const TABLE_COMMANDS: [string, string, EditorCommand][] = [
@@ -87,6 +87,11 @@ export function shellCommands(
       id: "bases:new-file",
       label: "tree.newBase",
       run: () => actions.create("newBase"),
+    },
+    {
+      id: "canvas:new-file",
+      label: "tree.newCanvas",
+      run: () => actions.create("newCanvas"),
     },
     {
       id: "daily-notes",

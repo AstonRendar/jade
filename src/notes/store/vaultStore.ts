@@ -63,6 +63,7 @@ type VaultState = Layout & {
   closePane: (id: number) => void;
   createNote: (folder: string | null, title: string) => Promise<void>;
   createBase: (folder: string | null, name: string) => Promise<void>;
+  createCanvas: (folder: string | null, name: string) => Promise<void>;
   addNoteToBase: (
     base: string,
     view: string | null,
@@ -195,6 +196,11 @@ export const useVault = create<VaultState>((set, get) => {
     },
     createBase: async (folder, name) => {
       const path = await notesGateway.createBase(folder, name);
+      await get().refresh();
+      get().select(path);
+    },
+    createCanvas: async (folder, name) => {
+      const path = await notesGateway.createCanvas(folder, name);
       await get().refresh();
       get().select(path);
     },

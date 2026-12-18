@@ -33,7 +33,29 @@
     "rename": "Renombrar",
     "delete": "Eliminar",
     "deleteConfirm": "¿Eliminar «{{name}}»? Podrás recuperarla del historial si ya se había sincronizado.",
-    "newBase": "Nueva base"
+    "newBase": "Nueva base",
+    "newCanvas": "Nuevo lienzo"
+  },
+  "canvas": {
+    "toolbar": "Herramientas del lienzo",
+    "board": "Lienzo",
+    "addCard": "Añadir tarjeta",
+    "addFile": "Añadir nota o archivo",
+    "addLink": "Añadir página web",
+    "addGroup": "Añadir grupo",
+    "add": "Añadir",
+    "fileToAdd": "Nota o archivo de la bóveda",
+    "urlToAdd": "Dirección web",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "resetZoom": "Restablecer zoom",
+    "noColor": "Sin color",
+    "color": "Color {{color}}",
+    "remove": "Quitar",
+    "resize": "Redimensionar",
+    "cardText": "Texto de la tarjeta",
+    "groupLabel": "Nombre del grupo",
+    "empty": "Haz doble clic para añadir una tarjeta."
   },
   "common": {
     "cancel": "Cancelar",
@@ -66,7 +88,8 @@
     "invalid_property": "Ese nombre de propiedad está vacío o ya existe: {{value}}",
     "invalid_date": "Esa fecha no existe: {{value}}",
     "invalid_bookmarks": "No se pudo leer o cambiar el fichero de marcadores ({{detail}}).",
-    "invalid_settings": "No se pudieron leer o cambiar los ajustes de la app ({{detail}})."
+    "invalid_settings": "No se pudieron leer o cambiar los ajustes de la app ({{detail}}).",
+    "invalid_canvas": "No se pudo leer o cambiar el lienzo ({{detail}})."
   },
   "editor": {
     "edit": "Editar",

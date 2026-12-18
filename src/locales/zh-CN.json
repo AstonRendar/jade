@@ -33,7 +33,29 @@
     "rename": "重命名",
     "delete": "删除",
     "deleteConfirm": "删除“{{name}}”？如果它已同步，可以从历史记录中恢复。",
-    "newBase": "新建数据库"
+    "newBase": "新建数据库",
+    "newCanvas": "新建白板"
+  },
+  "canvas": {
+    "toolbar": "白板工具",
+    "board": "白板",
+    "addCard": "添加卡片",
+    "addFile": "添加笔记或文件",
+    "addLink": "添加网页",
+    "addGroup": "添加分组",
+    "add": "添加",
+    "fileToAdd": "仓库中的笔记或文件",
+    "urlToAdd": "网址",
+    "zoomIn": "放大",
+    "zoomOut": "缩小",
+    "resetZoom": "重置缩放",
+    "noColor": "无颜色",
+    "color": "颜色 {{color}}",
+    "remove": "移除",
+    "resize": "调整大小",
+    "cardText": "卡片文字",
+    "groupLabel": "分组名称",
+    "empty": "双击添加卡片。"
   },
   "common": {
     "cancel": "取消",
@@ -66,7 +88,8 @@
     "invalid_property": "该属性名称为空或已存在：{{value}}",
     "invalid_date": "该日期不存在：{{value}}",
     "invalid_bookmarks": "无法读取或更改书签文件（{{detail}}）。",
-    "invalid_settings": "无法读取或更改应用设置（{{detail}}）。"
+    "invalid_settings": "无法读取或更改应用设置（{{detail}}）。",
+    "invalid_canvas": "无法读取或更改白板（{{detail}}）。"
   },
   "editor": {
     "edit": "编辑",

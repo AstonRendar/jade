@@ -1,0 +1,261 @@
+.view {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.toolbar,
+.adding {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.adding input {
+  flex: 1 1 200px;
+}
+
+.separator {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+}
+
+.board {
+  position: relative;
+  overflow: hidden;
+  outline: none;
+  touch-action: none;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 24px 24px;
+  cursor: grab;
+}
+
+.layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.layer > * {
+  pointer-events: auto;
+}
+
+.empty {
+  position: absolute;
+  inset: 40% 0 auto;
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.node {
+  --node-color: var(--border);
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid var(--node-color);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: default;
+}
+
+.node[data-kind="group"] {
+  background: color-mix(in srgb, var(--node-color) 8%, transparent);
+  border-style: dashed;
+}
+
+.node[data-selected] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+[data-color="1"] {
+  --node-color: #e93147;
+  --edge-color: #e93147;
+}
+[data-color="2"] {
+  --node-color: #ec7500;
+  --edge-color: #ec7500;
+}
+[data-color="3"] {
+  --node-color: #e0ac00;
+  --edge-color: #e0ac00;
+}
+[data-color="4"] {
+  --node-color: #08b94e;
+  --edge-color: #08b94e;
+}
+[data-color="5"] {
+  --node-color: #00bfbc;
+  --edge-color: #00bfbc;
+}
+[data-color="6"] {
+  --node-color: #7852ee;
+  --edge-color: #7852ee;
+}
+.node[style*="--canvas-color"] {
+  --node-color: var(--canvas-color);
+}
+.edge[style*="--canvas-color"] {
+  --edge-color: var(--canvas-color);
+}
+
+.text,
+.file,
+.link {
+  height: 100%;
+  overflow: auto;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  font-size: var(--font-text-size, 16px);
+  line-height: 1.5;
+}
+
+.text > :first-child {
+  margin-top: 0;
+}
+
+.editor {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border: none;
+  padding: 8px 12px;
+  resize: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--font-text-size, 16px);
+  outline: none;
+}
+
+.label {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  margin-bottom: 4px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+input.label {
+  padding: 2px 6px;
+}
+
+.link button {
+  border: none;
+  padding: 0;
+  background: none;
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.connector {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+  cursor: crosshair;
+}
+
+.connector[data-side="top"] {
+  top: -8px;
+  left: calc(50% - 8px);
+}
+.connector[data-side="bottom"] {
+  bottom: -8px;
+  left: calc(50% - 8px);
+}
+.connector[data-side="left"] {
+  left: -8px;
+  top: calc(50% - 8px);
+}
+.connector[data-side="right"] {
+  right: -8px;
+  top: calc(50% - 8px);
+}
+
+.resize {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 12px;
+  height: 12px;
+  cursor: nwse-resize;
+}
+
+.edges {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.edge {
+  --edge-color: var(--muted);
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.edge path {
+  fill: none;
+  stroke: var(--edge-color);
+  stroke-width: 2;
+}
+
+.edge path.hit {
+  stroke: transparent;
+  stroke-width: 14;
+}
+
+.edge[data-selected] path:not(.hit) {
+  stroke-width: 4;
+}
+
+.edge text {
+  fill: var(--text);
+  font-size: 14px;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+}
+
+.draft {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.swatch {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--node-color, var(--border));
+  background: var(--node-color, var(--surface));
+}
