@@ -6,7 +6,6 @@ import {
   embeddedPart,
   footnotesOf,
   headingsOf,
-  linkTargetsOf,
   moveSection,
   subpathLine,
   withBlockId,
@@ -47,18 +46,6 @@ describe("outline", () => {
     // Assert
     expect(body).toBe("# Torre\n");
     expect(bodyOf("# Sin propiedades")).toBe("# Sin propiedades");
-  });
-
-  it("finds each link target once, embeds included, outside code", () => {
-    // Arrange
-    const body =
-      "Ver [[Ana|la maga]] y [[Torre#Origen]], ![[mapa.png]], [[Ana]] `[[código]]`";
-
-    // Act
-    const targets = linkTargetsOf(body);
-
-    // Assert
-    expect(targets).toEqual(["Ana", "Torre", "mapa.png"]);
   });
 
   it("counts words and characters", () => {

@@ -100,6 +100,7 @@ pub fn run() {
             notes::notes_link_mention,
             notes::notes_write_link,
             notes::notes_resolve_links,
+            notes::notes_list_outgoing_links,
             notes::notes_follow_link,
             notes::notes_open_daily_note,
             notes::notes_create_unique_note,

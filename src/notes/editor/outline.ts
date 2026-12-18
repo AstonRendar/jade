@@ -1,6 +1,5 @@
 const FENCE = /^\s*(```|~~~)/;
 const HEADING = /^(#{1,6})\s+(.+?)\s*#*\s*$/;
-const LINK = /!?\[\[([^\]\n]+)\]\]/g;
 const INLINE_CODE = /`[^`\n]*`/g;
 const FOOTNOTE = /^\[\^([^\]\s]+)\]:\s*(.*)$/;
 const INLINE_FOOTNOTE = /\^\[([^\]]+)\]/g;
@@ -244,27 +243,6 @@ export function subpathLine(
   );
   const found = headings[heading];
   return found ? { line: found.line, heading } : null;
-}
-
-export function linkTargetsOf(body: string): string[] {
-  const targets: string[] = [];
-  let inFence = false;
-  for (const line of body.split("\n")) {
-    if (FENCE.test(line)) {
-      inFence = !inFence;
-      continue;
-    }
-    if (inFence) {
-      continue;
-    }
-    for (const match of line.replace(INLINE_CODE, "").matchAll(LINK)) {
-      const target = (match[1] ?? "").split("|")[0]?.split("#")[0]?.trim();
-      if (target && !targets.includes(target)) {
-        targets.push(target);
-      }
-    }
-  }
-  return targets;
 }
 
 export function countWords(body: string): {

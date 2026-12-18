@@ -307,7 +307,8 @@ jade/
   when it is no longer there),
   `FindOutgoingMentions` (titles of other notes named in a note's text, longest first,
   with the link that would replace each),
-  `ResolveLinks`, `FollowLink` (creates the note if missing: where the link points when it names
+  `ResolveLinks`, `ListOutgoingLinks` (the notes a text links to, wikilinks and Markdown links,
+  attachments left out, for the outgoing links panel), `FollowLink` (creates the note if missing: where the link points when it names
   a folder, else where new notes go), `TakeSnapshot` (after every save
   through the app, best effort: skipped within the interval or when unchanged, and deletes the
   note's expired snapshots), `ListSnapshots` (by note path, newest first), `ReadSnapshot`, `QueryBase` (one view of a
@@ -390,6 +391,7 @@ Tauri commands are named `<context>_<action>` in snake_case:
   `notes_delete_entry`, `notes_search`, `notes_find_backlinks`, `notes_find_unlinked_mentions`, `notes_find_outgoing_mentions` (offsets in UTF-16 units of
   the given text), `notes_link_mention`,
   `notes_resolve_links` (with `from`, the note the links are in, as `notes_resolve_files`),
+  `notes_list_outgoing_links` (`from` and the note's text),
   `notes_write_link` (the text of a new link or embed from `from` to `target`),
   `notes_follow_link`, `notes_query_base` (`BaseTableView`), `notes_query_embedded_base` (a
   `.base` file or a code block shown in a note), `notes_add_note_to_base` (returns the new note's path), `notes_edit_base_view` (configure, add,
@@ -640,7 +642,7 @@ Auto-save to disk 600 ms after the last keystroke.
   Credential callbacks give up after 2 attempts to avoid libgit2 retry loops.
 - Wikilink syntax supported: `[[Target]]`, `[[Target|Alias]]`, `[[Target#Heading]]`,
   `![[Embed]]`; Markdown links `[text](path.md#Heading)` and `![alt](file.png)`, also relative
-  (`./`, `../`). The outgoing links panel only lists wikilinks. Following a missing link creates the note where new notes go (Files and links).
+  (`./`, `../`). Following a missing link creates the note where new notes go (Files and links).
 
 ## 7. Testing
 

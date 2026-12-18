@@ -415,6 +415,15 @@ pub async fn notes_resolve_links(
 }
 
 #[tauri::command]
+pub async fn notes_list_outgoing_links(
+    jade: State<'_, Arc<AppJade>>,
+    from: String,
+    text: String,
+) -> Result<Vec<ResolvedLinkView>, ErrorView> {
+    blocking(&jade, move |jade| jade.list_outgoing_links(from, text)).await
+}
+
+#[tauri::command]
 pub async fn notes_write_link(
     jade: State<'_, Arc<AppJade>>,
     from: String,

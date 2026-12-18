@@ -23,6 +23,7 @@ use jade_notes::application::follow_link::{FollowLink, FollowLinkRequest};
 use jade_notes::application::insert_template::{InsertTemplate, InsertTemplateRequest};
 use jade_notes::application::link_mention::{LinkMention, LinkMentionRequest};
 use jade_notes::application::list_bookmarks::{ListBookmarks, ListBookmarksRequest};
+use jade_notes::application::list_outgoing_links::{ListOutgoingLinks, ListOutgoingLinksRequest};
 use jade_notes::application::list_properties::{ListProperties, ListPropertiesRequest};
 use jade_notes::application::list_snapshots::{ListSnapshots, ListSnapshotsRequest};
 use jade_notes::application::list_tags::{ListTags, ListTagsRequest};
@@ -689,6 +690,19 @@ where
             vault_root: self.vault()?,
             targets,
             from,
+        })?;
+        Ok(links.into_iter().map(ResolvedLinkView::from).collect())
+    }
+
+    pub fn list_outgoing_links(
+        &self,
+        from: String,
+        text: String,
+    ) -> Result<Vec<ResolvedLinkView>, ErrorView> {
+        let links = ListOutgoingLinks::new(FsNoteRepository).execute(ListOutgoingLinksRequest {
+            vault_root: self.vault()?,
+            from,
+            text,
         })?;
         Ok(links.into_iter().map(ResolvedLinkView::from).collect())
     }

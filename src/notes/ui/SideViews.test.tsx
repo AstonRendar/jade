@@ -33,11 +33,13 @@ describe("side views", () => {
     useEditor.setState({ path: "Torre.md", saved: NOTE, draft: NOTE });
     mockIPC((command, args) => {
       const values = (args ?? {}) as Record<string, unknown>;
-      if (command === "notes_resolve_links") {
-        return (values.targets as string[]).map((target) => ({
-          target,
-          path: target === "Ana" ? "Personajes/Ana.md" : null,
-        }));
+      if (command === "notes_list_outgoing_links") {
+        return ["Ana", "Nadie"]
+          .filter((target) => (values.text as string).includes(`[[${target}]]`))
+          .map((target) => ({
+            target,
+            path: target === "Ana" ? "Personajes/Ana.md" : null,
+          }));
       }
       if (command === "notes_follow_link") {
         followed.push(values.target as string);

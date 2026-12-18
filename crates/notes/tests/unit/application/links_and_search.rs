@@ -1,5 +1,6 @@
 use jade_notes::application::error::NotesError;
 use jade_notes::application::find_backlinks::{FindBacklinks, FindBacklinksRequest};
+use jade_notes::application::list_outgoing_links::{ListOutgoingLinks, ListOutgoingLinksRequest};
 use jade_notes::application::resolve_links::{ResolveLinks, ResolveLinksRequest, ResolvedLink};
 use jade_notes::application::search_notes::{SearchNotes, SearchNotesRequest, SearchOrder};
 use jade_notes::domain::model::FileMetadata;
@@ -31,6 +32,47 @@ fn resolves_each_requested_target() {
             ResolvedLink {
                 target: "Plan".to_string(),
                 note: Some(NoteMother::path("plan.md")),
+            },
+            ResolvedLink {
+                target: "Missing".to_string(),
+                note: None,
+            },
+        ])
+    );
+}
+
+#[test]
+fn lists_the_outgoing_wikilinks_and_markdown_links_of_a_text() {
+    // Arrange
+    let mut repository = MockNoteRepository::new();
+    given_note_paths(
+        &mut repository,
+        vec![
+            NoteMother::note("projects/plan.md", ""),
+            NoteMother::note("projects/notes/ideas.md", ""),
+        ],
+    );
+
+    // Act
+    let links = ListOutgoingLinks::new(repository).execute(ListOutgoingLinksRequest {
+        vault_root: VAULT.to_string(),
+        from: "projects/today.md".to_string(),
+        text: "[[Plan#Goals|the plan]] and [ideas](notes/My%20ideas.md), [[Plan]] again,\n\
+               ![[photo.png]], [[Missing]] and `[[code]]`"
+            .to_string(),
+    });
+
+    // Assert
+    assert_eq!(
+        links,
+        Ok(vec![
+            ResolvedLink {
+                target: "Plan".to_string(),
+                note: Some(NoteMother::path("projects/plan.md")),
+            },
+            ResolvedLink {
+                target: "notes/My ideas.md".to_string(),
+                note: None,
             },
             ResolvedLink {
                 target: "Missing".to_string(),
