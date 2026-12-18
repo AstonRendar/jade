@@ -127,6 +127,22 @@ impl NoteRepository for FsNoteRepository {
             modified_ms,
         })
     }
+
+    fn list_files(
+        &self,
+        root: &VaultRoot,
+        folder: &VaultPath,
+    ) -> Result<Vec<String>, NoteRepositoryError> {
+        let mut names = Vec::new();
+        for entry in fs::read_dir(location(root, folder)).map_err(|error| failure(error, folder))? {
+            let entry = entry.map_err(storage)?;
+            if entry.file_type().map_err(storage)?.is_file() {
+                names.push(entry.file_name().to_string_lossy().into_owned());
+            }
+        }
+        names.sort();
+        Ok(names)
+    }
 }
 
 fn milliseconds(time: SystemTime) -> i64 {

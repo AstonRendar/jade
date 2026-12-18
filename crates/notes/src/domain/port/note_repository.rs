@@ -36,6 +36,12 @@ pub trait NoteRepository {
         root: &VaultRoot,
         path: &VaultPath,
     ) -> Result<FileMetadata, NoteRepositoryError>;
+    /// Names of the files directly inside a folder, hidden folders such as `.obsidian` included.
+    fn list_files(
+        &self,
+        root: &VaultRoot,
+        folder: &VaultPath,
+    ) -> Result<Vec<String>, NoteRepositoryError>;
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
