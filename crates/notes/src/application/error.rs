@@ -1,4 +1,4 @@
-use crate::domain::model::InvalidBookmarksError;
+use crate::domain::model::{InvalidBookmarksError, InvalidWorkspacesError};
 use crate::domain::port::{NoteRepositoryError, SnapshotStoreError};
 use crate::domain::value_object::{
     EmptySearchQueryError, InvalidHotkeyError, InvalidNotePathError, InvalidVaultPathError,
@@ -70,6 +70,12 @@ impl From<InvalidHotkeyError> for NotesError {
 impl From<InvalidBookmarksError> for NotesError {
     fn from(error: InvalidBookmarksError) -> Self {
         Self::InvalidBookmarks(error.to_string())
+    }
+}
+
+impl From<InvalidWorkspacesError> for NotesError {
+    fn from(error: InvalidWorkspacesError) -> Self {
+        Self::InvalidSettings(error.to_string())
     }
 }
 

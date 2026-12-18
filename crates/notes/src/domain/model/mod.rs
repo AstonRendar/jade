@@ -6,6 +6,7 @@ mod file_record;
 mod note;
 mod snapshot;
 mod vault_entry;
+mod workspaces;
 
 pub use base::{Base, BaseView, Column, Filter, InvalidBaseError, SortKey, Summary};
 pub use base_document::{BaseDocument, FilterSettings, SortSetting, ViewEdit, ViewSettings};
@@ -15,3 +16,6 @@ pub use file_record::{FileMetadata, FileRecord};
 pub use note::Note;
 pub use snapshot::Snapshot;
 pub use vault_entry::{EntryKind, VaultEntry};
+pub use workspaces::{
+    InvalidWorkspacesError, SplitDirection, WorkspaceLayout, WorkspacePane, Workspaces,
+};
