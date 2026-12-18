@@ -1,6 +1,7 @@
 mod attachment_steps;
 mod base_steps;
 mod bookmark_steps;
+mod canvas_steps;
 mod command_palette_steps;
 mod dated_note_steps;
 mod editor_setting_steps;

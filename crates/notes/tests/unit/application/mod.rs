@@ -1,6 +1,7 @@
 mod add_note_to_base;
 mod attachments;
 mod bookmarks;
+mod canvas;
 mod create_entries;
 mod create_vault;
 mod delete_entry;
