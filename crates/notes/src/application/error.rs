@@ -1,4 +1,4 @@
-use crate::domain::model::{InvalidBookmarksError, InvalidWorkspacesError};
+use crate::domain::model::{InvalidBookmarksError, InvalidCanvasError, InvalidWorkspacesError};
 use crate::domain::port::{NoteRepositoryError, SnapshotStoreError};
 use crate::domain::value_object::{
     EmptySearchQueryError, InvalidHotkeyError, InvalidNotePathError, InvalidVaultPathError,
@@ -31,6 +31,8 @@ pub enum NotesError {
     InvalidBookmarks(String),
     #[error("invalid settings: {0}")]
     InvalidSettings(String),
+    #[error("invalid canvas: {0}")]
+    InvalidCanvas(String),
     #[error("snapshot not found")]
     SnapshotNotFound,
     #[error("storage failure: {0}")]
@@ -70,6 +72,12 @@ impl From<InvalidHotkeyError> for NotesError {
 impl From<InvalidBookmarksError> for NotesError {
     fn from(error: InvalidBookmarksError) -> Self {
         Self::InvalidBookmarks(error.to_string())
+    }
+}
+
+impl From<InvalidCanvasError> for NotesError {
+    fn from(error: InvalidCanvasError) -> Self {
+        Self::InvalidCanvas(error.to_string())
     }
 }
 
