@@ -79,6 +79,8 @@
 
 .preview {
   overflow: auto;
+  font-family: var(--font-text);
+  font-size: var(--font-text-size);
   padding: 24px 16px 40vh;
   line-height: 1.7;
   overflow-wrap: anywhere;
@@ -318,7 +320,7 @@
 }
 
 .preview :global(code) {
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-family: var(--font-monospace);
   font-size: 0.88em;
   padding: 1px 5px;
   border: 1px solid var(--border);

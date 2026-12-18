@@ -24,10 +24,12 @@ export function SettingsDialog({
   onClose,
   onHotkeys,
   onFilesAndLinks,
+  onAppearance,
 }: {
   onClose: () => void;
   onHotkeys?: () => void;
   onFilesAndLinks?: () => void;
+  onAppearance?: () => void;
 }) {
   const { t } = useTranslation();
   const preferences = usePreferences((state) => state.preferences);
@@ -229,6 +231,15 @@ export function SettingsDialog({
                 onClick={onFilesAndLinks}
               >
                 {t("filesAndLinks.title")}
+              </button>
+            )}
+            {onAppearance && (
+              <button
+                type="button"
+                className={styles.inline}
+                onClick={onAppearance}
+              >
+                {t("appearance.title")}
               </button>
             )}
           </>

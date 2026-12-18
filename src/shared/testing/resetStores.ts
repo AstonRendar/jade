@@ -1,3 +1,4 @@
+import { useAppearance } from "../../notes/store/appearanceStore";
 import { useAttachmentQueue } from "../../notes/store/attachmentQueueStore";
 import { useRecorder } from "../../notes/recorder/recorderStore";
 import { useBookmarks } from "../../notes/store/bookmarkStore";
@@ -34,6 +35,7 @@ export function resetStores() {
   useImages.setState(useImages.getInitialState(), true);
   useHotkeys.setState(useHotkeys.getInitialState(), true);
   useFilesAndLinks.setState(useFilesAndLinks.getInitialState(), true);
+  useAppearance.setState(useAppearance.getInitialState(), true);
   usePinnedCommands.setState(usePinnedCommands.getInitialState(), true);
   useEditorCommands.setState(useEditorCommands.getInitialState(), true);
   useSlashCommands.setState(useSlashCommands.getInitialState(), true);

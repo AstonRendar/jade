@@ -181,6 +181,18 @@
     "trashLocal": "移至 Obsidian 回收站（.trash 文件夹）",
     "trashNone": "永久删除"
   },
+  "appearance": {
+    "title": "外观",
+    "fontSize": "字号：{{size}} px",
+    "customAccent": "自定义强调色",
+    "accent": "强调色",
+    "textFont": "正文字体",
+    "interfaceFont": "界面字体",
+    "monospaceFont": "等宽字体",
+    "defaultFont": "默认",
+    "snippets": "CSS 代码片段",
+    "noSnippets": "将 .css 文件放入仓库的 .obsidian/snippets 文件夹即可在此启用。"
+  },
   "bases": {
     "untitledView": "视图",
     "results_one": "{{count}} 个结果",

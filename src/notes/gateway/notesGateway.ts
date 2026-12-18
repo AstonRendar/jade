@@ -1,3 +1,4 @@
+import type { AppearanceView } from "../../shared/bindings/AppearanceView";
 import type { CommandHotkeysView } from "../../shared/bindings/CommandHotkeysView";
 import type { HotkeyView } from "../../shared/bindings/HotkeyView";
 import type { EditorSettingsView } from "../../shared/bindings/EditorSettingsView";
@@ -114,6 +115,10 @@ export const notesGateway = {
     call<EditorSettingsView>("notes_get_editor_settings"),
   setEditorSetting: (key: string, enabled: boolean) =>
     call<null>("notes_set_editor_setting", { key, enabled }),
+  getAppearance: () => call<AppearanceView>("notes_get_appearance"),
+  setAppearance: (appearance: AppearanceView) =>
+    call<null>("notes_set_appearance", { appearance }),
+  readSnippet: (name: string) => call<string>("notes_read_snippet", { name }),
   getFilesAndLinks: () => call<FilesAndLinksView>("notes_get_files_and_links"),
   setFilesAndLinks: (settings: FilesAndLinksView) =>
     call<null>("notes_set_files_and_links", { settings }),

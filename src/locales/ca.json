@@ -181,6 +181,18 @@
     "trashLocal": "Mou a la paperera d'Obsidian (carpeta .trash)",
     "trashNone": "Elimina definitivament"
   },
+  "appearance": {
+    "title": "Aparença",
+    "fontSize": "Mida de la lletra: {{size}} px",
+    "customAccent": "Color d'accent personalitzat",
+    "accent": "Color d'accent",
+    "textFont": "Tipus de lletra del text",
+    "interfaceFont": "Tipus de lletra de la interfície",
+    "monospaceFont": "Tipus de lletra monoespaiat",
+    "defaultFont": "Predeterminat",
+    "snippets": "Fragments CSS",
+    "noSnippets": "Posa fitxers .css a la carpeta .obsidian/snippets de la volta per activar-los aquí."
+  },
   "bases": {
     "untitledView": "Vista",
     "results_one": "{{count}} resultat",

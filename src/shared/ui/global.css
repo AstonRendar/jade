@@ -1,4 +1,10 @@
 :root {
+  --font-interface:
+    system-ui, -apple-system, "Segoe UI", "PingFang SC", "Noto Sans CJK SC",
+    sans-serif;
+  --font-text: var(--font-interface);
+  --font-monospace: ui-monospace, "SF Mono", Menlo, monospace;
+  --font-text-size: 16px;
   --bg: #fbfaf7;
   --surface: #ffffff;
   --sidebar: #f3f2ee;
@@ -101,13 +107,7 @@ body,
 body {
   background: var(--bg);
   color: var(--text);
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    "PingFang SC",
-    "Noto Sans CJK SC",
-    sans-serif;
+  font-family: var(--font-interface);
   font-size: 14px;
 }
 

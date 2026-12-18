@@ -181,6 +181,18 @@
     "trashLocal": "Mover a la papelera de Obsidian (carpeta .trash)",
     "trashNone": "Eliminar definitivamente"
   },
+  "appearance": {
+    "title": "Apariencia",
+    "fontSize": "Tamaño de letra: {{size}} px",
+    "customAccent": "Color de acento personalizado",
+    "accent": "Color de acento",
+    "textFont": "Fuente del texto",
+    "interfaceFont": "Fuente de la interfaz",
+    "monospaceFont": "Fuente monoespaciada",
+    "defaultFont": "Predeterminada",
+    "snippets": "Fragmentos CSS",
+    "noSnippets": "Pon archivos .css en la carpeta .obsidian/snippets de la bóveda para activarlos aquí."
+  },
   "bases": {
     "untitledView": "Vista",
     "results_one": "{{count}} resultado",

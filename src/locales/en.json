@@ -181,6 +181,18 @@
     "trashLocal": "Move to Obsidian trash (.trash folder)",
     "trashNone": "Permanently delete"
   },
+  "appearance": {
+    "title": "Appearance",
+    "fontSize": "Font size: {{size}} px",
+    "customAccent": "Custom accent colour",
+    "accent": "Accent colour",
+    "textFont": "Text font",
+    "interfaceFont": "Interface font",
+    "monospaceFont": "Monospace font",
+    "defaultFont": "Default",
+    "snippets": "CSS snippets",
+    "noSnippets": "Put .css files in the vault's .obsidian/snippets folder to turn them on here."
+  },
   "bases": {
     "untitledView": "View",
     "results_one": "{{count}} result",
