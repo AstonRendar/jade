@@ -18,6 +18,7 @@ pub mod follow_link;
 pub mod insert_template;
 pub mod link_mention;
 pub mod list_bookmarks;
+pub mod list_outgoing_links;
 pub mod list_properties;
 pub mod list_snapshots;
 pub mod list_tags;

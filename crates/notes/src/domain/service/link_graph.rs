@@ -96,7 +96,7 @@ enum Target {
     Missing(String),
 }
 
-fn is_attachment(target: &str) -> bool {
+pub(crate) fn is_attachment(target: &str) -> bool {
     let name = target.rsplit('/').next().unwrap_or(target);
     name.rsplit_once('.')
         .is_some_and(|(_, extension)| !extension.eq_ignore_ascii_case("md"))

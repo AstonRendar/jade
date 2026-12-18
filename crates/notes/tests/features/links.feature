@@ -32,3 +32,9 @@ Feature: Links between notes
     Then "Plan" resolves to "plan.md"
     And "daily/today" resolves to "daily/today.md"
     And "Missing" does not resolve
+
+  Scenario: Outgoing links include Markdown links
+    When the outgoing links of "daily/today.md" are listed for "[[Plan]], [plan](../plan.md) and [[Missing]]"
+    Then "Plan" resolves to "plan.md"
+    And "../plan.md" resolves to "plan.md"
+    And "Missing" does not resolve

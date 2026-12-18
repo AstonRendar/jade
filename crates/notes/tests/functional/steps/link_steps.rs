@@ -9,6 +9,7 @@ use jade_notes::application::find_unlinked_mentions::{
 };
 use jade_notes::application::follow_link::{FollowLink, FollowLinkRequest};
 use jade_notes::application::link_mention::{LinkMention, LinkMentionRequest};
+use jade_notes::application::list_outgoing_links::{ListOutgoingLinks, ListOutgoingLinksRequest};
 use jade_notes::application::resolve_links::{ResolveLinks, ResolveLinksRequest};
 use jade_notes::application::write_link::{WriteLink, WriteLinkRequest};
 use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
@@ -85,6 +86,17 @@ fn links_are_resolved(world: &mut NotesWorld, targets: String) {
             from: None,
         })
         .expect("links are resolved");
+}
+
+#[when(expr = "the outgoing links of {string} are listed for {string}")]
+fn outgoing_links_are_listed(world: &mut NotesWorld, from: String, text: String) {
+    world.resolved = ListOutgoingLinks::new(FsNoteRepository)
+        .execute(ListOutgoingLinksRequest {
+            vault_root: world.root(),
+            from,
+            text,
+        })
+        .expect("outgoing links are listed");
 }
 
 #[then(expr = "{string} resolves to {string}")]
