@@ -23,6 +23,7 @@ use jade_notes::application::follow_link::{FollowLink, FollowLinkRequest};
 use jade_notes::application::insert_template::{InsertTemplate, InsertTemplateRequest};
 use jade_notes::application::link_mention::{LinkMention, LinkMentionRequest};
 use jade_notes::application::list_bookmarks::{ListBookmarks, ListBookmarksRequest};
+use jade_notes::application::list_outgoing_links::{ListOutgoingLinks, ListOutgoingLinksRequest};
 use jade_notes::application::list_properties::{ListProperties, ListPropertiesRequest};
 use jade_notes::application::list_snapshots::{ListSnapshots, ListSnapshotsRequest};
 use jade_notes::application::list_tags::{ListTags, ListTagsRequest};
@@ -53,7 +54,6 @@ use jade_notes::application::remove_bookmark::{RemoveBookmark, RemoveBookmarkReq
 use jade_notes::application::rename_entry::{RenameEntry, RenameEntryRequest};
 use jade_notes::application::rename_property::{RenameProperty, RenamePropertyRequest};
 use jade_notes::application::resolve_files::{ResolveFiles, ResolveFilesRequest};
-use jade_notes::application::list_outgoing_links::{ListOutgoingLinks, ListOutgoingLinksRequest};
 use jade_notes::application::resolve_links::{ResolveLinks, ResolveLinksRequest};
 use jade_notes::application::save_attachment::{SaveAttachment, SaveAttachmentRequest};
 use jade_notes::application::save_note::{SaveNote, SaveNoteRequest};
