@@ -368,7 +368,8 @@
     "randomNote": "Open random note",
     "uniqueNote": "Create new unique note",
     "splitRight": "Split right",
-    "splitDown": "Split down"
+    "splitDown": "Split down",
+    "manageWorkspaces": "Manage workspaces"
   },
   "footnotes": {
     "title": "Footnotes",
@@ -453,5 +454,15 @@
   },
   "panes": {
     "pane": "Pane"
+  },
+  "workspaces": {
+    "title": "Manage workspaces",
+    "name": "Workspace name",
+    "save": "Save",
+    "load": "Load",
+    "remove": "Delete",
+    "delete": "Delete workspace {{name}}",
+    "empty": "No saved workspaces yet.",
+    "active": "active"
   }
 }

@@ -21,7 +21,11 @@ import {
   type Pane,
   type SplitDirection,
 } from "./panes";
-import { readLayout, writeLayout } from "./tabMemory";
+import {
+  readLayout,
+  writeLayout,
+  type Layout as SavedLayout,
+} from "./tabMemory";
 
 export type { Pane, SplitDirection } from "./panes";
 
@@ -55,6 +59,7 @@ type VaultState = Layout & {
     before: string | null,
   ) => void;
   toggleStacked: (id: number) => void;
+  restoreLayout: (saved: SavedLayout) => void;
   closePane: (id: number) => void;
   createNote: (folder: string | null, title: string) => Promise<void>;
   createBase: (folder: string | null, name: string) => Promise<void>;
@@ -174,6 +179,7 @@ export const useVault = create<VaultState>((set, get) => {
           direction,
         ),
       ),
+    restoreLayout: (saved) => set(restored(saved, get().entries)),
     closePane: (id) =>
       set(({ panes, activePane, direction }) =>
         layout(
@@ -248,15 +254,7 @@ useVault.subscribe((state, previous) => {
     state.vault === previous.vault &&
     (state.panes !== previous.panes || state.activePane !== previous.activePane)
   ) {
-    writeLayout(state.vault.path, {
-      panes: state.panes.map(({ tabs, selected, stacked }) => ({
-        tabs,
-        selected,
-        stacked,
-      })),
-      active: state.panes.findIndex((pane) => pane.id === state.activePane),
-      direction: state.direction,
-    });
+    writeLayout(state.vault.path, savedLayout(state));
   }
 });
 
@@ -292,23 +290,42 @@ function layout(
   };
 }
 
+/** The panes of the main area as they are saved: in `localStorage` or as a workspace. */
+export function savedLayout({
+  panes,
+  activePane,
+  direction,
+}: Layout): SavedLayout {
+  return {
+    panes: panes.map(({ tabs, selected, stacked }) => ({
+      tabs,
+      selected,
+      stacked,
+    })),
+    active: Math.max(
+      panes.findIndex((pane) => pane.id === activePane),
+      0,
+    ),
+    direction,
+  };
+}
+
 function opened(vault: VaultView, entries: EntryView[]) {
+  return { vault, entries, ...restored(readLayout(vault.path), entries) };
+}
+
+function restored(saved: SavedLayout, entries: EntryView[]): Layout {
   const existing = new Set(entries.map((entry) => entry.path));
-  const remembered = readLayout(vault.path);
-  const panes = remembered.panes.map((pane) =>
+  const panes = saved.panes.map((pane) =>
     withoutTabs(
       newPane(pane.tabs, pane.selected, pane.stacked),
       (tab) => !existing.has(tab),
     ),
   );
-  const active = panes[remembered.active] ?? panes[0];
-  return {
-    vault,
-    entries,
-    ...layout(
-      panes.length > 0 ? panes : [newPane()],
-      active?.id ?? -1,
-      remembered.direction,
-    ),
-  };
+  const active = panes[saved.active] ?? panes[0];
+  return layout(
+    panes.length > 0 ? panes : [newPane()],
+    active?.id ?? -1,
+    saved.direction,
+  );
 }

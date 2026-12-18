@@ -25,6 +25,7 @@ export type ShellActions = {
   mergeNote: () => void;
   openGraph: () => void;
   openFileRecovery: () => void;
+  openWorkspaces: () => void;
   create: (kind: "newNote" | "newFolder" | "newBase") => void;
 };
 
@@ -149,6 +150,11 @@ export function shellCommands(
       id: "graph:open",
       label: "graph.open",
       run: actions.openGraph,
+    },
+    {
+      id: "workspaces:save-and-load",
+      label: "commands.manageWorkspaces",
+      run: actions.openWorkspaces,
     },
     {
       id: "file-recovery:open",

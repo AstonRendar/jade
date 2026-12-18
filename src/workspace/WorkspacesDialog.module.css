@@ -1,0 +1,36 @@
+.list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.active {
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
+.save {
+  display: flex;
+  gap: 8px;
+}
+
+.save input {
+  flex: 1;
+  min-width: 0;
+}
