@@ -252,7 +252,9 @@ jade/
   (`userIgnoreFilters`: path prefixes, or regular expressions between slashes).
 - Model: `Note` (path + content), `Bookmarks` (Obsidian's `.obsidian/bookmarks.json`: files,
   headings, folders, searches and groups, addressed by position; unknown kinds and fields are
-  kept), `FileRecord` (a vault file with its metadata and, for
+  kept), `Workspaces` (Obsidian's `.obsidian/workspaces.json`: named layouts of the main
+  area — splits flattened into panes, each tabs group with its files, current tab and `stacked`
+  flag; side panels and unknown keys kept), `FileRecord` (a vault file with its metadata and, for
   notes, properties, tags and link targets), `Base` (global filters, formulas, display
   names and views; an empty base gets one table of file names), `BaseTable` (columns
   and rows of typed `Cell`s), `BaseDocument` (a `.base` file as data: reads each view's
@@ -294,7 +296,9 @@ jade/
   desktop's trash; mobile systems have none), `Clock` (local wall-clock
   milliseconds read as UTC, like dates in notes; adapter `SystemClock`). Watching the vault for external changes is a shell concern
   (`src-tauri/src/watcher.rs`), not part of the domain.
-- Use cases: `WriteLink` (a new link from a note to a vault file, for the editor), `CreateBase` (a `.base` file with one table view), `ListBookmarks`, `AddBookmark`, `RemoveBookmark`, `MoveBookmark` (before a
+- Use cases: `WriteLink` (a new link from a note to a vault file, for the editor), `CreateBase` (a `.base` file with one table view), `ListWorkspaces`, `SaveWorkspace` (replaces the
+  workspace's main area and makes it active), `LoadWorkspace` (makes it active),
+  `DeleteWorkspace`, `ListBookmarks`, `AddBookmark`, `RemoveBookmark`, `MoveBookmark` (before a
   position or at the end of a group), `OpenVault`, `CreateVault` (a new folder inside a parent), `DeleteVault` (only a
   vault directly inside a given container: the app storage on mobile), `ListVaultEntries`, `ReadNote`, `SaveNote`, `CreateNote` (without a folder, where
   `newFileLocation` says, next to the note it was asked from for `current`),
@@ -336,7 +340,7 @@ jade/
   (`pinned` in `.obsidian/command-palette.json`, deduplicated, keeping its other settings), `RenameProperty` (in every note that has it and not the new name yet), `SetNoteProperty` (one property of a note, from a base view; computed `file.*` and
   `formula.*` keys are refused), `ResolveFiles`, `SaveAttachment` (writes pasted or
   dropped files into the attachment folder read from `.obsidian/app.json`, adding ` 1`,
-  ` 2`… to taken names, and returns its embed written by `LinkWriter`). `.obsidian/` is only written in `types.json`, `bookmarks.json`, the
+  ` 2`… to taken names, and returns its embed written by `LinkWriter`). `.obsidian/` is only written in `types.json`, `bookmarks.json`, `workspaces.json`, the
   `propertiesInDocument`, `spellcheck`, `vimMode`, `livePreview` and "Files and links" keys of `app.json`, `hotkeys.json` and the
   `pinned` key of `command-palette.json`.
 
@@ -397,7 +401,9 @@ Tauri commands are named `<context>_<action>` in snake_case:
   `notes_follow_link`, `notes_query_base` (`BaseTableView`), `notes_query_embedded_base` (a
   `.base` file or a code block shown in a note), `notes_add_note_to_base` (returns the new note's path), `notes_edit_base_view` (configure, add,
   duplicate or delete a view; returns the index to show), `notes_set_note_property`, `notes_rename_property`, `notes_list_tags`, `notes_list_templates`, `notes_create_unique_note`, `notes_insert_template` (cursor in UTF-16
-  units), `notes_list_bookmarks`, `notes_add_bookmark`, `notes_remove_bookmark`,
+  units), `notes_list_workspaces`, `notes_save_workspace`, `notes_load_workspace`,
+  `notes_delete_workspace` (`WorkspaceLayoutView`: panes, `row` or `column`, active pane),
+  `notes_list_bookmarks`, `notes_add_bookmark`, `notes_remove_bookmark`,
   `notes_move_bookmark`, `notes_list_snapshots`, `notes_read_snapshot` (`takenAt` in local
   wall-clock milliseconds read as UTC), `notes_read_properties`
   (`bodyStart` in UTF-16 units, as JavaScript slices strings), `notes_write_properties`,
@@ -454,6 +460,8 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
 - Icons are inline SVGs in `shared/ui/Icon.tsx`, not emoji. The window has
   `dragDropEnabled: false` so files dropped from the system reach the editor's HTML drop
   events instead of Tauri's native handler.
+- Images in the editor show below their line; dragging the corner of a vault image's frame
+  (`.cm-image-handle`) sets its width in the embed (`![[image.png|300]]`, `resizedEmbed`).
 - Editor context menu (mouse only; touch keeps the system's selection menu): cut, copy,
   paste (images in the clipboard become attachments), insert image or template, and on
   an embedded image open, show in file tree (`useTreeReveal` opens its folders), copy link,
@@ -476,6 +484,8 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   `workspace:split-horizontal`); closing a pane's last tab closes the pane. A stacked pane shows
   all its tabs side by side, each with its title and its own editor. The layout is
   remembered per vault in `localStorage` (`jade:tabs:<vault>`) without the missing files.
+- Workspaces (`workspaces:save-and-load`, `WorkspacesDialog`): save the open panes and tabs
+  under a name (`savedLayout`), load one (`restoreLayout`, missing files left out) or delete it.
 - One editor per pane, or per tab in a stacked pane (`editorFor(editorKey(pane, tab))`): `useEditor`
   reads the editor it is rendered under (`EditorContext`), or the active one outside panes and in
   `getState()`; editors no pane shows are saved and dropped (`keepEditors`). A note
@@ -632,10 +642,10 @@ Auto-save to disk 600 ms after the last keystroke.
 ## 6. Vault and Git details
 
 - Hidden entries (name starting with `.`) are not listed. `.obsidian/` is only modified in
-  `types.json`, `bookmarks.json`, `hotkeys.json`, `app.json` (`propertiesInDocument`,
+  `types.json`, `bookmarks.json`, `workspaces.json`, `hotkeys.json`, `app.json` (`propertiesInDocument`,
   `spellcheck`, `vimMode`, `livePreview`, `newFileLocation`, `newFileFolderPath`, `newLinkFormat`,
   `useMarkdownLinks`, `attachmentFolderPath`, `userIgnoreFilters`, `trashOption`) and `command-palette.json` (`pinned` only), in the format Obsidian
-  writes. Approved on 2026-12-07 but not used yet: `appearance.json`, `workspaces.json` and the
+  writes. Approved on 2026-12-07 but not used yet: `appearance.json` and the
   remaining keys of `app.json`;
   `.jade/` is reserved for future per-vault data.
 - Repositories opened or created by Jade get `core.precomposeunicode=true` and

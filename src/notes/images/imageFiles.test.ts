@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   imageEmbedsIn,
+  resizedEmbed,
   imageSize,
   isImage,
   pastedImageName,
@@ -62,6 +63,25 @@ describe("image files", () => {
       "Pasted image 20261125090507.png",
       "Pasted image 20261125090507.jpg",
       "Pasted image 20261125090507.png",
+    ]);
+  });
+
+  it("sets the width of an image embed, keeping the rest of the line", () => {
+    // Arrange
+    const line = "A ![[map (old).png|300x200]] and ![[map.png]].";
+
+    // Act
+    const resized = [
+      resizedEmbed(line, "map.png", 412.6),
+      resizedEmbed(line, "map (old).png", 120),
+      resizedEmbed(line, "other.png", 120),
+    ];
+
+    // Assert
+    expect(resized).toEqual([
+      "A ![[map (old).png|300x200]] and ![[map.png|413]].",
+      "A ![[map (old).png|120]] and ![[map.png]].",
+      null,
     ]);
   });
 });

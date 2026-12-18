@@ -370,6 +370,7 @@
     "uniqueNote": "创建唯一笔记",
     "splitRight": "向右拆分",
     "splitDown": "向下拆分",
+    "manageWorkspaces": "管理工作区",
     "toggleSource": "切换实时预览和源码模式"
   },
   "footnotes": {
@@ -455,5 +456,15 @@
   },
   "panes": {
     "pane": "窗格"
+  },
+  "workspaces": {
+    "title": "管理工作区",
+    "name": "工作区名称",
+    "save": "保存",
+    "load": "加载",
+    "remove": "删除",
+    "delete": "删除工作区 {{name}}",
+    "empty": "还没有保存的工作区。",
+    "active": "当前"
   }
 }

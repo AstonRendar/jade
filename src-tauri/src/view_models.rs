@@ -2,6 +2,7 @@ use jade_notes::application::find_outgoing_mentions::OutgoingMention;
 use jade_notes::application::follow_link::FollowedLink;
 use jade_notes::application::list_properties::PropertySummary;
 use jade_notes::application::list_tags::TagSummary;
+use jade_notes::application::list_workspaces::WorkspaceList;
 use jade_notes::application::open_vault::VaultInfo;
 use jade_notes::application::query_base::QueryBaseResponse;
 use jade_notes::application::read_hotkeys::CommandHotkeys;
@@ -9,6 +10,7 @@ use jade_notes::application::read_properties::NoteProperties;
 use jade_notes::application::resolve_files::ResolvedFile;
 use jade_notes::application::resolve_links::ResolvedLink;
 use jade_notes::application::save_attachment::SavedAttachment;
+use jade_notes::application::save_workspace::WorkspacePaneRequest;
 use jade_notes::application::search_notes::SearchOrder;
 use jade_notes::application::set_hotkeys::HotkeyRequest;
 use jade_notes::domain::model::{Bookmark, Snapshot};
@@ -16,6 +18,7 @@ use jade_notes::domain::model::{
     Cell, EntryKind, FilterSettings, SortSetting, TableColumn, TableRow, VaultEntry, ViewEdit,
     ViewSettings,
 };
+use jade_notes::domain::model::{SplitDirection, WorkspaceLayout};
 use jade_notes::domain::service::{Backlink, LinkGraph, Mention, SearchHit};
 use jade_notes::domain::value_object::{
     Data, EditorSettings, FilesAndLinks, Hotkey, NewFileLocation, PropertyType,
@@ -742,6 +745,74 @@ impl From<Bookmark> for BookmarkView {
 pub enum EmbeddedBaseView {
     File(String),
     Code(String),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct WorkspaceListView {
+    pub names: Vec<String>,
+    pub active: Option<String>,
+}
+
+impl From<WorkspaceList> for WorkspaceListView {
+    fn from(list: WorkspaceList) -> Self {
+        Self {
+            names: list.names,
+            active: list.active,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct WorkspacePaneView {
+    pub tabs: Vec<String>,
+    pub selected: Option<String>,
+    pub stacked: bool,
+}
+
+/// The panes of the main area; `direction` is `row` (side by side) or `column`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct WorkspaceLayoutView {
+    pub panes: Vec<WorkspacePaneView>,
+    pub direction: String,
+    pub active: u32,
+}
+
+impl From<WorkspaceLayout> for WorkspaceLayoutView {
+    fn from(layout: WorkspaceLayout) -> Self {
+        Self {
+            panes: layout
+                .panes
+                .into_iter()
+                .map(|pane| WorkspacePaneView {
+                    tabs: pane.tabs,
+                    selected: pane.selected,
+                    stacked: pane.stacked,
+                })
+                .collect(),
+            direction: match layout.direction {
+                SplitDirection::Row => "row",
+                SplitDirection::Column => "column",
+            }
+            .to_string(),
+            active: u32::try_from(layout.active).unwrap_or(0),
+        }
+    }
+}
+
+impl From<WorkspacePaneView> for WorkspacePaneRequest {
+    fn from(pane: WorkspacePaneView) -> Self {
+        Self {
+            tabs: pane.tabs,
+            selected: pane.selected,
+            stacked: pane.stacked,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]

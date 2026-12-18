@@ -79,3 +79,22 @@ export function pastedImageName(type: string, now: Date): string {
   const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
   return `Pasted image ${stamp}.${extension}`;
 }
+
+/** The line with the width of the `![[target]]` embed set, or `null` when it is not there. */
+export function resizedEmbed(
+  line: string,
+  target: string,
+  width: number,
+): string | null {
+  const embed = new RegExp(`!\\[\\[(${escaped(target)})(?:\\|[^\\]]*)?\\]\\]`);
+  return embed.test(line)
+    ? line.replace(
+        embed,
+        (_, name: string) => `![[${name}|${Math.max(1, Math.round(width))}]]`,
+      )
+    : null;
+}
+
+function escaped(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}

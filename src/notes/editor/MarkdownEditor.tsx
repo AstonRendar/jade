@@ -739,4 +739,28 @@ const editorTheme = EditorView.theme({
     borderRadius: "var(--radius)",
     display: "block",
   },
+  ".cm-image-frame": {
+    position: "relative",
+    display: "inline-block",
+    maxWidth: "100%",
+  },
+  ".cm-image-handle": {
+    position: "absolute",
+    right: "-4px",
+    bottom: "-4px",
+    width: "12px",
+    height: "12px",
+    borderRadius: "50%",
+    background: "var(--accent)",
+    border: "2px solid var(--bg)",
+    cursor: "nwse-resize",
+    touchAction: "none",
+    opacity: "0",
+  },
+  ".cm-image-frame:hover .cm-image-handle, .cm-image-handle:active": {
+    opacity: "1",
+  },
+  "@media (pointer: coarse)": {
+    ".cm-image-handle": { opacity: "1", width: "18px", height: "18px" },
+  },
 });

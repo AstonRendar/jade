@@ -370,6 +370,7 @@
     "uniqueNote": "Create new unique note",
     "splitRight": "Split right",
     "splitDown": "Split down",
+    "manageWorkspaces": "Manage workspaces",
     "toggleSource": "Toggle live preview and source mode"
   },
   "footnotes": {
@@ -455,5 +456,15 @@
   },
   "panes": {
     "pane": "Pane"
+  },
+  "workspaces": {
+    "title": "Manage workspaces",
+    "name": "Workspace name",
+    "save": "Save",
+    "load": "Load",
+    "remove": "Delete",
+    "delete": "Delete workspace {{name}}",
+    "empty": "No saved workspaces yet.",
+    "active": "active"
   }
 }

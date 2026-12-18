@@ -10,6 +10,7 @@ use jade_notes::application::create_note::{CreateNote, CreateNoteRequest};
 use jade_notes::application::create_vault::{CreateVault, CreateVaultRequest};
 use jade_notes::application::delete_entry::{DeleteEntry, DeleteEntryRequest};
 use jade_notes::application::delete_vault::{DeleteVault, DeleteVaultRequest};
+use jade_notes::application::delete_workspace::{DeleteWorkspace, DeleteWorkspaceRequest};
 use jade_notes::application::edit_base_view::{EditBaseView, EditBaseViewRequest};
 use jade_notes::application::error::NotesError;
 use jade_notes::application::find_backlinks::{FindBacklinks, FindBacklinksRequest};
@@ -29,6 +30,8 @@ use jade_notes::application::list_snapshots::{ListSnapshots, ListSnapshotsReques
 use jade_notes::application::list_tags::{ListTags, ListTagsRequest};
 use jade_notes::application::list_templates::{ListTemplates, ListTemplatesRequest};
 use jade_notes::application::list_vault_entries::{ListVaultEntries, ListVaultEntriesRequest};
+use jade_notes::application::list_workspaces::{ListWorkspaces, ListWorkspacesRequest};
+use jade_notes::application::load_workspace::{LoadWorkspace, LoadWorkspaceRequest};
 use jade_notes::application::merge_note::{MergeNote, MergeNoteRequest};
 use jade_notes::application::move_bookmark::{MoveBookmark, MoveBookmarkRequest};
 use jade_notes::application::open_dated_note::{
@@ -57,6 +60,7 @@ use jade_notes::application::resolve_files::{ResolveFiles, ResolveFilesRequest};
 use jade_notes::application::resolve_links::{ResolveLinks, ResolveLinksRequest};
 use jade_notes::application::save_attachment::{SaveAttachment, SaveAttachmentRequest};
 use jade_notes::application::save_note::{SaveNote, SaveNoteRequest};
+use jade_notes::application::save_workspace::{SaveWorkspace, SaveWorkspaceRequest};
 use jade_notes::application::search_notes::{SearchNotes, SearchNotesRequest};
 use jade_notes::application::set_editor_setting::{SetEditorSetting, SetEditorSettingRequest};
 use jade_notes::application::set_files_and_links::{SetFilesAndLinks, SetFilesAndLinksRequest};
@@ -108,6 +112,7 @@ use crate::view_models::{
     OutgoingMentionView, PreferencesView, PropertySummaryView, PropertyValueView, PropertyView,
     RepositoryStatusView, ResolvedLinkView, RevisionView, SearchHitView, SearchOrderView,
     SnapshotView, SyncReportView, TagView, TemplateInsertionView, VaultView, ViewEditView,
+    WorkspaceLayoutView, WorkspaceListView,
 };
 
 const HISTORY_LIMIT: usize = 100;
@@ -463,6 +468,54 @@ where
             vault_root: self.vault()?,
         })?;
         Ok(tags.into_iter().map(TagView::from).collect())
+    }
+
+    pub fn list_workspaces(&self) -> Result<WorkspaceListView, ErrorView> {
+        let list = ListWorkspaces::new(FsNoteRepository, YamlDataFormat).execute(
+            ListWorkspacesRequest {
+                vault_root: self.vault()?,
+            },
+        )?;
+        Ok(WorkspaceListView::from(list))
+    }
+
+    pub fn save_workspace(
+        &self,
+        name: String,
+        layout: WorkspaceLayoutView,
+    ) -> Result<(), ErrorView> {
+        let _exclusive = self.exclusive()?;
+        Ok(
+            SaveWorkspace::new(FsNoteRepository, YamlDataFormat).execute(SaveWorkspaceRequest {
+                vault_root: self.vault()?,
+                name,
+                panes: layout.panes.into_iter().map(Into::into).collect(),
+                direction: layout.direction,
+                active: layout.active as usize,
+            })?,
+        )
+    }
+
+    pub fn load_workspace(&self, name: String) -> Result<WorkspaceLayoutView, ErrorView> {
+        let _exclusive = self.exclusive()?;
+        let layout =
+            LoadWorkspace::new(FsNoteRepository, YamlDataFormat).execute(LoadWorkspaceRequest {
+                vault_root: self.vault()?,
+                name,
+            })?;
+        Ok(WorkspaceLayoutView::from(layout))
+    }
+
+    pub fn delete_workspace(&self, name: String) -> Result<(), ErrorView> {
+        let _exclusive = self.exclusive()?;
+        Ok(
+            DeleteWorkspace::new(FsNoteRepository, YamlDataFormat).execute(
+                DeleteWorkspaceRequest {
+                    vault_root: self.vault()?,
+                    name,
+                },
+            )?,
+        )
     }
 
     pub fn list_bookmarks(&self) -> Result<Vec<BookmarkView>, ErrorView> {
