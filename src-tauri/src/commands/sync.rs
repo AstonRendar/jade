@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use tauri::{AppHandle, Emitter, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 
 use super::{blocking, expose_vault_files, AppJade};
 use crate::errors::ErrorView;
@@ -23,6 +23,7 @@ pub fn synchronize_and_notify(
         |id| {
             let _ = app.emit(FLUSH_REQUESTED, FlushRequestView { id });
         },
+        app.webview_windows().len(),
         FLUSH_TIMEOUT,
     );
     let _ = app.emit(SYNC_STARTED, ());
