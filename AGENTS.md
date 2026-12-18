@@ -239,7 +239,8 @@ jade/
   expression language, parsed with operator precedence), `PropertyType` (Obsidian's
   property types, read from `.obsidian/types.json` or inferred from the value),
   `PropertiesDisplay` (Obsidian's `propertiesInDocument`: visible, hidden or source),
-  `EditorSettings` (Obsidian's `spellcheck`, on by default, and `vimMode`, off by default),
+  `EditorSettings` (Obsidian's `spellcheck`, on by default, `vimMode`, off by default, and
+  `livePreview`, on by default),
   `Hotkey` (Obsidian's modifiers `Mod`, `Ctrl`, `Meta`, `Shift`, `Alt`, sorted and deduplicated,
   and a key),
   `AttachmentFolder` (Obsidian's `attachmentFolderPath`: vault root, the note's folder,
@@ -326,7 +327,7 @@ jade/
   note named after the minute from `.obsidian/zk-prefixer.json`: folder, date format and
   template; created once), `ReadPropertiesDisplay`, `SetPropertiesDisplay` (`propertiesInDocument` in
   `.obsidian/app.json`, keeping its other settings), `ReadEditorSettings`, `SetEditorSetting`
-  (`spellcheck` or `vimMode` in `.obsidian/app.json`), `ReadFilesAndLinks`, `SetFilesAndLinks`
+  (`spellcheck`, `vimMode` or `livePreview` in `.obsidian/app.json`), `ReadFilesAndLinks`, `SetFilesAndLinks`
   (writes every "Files and links" key of `app.json`, keeping the others; unknown options and a
   new-note folder outside the vault are refused), `ReadHotkeys`, `SetHotkeys` (one command's
   entry in `.obsidian/hotkeys.json`: an empty list unbinds it, none removes it to restore its
@@ -335,7 +336,7 @@ jade/
   `formula.*` keys are refused), `ResolveFiles`, `SaveAttachment` (writes pasted or
   dropped files into the attachment folder read from `.obsidian/app.json`, adding ` 1`,
   ` 2`… to taken names, and returns its embed written by `LinkWriter`). `.obsidian/` is only written in `types.json`, `bookmarks.json`, the
-  `propertiesInDocument`, `spellcheck`, `vimMode` and "Files and links" keys of `app.json`, `hotkeys.json` and the
+  `propertiesInDocument`, `spellcheck`, `vimMode`, `livePreview` and "Files and links" keys of `app.json`, `hotkeys.json` and the
   `pinned` key of `command-palette.json`.
 
 Wikilink parsing and resolution exist **only in Rust**. The frontend asks the core
@@ -379,7 +380,8 @@ Tauri commands are named `<context>_<action>` in snake_case:
 - `app_capabilities` (`CapabilitiesView`: can the platform open any folder, where managed
   vaults live);
 - `notes_get_properties_display`, `notes_set_properties_display` (`visible`, `hidden` or `source`);
-- `notes_get_editor_settings`, `notes_set_editor_setting` (`spellcheck` or `vimMode`, on or off);
+- `notes_get_editor_settings`, `notes_set_editor_setting` (`spellcheck`, `vimMode` or `livePreview`, on
+  or off);
 - `notes_get_files_and_links`, `notes_set_files_and_links` (`FilesAndLinksView`);
 - `notes_get_hotkeys`, `notes_set_hotkeys` (`null` hotkeys restore the command's default);
 - `notes_get_pinned_commands`, `notes_set_pinned_commands` (Obsidian command ids);
@@ -530,9 +532,12 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
 - Files and links (Settings → Files and links, `FilesAndLinksDialog`, `useFilesAndLinks`): the
   vault's new-note location, link format, wikilinks or Markdown links, attachment folder,
   excluded files (one filter per line) and where deleted files go.
-- Spellcheck and Vim keys follow the vault's `.obsidian/app.json` (`useEditorSettings`, Settings
-  dialog): the editor reconfigures a compartment for the `spellcheck` attribute and another,
-  first in the extension list, for `vim()`.
+- Spellcheck, Vim keys and live preview follow the vault's `.obsidian/app.json` (`useEditorSettings`,
+  Settings dialog): the editor reconfigures a compartment for the `spellcheck` attribute, another,
+  first in the extension list, for `vim()`, and another for `livePreview`, which hides headings'
+  `#`, emphasis, strikethrough and inline code marks and the syntax of links (wikilinks and
+  Markdown links show only their text) except on the lines a selection touches and in code
+  (`hiddenSyntax`). `editor:toggle-source` switches it with source mode.
 - Slides (`slides:start`): `SlidesView` presents the open note full screen, one `---`-separated
   part at a time (`slidesOf`, ignoring `---` inside code), with arrows/space/PageUp/PageDown and
   `Escape` to leave.
@@ -625,7 +630,7 @@ Auto-save to disk 600 ms after the last keystroke.
 
 - Hidden entries (name starting with `.`) are not listed. `.obsidian/` is only modified in
   `types.json`, `bookmarks.json`, `hotkeys.json`, `app.json` (`propertiesInDocument`,
-  `spellcheck`, `vimMode`, `newFileLocation`, `newFileFolderPath`, `newLinkFormat`,
+  `spellcheck`, `vimMode`, `livePreview`, `newFileLocation`, `newFileFolderPath`, `newLinkFormat`,
   `useMarkdownLinks`, `attachmentFolderPath`, `userIgnoreFilters`, `trashOption`) and `command-palette.json` (`pinned` only), in the format Obsidian
   writes. Approved on 2026-12-07 but not used yet: `appearance.json`, `workspaces.json` and the
   remaining keys of `app.json`;

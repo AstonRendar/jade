@@ -64,6 +64,7 @@ import {
   wikilinkReferenceAt,
 } from "./wikilinks";
 import type { LinkTarget } from "../ui/followLink";
+import { livePreview } from "./livePreview";
 
 export type EditorMenuRequest = {
   x: number;
@@ -119,8 +120,10 @@ export function MarkdownEditor({
   const phrases = useRef(new Compartment());
   const spelling = useRef(new Compartment());
   const keys = useRef(new Compartment());
+  const preview = useRef(new Compartment());
   const spellcheck = useEditorSettings((state) => state.spellcheck);
   const vimMode = useEditorSettings((state) => state.vimMode);
+  const livePreviewOn = useEditorSettings((state) => state.livePreview);
   const initialPhrases = useRef(searchPhrases(t));
   const initialValue = useRef(value);
   const initialFolds = useRef(folds);
@@ -205,6 +208,7 @@ export function MarkdownEditor({
             ...searchKeymap,
             indentWithTab,
           ]),
+          preview.current.of([]),
           wikilinkHighlighter,
           tagHighlighter,
           imagePreview,
@@ -267,6 +271,12 @@ export function MarkdownEditor({
       ),
     });
   }, [spellcheck]);
+
+  useEffect(() => {
+    view.current?.dispatch({
+      effects: preview.current.reconfigure(livePreviewOn ? livePreview : []),
+    });
+  }, [livePreviewOn]);
 
   useEffect(() => {
     let current = true;
@@ -653,6 +663,11 @@ const editorTheme = EditorView.theme({
     margin: "0 0.3em 0 0",
     verticalAlign: "middle",
     cursor: "pointer",
+  },
+  ".cm-live-link": {
+    color: "var(--accent)",
+    textDecoration: "underline",
+    textUnderlineOffset: "2px",
   },
   ".cm-task-done": { color: "var(--muted)", textDecoration: "line-through" },
   ".cm-tooltip": {

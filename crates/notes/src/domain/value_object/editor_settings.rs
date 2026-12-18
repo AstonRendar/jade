@@ -5,6 +5,7 @@ use super::Data;
 pub struct EditorSettings {
     spellcheck: bool,
     vim_mode: bool,
+    live_preview: bool,
 }
 
 /// One editor option, named as in `.obsidian/app.json`.
@@ -12,6 +13,7 @@ pub struct EditorSettings {
 pub enum EditorSetting {
     Spellcheck,
     VimMode,
+    LivePreview,
 }
 
 impl EditorSettings {
@@ -19,6 +21,7 @@ impl EditorSettings {
         Self {
             spellcheck: flag(settings, EditorSetting::Spellcheck).unwrap_or(true),
             vim_mode: flag(settings, EditorSetting::VimMode).unwrap_or(false),
+            live_preview: flag(settings, EditorSetting::LivePreview).unwrap_or(true),
         }
     }
 
@@ -29,6 +32,10 @@ impl EditorSettings {
     pub fn vim_mode(&self) -> bool {
         self.vim_mode
     }
+
+    pub fn live_preview(&self) -> bool {
+        self.live_preview
+    }
 }
 
 impl EditorSetting {
@@ -36,6 +43,7 @@ impl EditorSetting {
         match key {
             "spellcheck" => Some(Self::Spellcheck),
             "vimMode" => Some(Self::VimMode),
+            "livePreview" => Some(Self::LivePreview),
             _ => None,
         }
     }
@@ -44,6 +52,7 @@ impl EditorSetting {
         match self {
             Self::Spellcheck => "spellcheck",
             Self::VimMode => "vimMode",
+            Self::LivePreview => "livePreview",
         }
     }
 }

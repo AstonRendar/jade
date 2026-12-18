@@ -159,7 +159,8 @@
     "propertiesSource": "Codi font",
     "spellcheck": "Corrector ortogràfic",
     "vimMode": "Dreceres de Vim",
-    "save": "Desar"
+    "save": "Desar",
+    "livePreview": "Vista en viu"
   },
   "filesAndLinks": {
     "title": "Fitxers i enllaços",
@@ -368,7 +369,8 @@
     "randomNote": "Obre una nota aleatòria",
     "uniqueNote": "Crea una nota única",
     "splitRight": "Divideix a la dreta",
-    "splitDown": "Divideix cap avall"
+    "splitDown": "Divideix cap avall",
+    "toggleSource": "Alterna la vista en viu i el mode font"
   },
   "footnotes": {
     "title": "Notes al peu",

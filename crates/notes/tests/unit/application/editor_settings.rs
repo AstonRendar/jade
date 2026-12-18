@@ -18,20 +18,33 @@ fn reads_the_editor_settings_with_obsidian_defaults() {
     let documents = ["custom", "malformed", "missing"];
 
     // Act
-    let settings: Vec<(bool, bool)> = documents
+    let settings: Vec<(bool, bool, bool)> = documents
         .iter()
         .map(|document| {
             ReadEditorSettings::new(given_the_settings(document), given_the_documents())
                 .execute(ReadEditorSettingsRequest {
                     vault_root: VAULT.to_string(),
                 })
-                .map(|settings: EditorSettings| (settings.spellcheck(), settings.vim_mode()))
+                .map(|settings: EditorSettings| {
+                    (
+                        settings.spellcheck(),
+                        settings.vim_mode(),
+                        settings.live_preview(),
+                    )
+                })
                 .expect("settings are read")
         })
         .collect();
 
     // Assert
-    assert_eq!(settings, vec![(false, true), (true, false), (true, false)]);
+    assert_eq!(
+        settings,
+        vec![
+            (false, true, false),
+            (true, false, true),
+            (true, false, true)
+        ]
+    );
 }
 
 #[test]
@@ -48,7 +61,7 @@ fn sets_an_editor_setting_keeping_the_other_settings() {
     assert_eq!(result, Ok(()));
     assert_eq!(
         written.lock().expect("lock").as_str(),
-        "{\n  \"spellcheck\": true,\n  \"vimMode\": true,\n  \"attachmentFolderPath\": \"./\"\n}\n"
+        "{\n  \"spellcheck\": true,\n  \"vimMode\": true,\n  \"livePreview\": false,\n  \"attachmentFolderPath\": \"./\"\n}\n"
     );
 }
 
@@ -106,6 +119,7 @@ fn given_the_documents() -> MockDataFormat {
         "custom" => Ok(Data::Map(vec![
             ("spellcheck".to_string(), Data::Boolean(false)),
             ("vimMode".to_string(), Data::Boolean(true)),
+            ("livePreview".to_string(), Data::Boolean(false)),
             (
                 "attachmentFolderPath".to_string(),
                 Data::Text("./".to_string()),

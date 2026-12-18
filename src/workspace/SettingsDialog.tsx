@@ -45,8 +45,10 @@ export function SettingsDialog({
   const [display, setDisplay] = useState(savedDisplay);
   const savedSpellcheck = useEditorSettings((state) => state.spellcheck);
   const savedVimMode = useEditorSettings((state) => state.vimMode);
+  const savedLivePreview = useEditorSettings((state) => state.livePreview);
   const [spellcheck, setSpellcheck] = useState(savedSpellcheck);
   const [vimMode, setVimMode] = useState(savedVimMode);
+  const [livePreview, setLivePreview] = useState(savedLivePreview);
 
   useEffect(() => {
     void reportingErrors(async () =>
@@ -71,6 +73,9 @@ export function SettingsDialog({
       }
       if (vaultOpen && vimMode !== savedVimMode) {
         await useEditorSettings.getState().change("vimMode", vimMode);
+      }
+      if (vaultOpen && livePreview !== savedLivePreview) {
+        await useEditorSettings.getState().change("livePreview", livePreview);
       }
       if (token.trim() !== "") {
         await syncGateway.storeAccessToken(token.trim());
@@ -199,6 +204,14 @@ export function SettingsDialog({
                 onChange={(event) => setVimMode(event.target.checked)}
               />
               {t("settings.vimMode")}
+            </label>
+            <label className={styles.check}>
+              <input
+                type="checkbox"
+                checked={livePreview}
+                onChange={(event) => setLivePreview(event.target.checked)}
+              />
+              {t("settings.livePreview")}
             </label>
             {onHotkeys && (
               <button
