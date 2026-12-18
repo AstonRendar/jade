@@ -5,7 +5,7 @@ import {
   WidgetType,
   type DecorationSet,
 } from "@codemirror/view";
-import { imageEmbedsIn } from "../images/imageFiles";
+import { imageEmbedsIn, isExternal, resizedEmbed } from "../images/imageFiles";
 
 type Urls = Record<string, string | null>;
 
@@ -41,19 +41,61 @@ class ImageWidget extends WidgetType {
     return event.type !== "contextmenu";
   }
 
-  toDOM(): HTMLElement {
+  toDOM(view: EditorView): HTMLElement {
     const wrapper = document.createElement("div");
     wrapper.className = "cm-image";
     wrapper.dataset.target = this.target;
+    const frame = document.createElement("span");
+    frame.className = "cm-image-frame";
     const image = document.createElement("img");
     image.src = this.url;
     image.alt = "";
     if (this.width) {
       image.width = this.width;
     }
-    wrapper.append(image);
+    frame.append(image);
+    if (!isExternal(this.target)) {
+      const handle = document.createElement("span");
+      handle.className = "cm-image-handle";
+      handle.addEventListener("pointerdown", (event) =>
+        resize(event, view, wrapper, image, this.target),
+      );
+      frame.append(handle);
+    }
+    wrapper.append(frame);
     return wrapper;
   }
+}
+
+const MIN_WIDTH = 16;
+
+function resize(
+  start: PointerEvent,
+  view: EditorView,
+  wrapper: HTMLElement,
+  image: HTMLImageElement,
+  target: string,
+) {
+  start.preventDefault();
+  const initial = image.getBoundingClientRect().width || image.width;
+  const widthAt = (event: PointerEvent) =>
+    Math.max(MIN_WIDTH, initial + event.clientX - start.clientX);
+  const move = (event: PointerEvent) => {
+    image.style.width = `${widthAt(event)}px`;
+  };
+  const end = (event: PointerEvent) => {
+    window.removeEventListener("pointermove", move);
+    image.style.width = "";
+    const line = view.state.doc.lineAt(view.posAtDOM(wrapper));
+    const text = resizedEmbed(line.text, target, widthAt(event));
+    if (text !== null && text !== line.text) {
+      view.dispatch({
+        changes: { from: line.from, to: line.to, insert: text },
+      });
+    }
+  };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", end, { once: true });
 }
 
 function widgets(state: EditorState): DecorationSet {

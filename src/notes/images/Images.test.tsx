@@ -200,6 +200,28 @@ describe("images", () => {
     expect(useAttachmentQueue.getState().files).toEqual([]);
   });
 
+  it("resizes an image by dragging its corner", async () => {
+    // Arrange
+    note = "# Torre\n![[torre.png|200]]\n";
+    await useEditor.getState().load("Lore/Torre.md");
+    await renderWithI18n(<NoteView />);
+    const handle = await waitFor(() => {
+      const found = document.querySelector(".cm-image-handle");
+      expect(found).not.toBeNull();
+      return found as HTMLElement;
+    });
+
+    // Act
+    fireEvent.pointerDown(handle, { clientX: 100 });
+    fireEvent.pointerMove(window, { clientX: 160 });
+    fireEvent.pointerUp(window, { clientX: 180 });
+
+    // Assert
+    await waitFor(() =>
+      expect(useEditor.getState().draft).toBe("# Torre\n![[torre.png|280]]\n"),
+    );
+  });
+
   it("offers to open, copy, rename and delete an image from its context menu", async () => {
     // Arrange
     note = "# Torre\n![[torre.png]]\n";

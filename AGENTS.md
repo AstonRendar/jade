@@ -451,6 +451,8 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
 - Icons are inline SVGs in `shared/ui/Icon.tsx`, not emoji. The window has
   `dragDropEnabled: false` so files dropped from the system reach the editor's HTML drop
   events instead of Tauri's native handler.
+- Images in the editor show below their line; dragging the corner of a vault image's frame
+  (`.cm-image-handle`) sets its width in the embed (`![[image.png|300]]`, `resizedEmbed`).
 - Editor context menu (mouse only; touch keeps the system's selection menu): cut, copy,
   paste (images in the clipboard become attachments), insert image or template, and on
   an embedded image open, show in file tree (`useTreeReveal` opens its folders), copy link,
