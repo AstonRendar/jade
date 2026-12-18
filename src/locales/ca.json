@@ -316,7 +316,8 @@
     "splitRight": "Divideix a la dreta",
     "splitDown": "Divideix cap avall",
     "stack": "Apila les pestanyes",
-    "unstack": "Desapila les pestanyes"
+    "unstack": "Desapila les pestanyes",
+    "moveToNewWindow": "Mou a una finestra nova"
   },
   "search": {
     "title": "Cerca",

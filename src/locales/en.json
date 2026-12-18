@@ -316,7 +316,8 @@
     "splitRight": "Split right",
     "splitDown": "Split down",
     "stack": "Stack tabs",
-    "unstack": "Unstack tabs"
+    "unstack": "Unstack tabs",
+    "moveToNewWindow": "Move to new window"
   },
   "search": {
     "title": "Search",

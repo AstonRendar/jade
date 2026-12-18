@@ -162,8 +162,16 @@ export function AppShell() {
     openWorkspaces: () => setOverlay({ kind: "workspaces" }),
     create: (kind) => setOverlay({ kind, folder: null }),
   };
-  const commands = shellCommands(actions, selectedNote !== null, canPrint);
-  const allCommands = shellCommands(actions, true, canPrint);
+  const canOpenWindows = usePlatform(
+    (state) => state.capabilities?.canOpenWindows ?? false,
+  );
+  const commands = shellCommands(
+    actions,
+    selectedNote !== null,
+    canPrint,
+    canOpenWindows,
+  );
+  const allCommands = shellCommands(actions, true, canPrint, canOpenWindows);
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
       const hotkey = hotkeyOf(event);

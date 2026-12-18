@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{self, Sender};
 use std::sync::Mutex;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde::Serialize;
 use ts_rs::TS;
@@ -24,14 +24,19 @@ pub struct FlushCoordinator {
 }
 
 impl FlushCoordinator {
-    pub fn request(&self, announce: impl FnOnce(u64), timeout: Duration) -> bool {
+    /// Announces a request and waits until each of `windows` editors acknowledges it.
+    pub fn request(&self, announce: impl FnOnce(u64), windows: usize, timeout: Duration) -> bool {
         let id = self.next_id.fetch_add(1, Ordering::Relaxed);
         let (sender, receiver) = mpsc::channel();
         if let Ok(mut pending) = self.pending.lock() {
             pending.insert(id, sender);
         }
         announce(id);
-        let acknowledged = receiver.recv_timeout(timeout).is_ok();
+        let deadline = Instant::now() + timeout;
+        let acknowledged = (0..windows.max(1)).all(|_| {
+            let left = deadline.saturating_duration_since(Instant::now());
+            receiver.recv_timeout(left).is_ok()
+        });
         if let Ok(mut pending) = self.pending.lock() {
             pending.remove(&id);
         }
@@ -39,7 +44,12 @@ impl FlushCoordinator {
     }
 
     pub fn acknowledge(&self, id: u64) {
-        if let Some(sender) = self.pending.lock().ok().and_then(|mut p| p.remove(&id)) {
+        let sender = self
+            .pending
+            .lock()
+            .ok()
+            .and_then(|pending| pending.get(&id).cloned());
+        if let Some(sender) = sender {
             let _ = sender.send(());
         }
     }

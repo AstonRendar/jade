@@ -8,6 +8,7 @@ import { createUniqueNote, openDailyNote } from "../notes/ui/datedNote";
 import { openRandomNote } from "../notes/ui/randomNote";
 import { reportingErrors } from "../shared/ui/notificationStore";
 import { useSync } from "../sync/store/syncStore";
+import { moveToNewWindow } from "./popout";
 
 export type Command = {
   id: string;
@@ -53,6 +54,7 @@ export function shellCommands(
   actions: ShellActions,
   noteOpen: boolean,
   canPrint = false,
+  canOpenWindows = false,
 ): Command[] {
   const commands: Command[] = [
     {
@@ -262,6 +264,18 @@ export function shellCommands(
         run: () => useEditorCommands.getState().request("record"),
       },
     );
+    if (canOpenWindows) {
+      commands.push({
+        id: "workspace:move-to-new-window",
+        label: "tabs.moveToNewWindow",
+        run: () => {
+          const selected = useVault.getState().selected;
+          if (selected !== null) {
+            void reportingErrors(() => moveToNewWindow(selected));
+          }
+        },
+      });
+    }
     if (canPrint) {
       commands.push({
         id: "workspace:export-pdf",
