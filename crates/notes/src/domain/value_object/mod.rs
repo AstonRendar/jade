@@ -1,3 +1,4 @@
+mod appearance;
 mod attachment_folder;
 mod calendar_date;
 mod data;
@@ -16,6 +17,7 @@ mod vault_path;
 mod vault_root;
 mod wiki_link;
 
+pub use appearance::{is_snippet_name, Appearance, InvalidAppearanceError};
 pub use attachment_folder::AttachmentFolder;
 pub use calendar_date::{CalendarDate, InvalidDateError};
 pub use data::Data;

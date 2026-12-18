@@ -1,3 +1,4 @@
+mod appearance;
 mod attachment_folder;
 mod excluded_files;
 mod expression;
