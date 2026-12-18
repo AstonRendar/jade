@@ -36,6 +36,7 @@ use jade_notes::application::open_dated_note::{
 };
 use jade_notes::application::open_vault::{OpenVault, OpenVaultRequest};
 use jade_notes::application::query_base::{BaseSource, QueryBase, QueryBaseRequest};
+use jade_notes::application::read_appearance::{ReadAppearance, ReadAppearanceRequest};
 use jade_notes::application::read_editor_settings::{
     ReadEditorSettings, ReadEditorSettingsRequest,
 };
@@ -50,6 +51,7 @@ use jade_notes::application::read_properties_display::{
     ReadPropertiesDisplay, ReadPropertiesDisplayRequest,
 };
 use jade_notes::application::read_snapshot::{ReadSnapshot, ReadSnapshotRequest};
+use jade_notes::application::read_snippet::{ReadSnippet, ReadSnippetRequest};
 use jade_notes::application::remove_bookmark::{RemoveBookmark, RemoveBookmarkRequest};
 use jade_notes::application::rename_entry::{RenameEntry, RenameEntryRequest};
 use jade_notes::application::rename_property::{RenameProperty, RenamePropertyRequest};
@@ -58,6 +60,7 @@ use jade_notes::application::resolve_links::{ResolveLinks, ResolveLinksRequest};
 use jade_notes::application::save_attachment::{SaveAttachment, SaveAttachmentRequest};
 use jade_notes::application::save_note::{SaveNote, SaveNoteRequest};
 use jade_notes::application::search_notes::{SearchNotes, SearchNotesRequest};
+use jade_notes::application::set_appearance::{SetAppearance, SetAppearanceRequest};
 use jade_notes::application::set_editor_setting::{SetEditorSetting, SetEditorSettingRequest};
 use jade_notes::application::set_files_and_links::{SetFilesAndLinks, SetFilesAndLinksRequest};
 use jade_notes::application::set_hotkeys::{SetHotkeys, SetHotkeysRequest};
@@ -102,12 +105,13 @@ use jade_sync::infrastructure::Git2VersionControl;
 
 use crate::errors::{ErrorCode, ErrorView};
 use crate::view_models::{
-    AttachmentView, BacklinkView, BaseTableView, BookmarkView, BranchListView, CommandHotkeysView,
-    EditorSettingsView, EmbeddedBaseView, EntryView, FilesAndLinksView, FollowedLinkView,
-    GraphView, HotkeyView, InsertedTemplateView, MentionView, NewBookmarkView, NotePropertiesView,
-    OutgoingMentionView, PreferencesView, PropertySummaryView, PropertyValueView, PropertyView,
-    RepositoryStatusView, ResolvedLinkView, RevisionView, SearchHitView, SearchOrderView,
-    SnapshotView, SyncReportView, TagView, TemplateInsertionView, VaultView, ViewEditView,
+    AppearanceView, AttachmentView, BacklinkView, BaseTableView, BookmarkView, BranchListView,
+    CommandHotkeysView, EditorSettingsView, EmbeddedBaseView, EntryView, FilesAndLinksView,
+    FollowedLinkView, GraphView, HotkeyView, InsertedTemplateView, MentionView, NewBookmarkView,
+    NotePropertiesView, OutgoingMentionView, PreferencesView, PropertySummaryView,
+    PropertyValueView, PropertyView, RepositoryStatusView, ResolvedLinkView, RevisionView,
+    SearchHitView, SearchOrderView, SnapshotView, SyncReportView, TagView, TemplateInsertionView,
+    VaultView, ViewEditView,
 };
 
 const HISTORY_LIMIT: usize = 100;
@@ -620,6 +624,39 @@ where
                     trash: settings.trash,
                 },
             )?,
+        )
+    }
+
+    pub fn appearance(&self) -> Result<AppearanceView, ErrorView> {
+        let settings = ReadAppearance::new(FsNoteRepository, YamlDataFormat).execute(
+            ReadAppearanceRequest {
+                vault_root: self.vault()?,
+            },
+        )?;
+        Ok(AppearanceView::from(settings))
+    }
+
+    pub fn set_appearance(&self, appearance: AppearanceView) -> Result<(), ErrorView> {
+        let _exclusive = self.exclusive()?;
+        Ok(
+            SetAppearance::new(FsNoteRepository, YamlDataFormat).execute(SetAppearanceRequest {
+                vault_root: self.vault()?,
+                font_size: appearance.font_size,
+                accent_color: appearance.accent_color,
+                text_font: appearance.text_font,
+                monospace_font: appearance.monospace_font,
+                interface_font: appearance.interface_font,
+                enabled_snippets: appearance.enabled_snippets,
+            })?,
+        )
+    }
+
+    pub fn read_snippet(&self, name: &str) -> Result<String, ErrorView> {
+        Ok(
+            ReadSnippet::new(FsNoteRepository).execute(ReadSnippetRequest {
+                vault_root: self.vault()?,
+                name: name.to_string(),
+            })?,
         )
     }
 

@@ -4,6 +4,7 @@ use jade_notes::application::list_properties::PropertySummary;
 use jade_notes::application::list_tags::TagSummary;
 use jade_notes::application::open_vault::VaultInfo;
 use jade_notes::application::query_base::QueryBaseResponse;
+use jade_notes::application::read_appearance::AppearanceSettings;
 use jade_notes::application::read_hotkeys::CommandHotkeys;
 use jade_notes::application::read_properties::NoteProperties;
 use jade_notes::application::resolve_files::ResolvedFile;
@@ -1019,6 +1020,35 @@ impl From<HotkeyView> for HotkeyRequest {
         Self {
             modifiers: view.modifiers,
             key: view.key,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct AppearanceView {
+    pub font_size: u32,
+    pub accent_color: String,
+    pub text_font: String,
+    pub monospace_font: String,
+    pub interface_font: String,
+    pub enabled_snippets: Vec<String>,
+    /// The CSS snippets in `.obsidian/snippets`; ignored when saving.
+    pub snippets: Vec<String>,
+}
+
+impl From<AppearanceSettings> for AppearanceView {
+    fn from(settings: AppearanceSettings) -> Self {
+        let appearance = settings.appearance;
+        Self {
+            font_size: appearance.font_size(),
+            accent_color: appearance.accent_color().unwrap_or_default().to_string(),
+            text_font: appearance.text_font().to_string(),
+            monospace_font: appearance.monospace_font().to_string(),
+            interface_font: appearance.interface_font().to_string(),
+            enabled_snippets: appearance.enabled_snippets().to_vec(),
+            snippets: settings.snippets,
         }
     }
 }

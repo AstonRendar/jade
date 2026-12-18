@@ -6,7 +6,7 @@ use tauri::{AppHandle, State};
 use super::{blocking, expose_vault_files, percent_decode, AppJade};
 use crate::errors::ErrorView;
 use crate::view_models::{
-    AttachmentView, BacklinkView, BaseTableView, BookmarkView, CommandHotkeysView,
+    AppearanceView, AttachmentView, BacklinkView, BaseTableView, BookmarkView, CommandHotkeysView,
     EditorSettingsView, EmbeddedBaseView, EntryView, FilesAndLinksView, FollowedLinkView,
     GraphView, HotkeyView, InsertedTemplateView, MentionView, NewBookmarkView, NotePropertiesView,
     OutgoingMentionView, PreferencesView, PropertySummaryView, PropertyValueView, PropertyView,
@@ -244,6 +244,29 @@ pub async fn notes_set_editor_setting(
     enabled: bool,
 ) -> Result<(), ErrorView> {
     blocking(&jade, move |jade| jade.set_editor_setting(&key, enabled)).await
+}
+
+#[tauri::command]
+pub async fn notes_get_appearance(
+    jade: State<'_, Arc<AppJade>>,
+) -> Result<AppearanceView, ErrorView> {
+    blocking(&jade, move |jade| jade.appearance()).await
+}
+
+#[tauri::command]
+pub async fn notes_set_appearance(
+    jade: State<'_, Arc<AppJade>>,
+    appearance: AppearanceView,
+) -> Result<(), ErrorView> {
+    blocking(&jade, move |jade| jade.set_appearance(appearance)).await
+}
+
+#[tauri::command]
+pub async fn notes_read_snippet(
+    jade: State<'_, Arc<AppJade>>,
+    name: String,
+) -> Result<String, ErrorView> {
+    blocking(&jade, move |jade| jade.read_snippet(&name)).await
 }
 
 #[tauri::command]
