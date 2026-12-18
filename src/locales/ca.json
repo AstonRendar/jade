@@ -382,6 +382,7 @@
     "uniqueNote": "Crea una nota única",
     "splitRight": "Divideix a la dreta",
     "splitDown": "Divideix cap avall",
+    "manageWorkspaces": "Gestiona els espais de treball",
     "toggleSource": "Alterna la vista en viu i el mode font"
   },
   "footnotes": {
@@ -467,5 +468,15 @@
   },
   "panes": {
     "pane": "Panell"
+  },
+  "workspaces": {
+    "title": "Gestiona els espais de treball",
+    "name": "Nom de l'espai de treball",
+    "save": "Desa",
+    "load": "Carrega",
+    "remove": "Elimina",
+    "delete": "Elimina l'espai de treball {{name}}",
+    "empty": "Encara no hi ha espais de treball desats.",
+    "active": "actiu"
   }
 }

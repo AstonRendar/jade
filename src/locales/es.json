@@ -382,6 +382,7 @@
     "uniqueNote": "Crear nota única",
     "splitRight": "Dividir a la derecha",
     "splitDown": "Dividir hacia abajo",
+    "manageWorkspaces": "Gestionar espacios de trabajo",
     "toggleSource": "Alternar vista en vivo y modo fuente"
   },
   "footnotes": {
@@ -467,5 +468,15 @@
   },
   "panes": {
     "pane": "Panel"
+  },
+  "workspaces": {
+    "title": "Gestionar espacios de trabajo",
+    "name": "Nombre del espacio de trabajo",
+    "save": "Guardar",
+    "load": "Cargar",
+    "remove": "Eliminar",
+    "delete": "Eliminar el espacio de trabajo {{name}}",
+    "empty": "Aún no hay espacios de trabajo guardados.",
+    "active": "activo"
   }
 }

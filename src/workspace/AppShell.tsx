@@ -43,6 +43,7 @@ import { GraphDialog } from "../notes/graph/GraphDialog";
 import { FileRecoveryDialog } from "../notes/recovery/FileRecoveryDialog";
 import { SidePanel } from "./SidePanel";
 import { Icon } from "../shared/ui/Icon";
+import { WorkspacesDialog } from "./WorkspacesDialog";
 
 type Overlay =
   | {
@@ -56,7 +57,8 @@ type Overlay =
         | "hotkeys"
         | "filesAndLinks"
         | "appearance"
-        | "recovery";
+        | "recovery"
+        | "workspaces";
     }
   | { kind: "newNote" | "newFolder" | "newBase"; folder: null };
 
@@ -175,6 +177,7 @@ export function AppShell() {
     mergeNote: () => setOverlay({ kind: "merge" }),
     openGraph: () => setOverlay({ kind: "graph" }),
     openFileRecovery: () => setOverlay({ kind: "recovery" }),
+    openWorkspaces: () => setOverlay({ kind: "workspaces" }),
     create: (kind) => setOverlay({ kind, folder: null }),
   };
   const commands = shellCommands(actions, selectedNote !== null, canPrint);
@@ -329,6 +332,9 @@ export function AppShell() {
       )}
       {overlay?.kind === "appearance" && (
         <AppearanceDialog onClose={closeOverlay} />
+      )}
+      {overlay?.kind === "workspaces" && (
+        <WorkspacesDialog onClose={closeOverlay} />
       )}
       {overlay?.kind === "recovery" && (
         <FileRecoveryDialog onClose={closeOverlay} />

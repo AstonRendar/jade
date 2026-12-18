@@ -14,3 +14,4 @@ mod search_steps;
 mod snapshot_steps;
 mod template_steps;
 mod vault_steps;
+mod workspace_steps;

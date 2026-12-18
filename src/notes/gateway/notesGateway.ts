@@ -35,6 +35,8 @@ import type { SyncReportView } from "../../shared/bindings/SyncReportView";
 import type { TagView } from "../../shared/bindings/TagView";
 import type { VaultView } from "../../shared/bindings/VaultView";
 import { call } from "../../shared/gateway/call";
+import type { WorkspaceLayoutView } from "../../shared/bindings/WorkspaceLayoutView";
+import type { WorkspaceListView } from "../../shared/bindings/WorkspaceListView";
 
 export const notesGateway = {
   openVault: (path: string) => call<VaultView>("notes_open_vault", { path }),
@@ -89,6 +91,13 @@ export const notesGateway = {
     call<ResolvedLinkView[]>("notes_resolve_links", { targets, from }),
   resolveFiles: (targets: string[], from: string | null = null) =>
     call<ResolvedLinkView[]>("notes_resolve_files", { targets, from }),
+  listWorkspaces: () => call<WorkspaceListView>("notes_list_workspaces"),
+  saveWorkspace: (name: string, layout: WorkspaceLayoutView) =>
+    call<null>("notes_save_workspace", { name, layout }),
+  loadWorkspace: (name: string) =>
+    call<WorkspaceLayoutView>("notes_load_workspace", { name }),
+  deleteWorkspace: (name: string) =>
+    call<null>("notes_delete_workspace", { name }),
   listOutgoingLinks: (from: string, text: string) =>
     call<ResolvedLinkView[]>("notes_list_outgoing_links", { from, text }),
   writeLink: (from: string, target: string, embed = false) =>
