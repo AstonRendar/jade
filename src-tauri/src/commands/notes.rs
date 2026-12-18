@@ -11,7 +11,7 @@ use crate::view_models::{
     GraphView, HotkeyView, InsertedTemplateView, MentionView, NewBookmarkView, NotePropertiesView,
     OutgoingMentionView, PreferencesView, PropertySummaryView, PropertyValueView, PropertyView,
     ResolvedLinkView, SearchHitView, SearchOrderView, SnapshotView, TagView, TemplateInsertionView,
-    VaultView, ViewEditView,
+    VaultView, ViewEditView, WorkspaceLayoutView, WorkspaceListView,
 };
 use crate::watcher::VaultWatcher;
 
@@ -152,6 +152,38 @@ pub async fn notes_write_properties(
 #[tauri::command]
 pub async fn notes_list_tags(jade: State<'_, Arc<AppJade>>) -> Result<Vec<TagView>, ErrorView> {
     blocking(&jade, |jade| jade.list_tags()).await
+}
+
+#[tauri::command]
+pub async fn notes_list_workspaces(
+    jade: State<'_, Arc<AppJade>>,
+) -> Result<WorkspaceListView, ErrorView> {
+    blocking(&jade, |jade| jade.list_workspaces()).await
+}
+
+#[tauri::command]
+pub async fn notes_save_workspace(
+    jade: State<'_, Arc<AppJade>>,
+    name: String,
+    layout: WorkspaceLayoutView,
+) -> Result<(), ErrorView> {
+    blocking(&jade, move |jade| jade.save_workspace(name, layout)).await
+}
+
+#[tauri::command]
+pub async fn notes_load_workspace(
+    jade: State<'_, Arc<AppJade>>,
+    name: String,
+) -> Result<WorkspaceLayoutView, ErrorView> {
+    blocking(&jade, move |jade| jade.load_workspace(name)).await
+}
+
+#[tauri::command]
+pub async fn notes_delete_workspace(
+    jade: State<'_, Arc<AppJade>>,
+    name: String,
+) -> Result<(), ErrorView> {
+    blocking(&jade, move |jade| jade.delete_workspace(name)).await
 }
 
 #[tauri::command]
