@@ -2,12 +2,4 @@
 import type { FilterSettingsView } from "./FilterSettingsView";
 import type { SortSettingView } from "./SortSettingView";
 
-export type ViewSettingsView = {
-  kind: string;
-  name: string;
-  order: Array<string>;
-  sort: Array<SortSettingView>;
-  filters: FilterSettingsView;
-  groupBy: SortSettingView | null;
-  limit: number | null;
-};
+export type ViewSettingsView = { kind: string, name: string, order: Array<string>, sort: Array<SortSettingView>, filters: FilterSettingsView, groupBy: SortSettingView | null, limit: number | null, };

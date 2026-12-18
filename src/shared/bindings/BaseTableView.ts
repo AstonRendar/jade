@@ -6,14 +6,4 @@ import type { BaseSummaryView } from "./BaseSummaryView";
 import type { BaseViewSummaryView } from "./BaseViewSummaryView";
 import type { ViewSettingsView } from "./ViewSettingsView";
 
-export type BaseTableView = {
-  views: Array<BaseViewSummaryView>;
-  view: number;
-  settings: ViewSettingsView;
-  columns: Array<BaseColumnView>;
-  groupBy: string | null;
-  rows: Array<BaseRowView>;
-  summaries: Array<BaseSummaryView | null>;
-  cards: BaseCardsView;
-  total: number;
-};
+export type BaseTableView = { views: Array<BaseViewSummaryView>, view: number, settings: ViewSettingsView, columns: Array<BaseColumnView>, groupBy: string | null, rows: Array<BaseRowView>, summaries: Array<BaseSummaryView | null>, cards: BaseCardsView, total: number, };
