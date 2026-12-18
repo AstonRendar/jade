@@ -6,7 +6,7 @@ use tauri::{AppHandle, State};
 use super::{blocking, expose_vault_files, percent_decode, AppJade};
 use crate::errors::ErrorView;
 use crate::view_models::{
-    AttachmentView, BacklinkView, BaseTableView, BookmarkView, CommandHotkeysView,
+    AttachmentView, BacklinkView, BaseTableView, BookmarkView, CanvasView, CommandHotkeysView,
     EditorSettingsView, EmbeddedBaseView, EntryView, FilesAndLinksView, FollowedLinkView,
     GraphView, HotkeyView, InsertedTemplateView, MentionView, NewBookmarkView, NotePropertiesView,
     OutgoingMentionView, PreferencesView, PropertySummaryView, PropertyValueView, PropertyView,
@@ -65,6 +65,32 @@ pub async fn notes_save_note(
     content: String,
 ) -> Result<(), ErrorView> {
     blocking(&jade, move |jade| jade.save_note(&path, &content)).await
+}
+
+#[tauri::command]
+pub async fn notes_create_canvas(
+    jade: State<'_, Arc<AppJade>>,
+    folder: Option<String>,
+    name: String,
+) -> Result<String, ErrorView> {
+    blocking(&jade, move |jade| jade.create_canvas(folder, &name)).await
+}
+
+#[tauri::command]
+pub async fn notes_read_canvas(
+    jade: State<'_, Arc<AppJade>>,
+    path: String,
+) -> Result<CanvasView, ErrorView> {
+    blocking(&jade, move |jade| jade.read_canvas(&path)).await
+}
+
+#[tauri::command]
+pub async fn notes_save_canvas(
+    jade: State<'_, Arc<AppJade>>,
+    path: String,
+    canvas: CanvasView,
+) -> Result<(), ErrorView> {
+    blocking(&jade, move |jade| jade.save_canvas(&path, canvas)).await
 }
 
 #[tauri::command]
