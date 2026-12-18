@@ -638,6 +638,21 @@ describe("NoteView", () => {
     expect(content).toHaveAttribute("spellcheck", "false");
   });
 
+  it("hides the syntax of the lines not being edited until live preview is off", async () => {
+    // Arrange
+    await renderNote("ideas.md");
+    const content = document.querySelector(".cm-content") as HTMLElement;
+    const livePreview = content.textContent;
+
+    // Act
+    useEditorSettings.setState({ livePreview: false });
+
+    // Assert
+    expect(livePreview).toContain("# Ideas");
+    expect(livePreview).toContain("See Plan.");
+    await waitFor(() => expect(content).toHaveTextContent("See [[Plan]]."));
+  });
+
   async function renderNote(path: string) {
     const i18n = await createI18n("en");
     useVault.setState({

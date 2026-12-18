@@ -159,7 +159,8 @@
     "propertiesSource": "Código fuente",
     "spellcheck": "Corrector ortográfico",
     "vimMode": "Atajos de Vim",
-    "save": "Guardar"
+    "save": "Guardar",
+    "livePreview": "Vista en vivo"
   },
   "filesAndLinks": {
     "title": "Archivos y enlaces",
@@ -369,7 +370,8 @@
     "uniqueNote": "Crear nota única",
     "splitRight": "Dividir a la derecha",
     "splitDown": "Dividir hacia abajo",
-    "manageWorkspaces": "Gestionar espacios de trabajo"
+    "manageWorkspaces": "Gestionar espacios de trabajo",
+    "toggleSource": "Alternar vista en vivo y modo fuente"
   },
   "footnotes": {
     "title": "Notas al pie",

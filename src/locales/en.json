@@ -159,7 +159,8 @@
     "propertiesSource": "Source",
     "spellcheck": "Spellcheck",
     "vimMode": "Vim key bindings",
-    "save": "Save"
+    "save": "Save",
+    "livePreview": "Live preview"
   },
   "filesAndLinks": {
     "title": "Files and links",
@@ -369,7 +370,8 @@
     "uniqueNote": "Create new unique note",
     "splitRight": "Split right",
     "splitDown": "Split down",
-    "manageWorkspaces": "Manage workspaces"
+    "manageWorkspaces": "Manage workspaces",
+    "toggleSource": "Toggle live preview and source mode"
   },
   "footnotes": {
     "title": "Footnotes",

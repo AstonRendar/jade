@@ -19,6 +19,16 @@ fn the_editor_setting_is_turned(world: &mut NotesWorld, key: String, state: Stri
         .expect("the setting is changed");
 }
 
+#[then(expr = "live preview is {string}")]
+fn live_preview_is(world: &mut NotesWorld, state: String) {
+    let settings = ReadEditorSettings::new(FsNoteRepository, YamlDataFormat)
+        .execute(ReadEditorSettingsRequest {
+            vault_root: world.root(),
+        })
+        .expect("the settings are read");
+    assert_eq!(settings.live_preview(), state == "on");
+}
+
 #[then(expr = "spellcheck is {string} and Vim keys are {string}")]
 fn the_editor_settings_are(world: &mut NotesWorld, spellcheck: String, vim: String) {
     let settings = ReadEditorSettings::new(FsNoteRepository, YamlDataFormat)
