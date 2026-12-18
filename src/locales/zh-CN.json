@@ -159,7 +159,8 @@
     "propertiesSource": "源码",
     "spellcheck": "拼写检查",
     "vimMode": "Vim 键位",
-    "save": "保存"
+    "save": "保存",
+    "livePreview": "实时预览"
   },
   "filesAndLinks": {
     "title": "文件与链接",
@@ -368,7 +369,8 @@
     "randomNote": "打开随机笔记",
     "uniqueNote": "创建唯一笔记",
     "splitRight": "向右拆分",
-    "splitDown": "向下拆分"
+    "splitDown": "向下拆分",
+    "toggleSource": "切换实时预览和源码模式"
   },
   "footnotes": {
     "title": "脚注",

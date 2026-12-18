@@ -2,6 +2,7 @@ import {
   useEditorCommands,
   type EditorCommand,
 } from "../notes/store/editorCommandStore";
+import { useEditorSettings } from "../notes/store/editorSettingsStore";
 import { useVault } from "../notes/store/vaultStore";
 import { createUniqueNote, openDailyNote } from "../notes/ui/datedNote";
 import { openRandomNote } from "../notes/ui/randomNote";
@@ -196,6 +197,14 @@ export function shellCommands(
         label,
         run: () => useEditorCommands.getState().request(command),
       })),
+      {
+        id: "editor:toggle-source",
+        label: "commands.toggleSource",
+        run: () => {
+          const { livePreview, change } = useEditorSettings.getState();
+          void reportingErrors(() => change("livePreview", !livePreview));
+        },
+      },
       {
         id: "editor:toggle-fold",
         label: "editor.folding.toggle",

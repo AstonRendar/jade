@@ -2,7 +2,7 @@ import { create } from "zustand";
 import type { EditorSettingsView } from "../../shared/bindings/EditorSettingsView";
 import { notesGateway } from "../gateway/notesGateway";
 
-export type EditorSettingKey = "spellcheck" | "vimMode";
+export type EditorSettingKey = "spellcheck" | "vimMode" | "livePreview";
 
 type EditorSettingsState = EditorSettingsView & {
   load: () => Promise<void>;
@@ -12,6 +12,7 @@ type EditorSettingsState = EditorSettingsView & {
 export const useEditorSettings = create<EditorSettingsState>((set) => ({
   spellcheck: true,
   vimMode: false,
+  livePreview: true,
   load: async () => set(await notesGateway.getEditorSettings()),
   change: async (key, enabled) => {
     await notesGateway.setEditorSetting(key, enabled);

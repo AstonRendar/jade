@@ -852,7 +852,7 @@ describe("navigation, history, sync and settings", () => {
       case "notes_get_properties_display":
         return "visible";
       case "notes_get_editor_settings":
-        return { spellcheck: true, vimMode: false };
+        return { spellcheck: true, vimMode: false, livePreview: true };
       case "notes_get_hotkeys":
         return [];
       case "notes_get_files_and_links":
