@@ -26,7 +26,10 @@ pub fn run() {
     let result = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_deep_link::init())
         .setup(|app| {
+            #[cfg(any(target_os = "linux", windows))]
+            register_jade_links(app);
             #[cfg(target_os = "android")]
             jade_sync::infrastructure::SystemCertificates::trust_android_store();
             let preferences_file = app.path().app_config_dir()?.join(PREFERENCES_FILE);
@@ -125,5 +128,13 @@ pub fn run() {
     if let Err(error) = result {
         eprintln!("Jade failed to start: {error}");
         std::process::exit(1);
+    }
+}
+
+#[cfg(any(target_os = "linux", windows))]
+fn register_jade_links(app: &tauri::App) {
+    use tauri_plugin_deep_link::DeepLinkExt;
+    if let Err(error) = app.deep_link().register_all() {
+        eprintln!("jade:// links not registered: {error}");
     }
 }
