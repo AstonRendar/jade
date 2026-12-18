@@ -39,7 +39,11 @@ fn reads_the_editor_settings_with_obsidian_defaults() {
     // Assert
     assert_eq!(
         settings,
-        vec![(false, true, false), (true, false, true), (true, false, true)]
+        vec![
+            (false, true, false),
+            (true, false, true),
+            (true, false, true)
+        ]
     );
 }
 
