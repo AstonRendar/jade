@@ -293,7 +293,8 @@
     "splitRight": "Dividir a la derecha",
     "splitDown": "Dividir hacia abajo",
     "stack": "Apilar pestañas",
-    "unstack": "Desapilar pestañas"
+    "unstack": "Desapilar pestañas",
+    "moveToNewWindow": "Mover a una ventana nueva"
   },
   "search": {
     "title": "Buscar",

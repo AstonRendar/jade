@@ -382,8 +382,8 @@ Wikilink parsing and resolution exist **only in Rust**. The frontend asks the co
 ### 4.7 Command contract and errors
 
 Tauri commands are named `<context>_<action>` in snake_case:
-- `app_capabilities` (`CapabilitiesView`: can the platform open any folder, where managed
-  vaults live);
+- `app_capabilities` (`CapabilitiesView`: can the platform open any folder, print and open more
+  windows, where managed vaults live);
 - `notes_get_properties_display`, `notes_set_properties_display` (`visible`, `hidden` or `source`);
 - `notes_get_editor_settings`, `notes_set_editor_setting` (`spellcheck`, `vimMode` or `livePreview`, on
   or off);
@@ -484,6 +484,12 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   `workspace:split-horizontal`); closing a pane's last tab closes the pane. A stacked pane shows
   all its tabs side by side, each with its title and its own editor. The layout is
   remembered per vault in `localStorage` (`jade:tabs:<vault>`) without the missing files.
+- Pop-out windows (desktop only, `canOpenWindows`): the tab menu's "Move to new window" and
+  `workspace:move-to-new-window` open the file in a `popout-*` window (`windowGateway`, capability
+  `core:webview:allow-create-webview-window`) that loads `index.html?vault=…&file=…`; `main.tsx`
+  renders `PopoutWorkspace` there: only the panes, following file changes and flush requests,
+  without remembering its tabs (`stopRememberingLayout`). Every window shares the core's open
+  vault and lock.
 - Workspaces (`workspaces:save-and-load`, `WorkspacesDialog`): save the open panes and tabs
   under a name (`savedLayout`), load one (`restoreLayout`, missing files left out) or delete it.
 - One editor per pane, or per tab in a stacked pane (`editorFor(editorKey(pane, tab))`): `useEditor`
@@ -596,9 +602,9 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
 Only one sync runs at a time. Note writes and sync share a lock so files are never
 written during checkout or merge.
 
-1. The core asks the editor to save pending edits: it emits `editor://flush-requested
-   { id }`, the editor saves and calls `editor_flush_completed(id)`, and the core waits
-   at most 2 s (`FlushCoordinator`) before continuing.
+1. The core asks the editors to save pending edits: it emits `editor://flush-requested
+   { id }` to every window, each one saves and calls `editor_flush_completed(id)`, and the core
+   waits for one answer per window, at most 2 s in all (`FlushCoordinator`), before continuing.
 2. Stage everything (respecting `.gitignore`, including deletions). If the tree differs
    from `HEAD`, commit with message `Sync from <device-name>`.
 3. Fetch `refs/heads/<branch>` from `origin` into `refs/remotes/origin/<branch>`.

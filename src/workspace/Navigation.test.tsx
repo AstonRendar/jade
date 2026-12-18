@@ -192,6 +192,7 @@ describe("navigation, history, sync and settings", () => {
       capabilities: {
         canOpenFolders: true,
         canPrint: true,
+        canOpenWindows: true,
         managedVaultsFolder: null,
       },
     });

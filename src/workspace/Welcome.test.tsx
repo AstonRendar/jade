@@ -12,11 +12,13 @@ type Call = { command: string; args: Record<string, unknown> };
 const DESKTOP: CapabilitiesView = {
   canOpenFolders: true,
   canPrint: true,
+  canOpenWindows: true,
   managedVaultsFolder: null,
 };
 const MOBILE: CapabilitiesView = {
   canOpenFolders: false,
   canPrint: false,
+  canOpenWindows: false,
   managedVaultsFolder: "/data/jade/vaults",
 };
 

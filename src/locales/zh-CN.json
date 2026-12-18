@@ -293,7 +293,8 @@
     "splitRight": "向右拆分",
     "splitDown": "向下拆分",
     "stack": "堆叠标签页",
-    "unstack": "取消堆叠标签页"
+    "unstack": "取消堆叠标签页",
+    "moveToNewWindow": "移动到新窗口"
   },
   "search": {
     "title": "搜索",
