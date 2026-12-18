@@ -7,7 +7,9 @@ import { applyTheme } from "../preferences/ui/applyTheme";
 import { resolveLocale } from "../shared/i18n";
 import { Notifications } from "../shared/ui/Notifications";
 import { reportingErrors } from "../shared/ui/notificationStore";
+import { deepLinkGateway } from "../shared/gateway/deepLinkGateway";
 import { AppShell } from "./AppShell";
+import { followJadeLink } from "./followJadeLink";
 import { usePlatform } from "./platformStore";
 import { WelcomeScreen } from "./WelcomeScreen";
 
@@ -21,6 +23,8 @@ export function Workspace({ i18n }: { i18n: i18n }) {
     void reportingErrors(() => usePlatform.getState().load());
   }, []);
 
+  useEffect(() => followJadeLinks(), []);
+
   useEffect(() => {
     void i18n.changeLanguage(locale ?? resolveLocale(navigator.languages));
   }, [i18n, locale]);
@@ -33,4 +37,27 @@ export function Workspace({ i18n }: { i18n: i18n }) {
       <Notifications />
     </I18nextProvider>
   );
+}
+
+function followJadeLinks(): () => void {
+  const follow = (urls: string[]) => {
+    for (const url of urls) {
+      void reportingErrors(() => followJadeLink(url));
+    }
+  };
+  let stop: (() => void) | null = null;
+  let stopped = false;
+  void reportingErrors(async () => {
+    const listening = await deepLinkGateway.listen(follow);
+    if (stopped) {
+      listening();
+    } else {
+      stop = listening;
+    }
+    follow(await deepLinkGateway.received());
+  });
+  return () => {
+    stopped = true;
+    stop?.();
+  };
 }

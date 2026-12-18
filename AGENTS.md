@@ -68,6 +68,7 @@ Pending work is tracked as GitHub issues, never as `TODO` comments in the code.
 | Device name | `gethostname` (infrastructure only: `DeviceInfo` adapter) |
 | System trash | `trash` (infrastructure only, desktop: `OsTrash` adapter) — decision of 2026-12-08 |
 | Native dialogs | `tauri-plugin-dialog` (folder picker) |
+| `jade://` links | `tauri-plugin-deep-link` (decision of 2026-12-07): the `jade` scheme on desktop and mobile, registered at startup on Linux and Windows |
 | Vault files in the WebView | Tauri's asset protocol (`protocol-asset`); the open vault is added to its scope when it is opened, created or cloned |
 | Errors | `thiserror` |
 | HTTP | `reqwest` (blocking, rustls) — only when an adapter needs HTTP (decision of 2026-11-22) |
@@ -552,6 +553,10 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   source); footnote references scroll to their definition.
 - Right-to-left text: each editor line (`perLineTextDirection`, `unicode-bidi: plaintext`)
   and each preview block takes the direction of its own text.
+- `jade://` links, like Obsidian's URIs: `jade://open?vault=<folder name>&file=<note>` (or
+  `path=<absolute vault path>`) and `jade://search?vault=…&query=…`. `deepLinkGateway` hands the
+  links the system opens to `followJadeLink`, which finds the vault (`findVault`: the open one,
+  then recent ones by folder name), opens it, then the note (`notes_resolve_files`) or the search.
 - Files and links (Settings → Files and links, `FilesAndLinksDialog`, `useFilesAndLinks`): the
   vault's new-note location, link format, wikilinks or Markdown links, attachment folder,
   excluded files (one filter per line) and where deleted files go.

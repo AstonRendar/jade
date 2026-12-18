@@ -108,6 +108,14 @@ make dev       # run the desktop app
 | `Cmd/Ctrl+S` | Synchronise now |
 | `Cmd/Ctrl+click` on a `[[link]]` | Follow the link (creates the note if missing) |
 
+## Links into Jade
+
+Other apps can open Jade with `jade://` links, like Obsidian's `obsidian://` ones:
+
+- `jade://open?vault=Notes&file=Projects/Plan` opens the note *Plan* of the vault in the
+  folder *Notes* (one Jade has opened before); `path=/full/path/to/vault` names it by path.
+- `jade://search?vault=Notes&query=tag:%23todo` searches it.
+
 ## Development
 
 | Command | What it does |
