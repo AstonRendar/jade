@@ -963,6 +963,7 @@ impl From<Snapshot> for SnapshotView {
 pub struct EditorSettingsView {
     pub spellcheck: bool,
     pub vim_mode: bool,
+    pub live_preview: bool,
 }
 
 impl From<EditorSettings> for EditorSettingsView {
@@ -970,6 +971,7 @@ impl From<EditorSettings> for EditorSettingsView {
         Self {
             spellcheck: settings.spellcheck(),
             vim_mode: settings.vim_mode(),
+            live_preview: settings.live_preview(),
         }
     }
 }
