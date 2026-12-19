@@ -75,10 +75,10 @@ A vault without a remote is still versioned locally and can be connected to one 
 | 1 | MVP on macOS: vault, editor, links, search, backlinks, history, sync | Done |
 | 2 | Ubuntu, link updates on rename | Done |
 | 3 | Android | Done |
-| 4 | Properties and Bases | In progress: properties, tables, cards, lists, boards, formulas, summaries, embedded bases and view settings are done; adding notes from a base, keyboard navigation and undo are left |
-| 5 | Editor: live preview, callouts, embeds, math, diagrams, footnotes | Started: callouts, highlights and comments, pasted or dropped attachments |
-| 6 | Knowledge views: graph, canvas, tags, outline, bookmarks, search operators | Started: tags view, bookmarks, canvas |
-| 7 | Workflow: tabs and panes, command palette, templates, daily notes, workspaces | Started: templates, daily notes, word count |
+| 4 | Properties and Bases | Done |
+| 5 | Editor: live preview, callouts, embeds, math, diagrams, footnotes | Done |
+| 6 | Knowledge views: graph, canvas, tags, outline, bookmarks, search operators | Done |
+| 7 | Workflow: tabs and panes, command palette, templates, daily notes, workspaces | Done |
 | 8 | Sign in with GitHub (per-repository access, expiring tokens) | Planned |
 | 9 | Windows | In progress: installers are built and tested in CI |
 | 10 | iOS | Planned |
