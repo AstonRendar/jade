@@ -3,6 +3,9 @@ import { useTranslation } from "react-i18next";
 import { create } from "zustand";
 import { useVault, type Pane } from "../notes/store/vaultStore";
 import { ContextMenu } from "../shared/ui/ContextMenu";
+import { reportingErrors } from "../shared/ui/notificationStore";
+import { usePlatform } from "./platformStore";
+import { moveToNewWindow } from "./popout";
 import styles from "./TabBar.module.css";
 
 const MIDDLE_BUTTON = 1;
@@ -18,6 +21,9 @@ const useDraggedTab = create<{ tab: DraggedTab | null }>(() => ({
 export function TabBar({ pane }: { pane: Pane }) {
   const { t } = useTranslation();
   const { tabs, selected } = pane;
+  const canOpenWindows = usePlatform(
+    (state) => state.capabilities?.canOpenWindows ?? false,
+  );
   const {
     select,
     closeTab,
@@ -121,6 +127,15 @@ export function TabBar({ pane }: { pane: Pane }) {
               label: t(pane.stacked ? "tabs.unstack" : "tabs.stack"),
               action: () => toggleStacked(pane.id),
             },
+            ...(canOpenWindows
+              ? [
+                  {
+                    label: t("tabs.moveToNewWindow"),
+                    action: () =>
+                      void reportingErrors(() => moveToNewWindow(menu.path)),
+                  },
+                ]
+              : []),
           ]}
           onClose={() => setMenu(null)}
         />

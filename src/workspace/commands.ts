@@ -8,6 +8,7 @@ import { createUniqueNote, openDailyNote } from "../notes/ui/datedNote";
 import { openRandomNote } from "../notes/ui/randomNote";
 import { reportingErrors } from "../shared/ui/notificationStore";
 import { useSync } from "../sync/store/syncStore";
+import { moveToNewWindow } from "./popout";
 
 export type Command = {
   id: string;
@@ -27,7 +28,7 @@ export type ShellActions = {
   openGraph: () => void;
   openFileRecovery: () => void;
   openWorkspaces: () => void;
-  create: (kind: "newNote" | "newFolder" | "newBase") => void;
+  create: (kind: "newNote" | "newFolder" | "newBase" | "newCanvas") => void;
 };
 
 const TABLE_COMMANDS: [string, string, EditorCommand][] = [
@@ -53,6 +54,7 @@ export function shellCommands(
   actions: ShellActions,
   noteOpen: boolean,
   canPrint = false,
+  canOpenWindows = false,
 ): Command[] {
   const commands: Command[] = [
     {
@@ -87,6 +89,11 @@ export function shellCommands(
       id: "bases:new-file",
       label: "tree.newBase",
       run: () => actions.create("newBase"),
+    },
+    {
+      id: "canvas:new-file",
+      label: "tree.newCanvas",
+      run: () => actions.create("newCanvas"),
     },
     {
       id: "daily-notes",
@@ -257,6 +264,18 @@ export function shellCommands(
         run: () => useEditorCommands.getState().request("record"),
       },
     );
+    if (canOpenWindows) {
+      commands.push({
+        id: "workspace:move-to-new-window",
+        label: "tabs.moveToNewWindow",
+        run: () => {
+          const selected = useVault.getState().selected;
+          if (selected !== null) {
+            void reportingErrors(() => moveToNewWindow(selected));
+          }
+        },
+      });
+    }
     if (canPrint) {
       commands.push({
         id: "workspace:export-pdf",

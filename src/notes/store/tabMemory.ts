@@ -2,6 +2,13 @@ import type { Pane, SplitDirection } from "./panes";
 
 const PREFIX = "jade:tabs:";
 
+let remembering = true;
+
+/** Pop-out windows start empty and leave the main window's remembered tabs alone. */
+export function stopRememberingLayout(): void {
+  remembering = false;
+}
+
 export type Layout = {
   panes: Omit<Pane, "id">[];
   active: number;
@@ -9,6 +16,9 @@ export type Layout = {
 };
 
 export function readLayout(vault: string): Layout {
+  if (!remembering) {
+    return { panes: [], active: 0, direction: "row" };
+  }
   const stored: unknown = JSON.parse(
     localStorage.getItem(`${PREFIX}${vault}`) ?? "null",
   );
@@ -24,6 +34,9 @@ export function readLayout(vault: string): Layout {
 }
 
 export function writeLayout(vault: string, layout: Layout): void {
+  if (!remembering) {
+    return;
+  }
   localStorage.setItem(`${PREFIX}${vault}`, JSON.stringify(layout));
 }
 

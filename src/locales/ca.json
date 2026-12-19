@@ -33,7 +33,29 @@
     "rename": "Canviar el nom",
     "delete": "Eliminar",
     "deleteConfirm": "Vols eliminar «{{name}}»? La podràs recuperar de l'historial si ja s'havia sincronitzat.",
-    "newBase": "Nova base"
+    "newBase": "Nova base",
+    "newCanvas": "Nou llenç"
+  },
+  "canvas": {
+    "toolbar": "Eines del llenç",
+    "board": "Llenç",
+    "addCard": "Afegeix una targeta",
+    "addFile": "Afegeix una nota o un fitxer",
+    "addLink": "Afegeix una pàgina web",
+    "addGroup": "Afegeix un grup",
+    "add": "Afegeix",
+    "fileToAdd": "Nota o fitxer de la volta",
+    "urlToAdd": "Adreça web",
+    "zoomIn": "Apropa",
+    "zoomOut": "Allunya",
+    "resetZoom": "Restableix el zoom",
+    "noColor": "Sense color",
+    "color": "Color {{color}}",
+    "remove": "Treu",
+    "resize": "Canvia la mida",
+    "cardText": "Text de la targeta",
+    "groupLabel": "Nom del grup",
+    "empty": "Fes doble clic per afegir una targeta."
   },
   "common": {
     "cancel": "Cancel·lar",
@@ -66,7 +88,8 @@
     "invalid_property": "Aquest nom de propietat és buit o ja existeix: {{value}}",
     "invalid_date": "Aquesta data no existeix: {{value}}",
     "invalid_bookmarks": "No s'ha pogut llegir o canviar el fitxer de marcadors ({{detail}}).",
-    "invalid_settings": "No s'han pogut llegir o canviar els ajustos de l'app ({{detail}})."
+    "invalid_settings": "No s'han pogut llegir o canviar els ajustos de l'app ({{detail}}).",
+    "invalid_canvas": "No s'ha pogut llegir o canviar el llenç ({{detail}})."
   },
   "editor": {
     "edit": "Editar",
@@ -305,7 +328,8 @@
     "splitRight": "Divideix a la dreta",
     "splitDown": "Divideix cap avall",
     "stack": "Apila les pestanyes",
-    "unstack": "Desapila les pestanyes"
+    "unstack": "Desapila les pestanyes",
+    "moveToNewWindow": "Mou a una finestra nova"
   },
   "search": {
     "title": "Cerca",

@@ -35,6 +35,7 @@ pub enum ErrorCode {
     InvalidDate,
     InvalidBookmarks,
     InvalidSettings,
+    InvalidCanvas,
     NotARepository,
     AlreadyARepository,
     AuthRequired,
@@ -97,6 +98,9 @@ impl From<NotesError> for ErrorView {
             }
             NotesError::InvalidSettings(detail) => {
                 Self::with(ErrorCode::InvalidSettings, "detail", detail)
+            }
+            NotesError::InvalidCanvas(detail) => {
+                Self::with(ErrorCode::InvalidCanvas, "detail", detail)
             }
             NotesError::InvalidBase(detail) => Self::with(ErrorCode::InvalidBase, "detail", detail),
             NotesError::Storage(detail) => Self::with(ErrorCode::Io, "detail", detail),

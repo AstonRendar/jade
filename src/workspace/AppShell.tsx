@@ -60,7 +60,7 @@ type Overlay =
         | "recovery"
         | "workspaces";
     }
-  | { kind: "newNote" | "newFolder" | "newBase"; folder: null };
+  | { kind: "newNote" | "newFolder" | "newBase" | "newCanvas"; folder: null };
 
 export function AppShell() {
   const { t } = useTranslation();
@@ -180,8 +180,16 @@ export function AppShell() {
     openWorkspaces: () => setOverlay({ kind: "workspaces" }),
     create: (kind) => setOverlay({ kind, folder: null }),
   };
-  const commands = shellCommands(actions, selectedNote !== null, canPrint);
-  const allCommands = shellCommands(actions, true, canPrint);
+  const canOpenWindows = usePlatform(
+    (state) => state.capabilities?.canOpenWindows ?? false,
+  );
+  const commands = shellCommands(
+    actions,
+    selectedNote !== null,
+    canPrint,
+    canOpenWindows,
+  );
+  const allCommands = shellCommands(actions, true, canPrint, canOpenWindows);
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
       const hotkey = hotkeyOf(event);
@@ -349,7 +357,8 @@ export function AppShell() {
       )}
       {(overlay?.kind === "newNote" ||
         overlay?.kind === "newFolder" ||
-        overlay?.kind === "newBase") && (
+        overlay?.kind === "newBase" ||
+        overlay?.kind === "newCanvas") && (
         <TreeDialog dialog={overlay} onClose={closeOverlay} />
       )}
     </div>

@@ -33,7 +33,29 @@
     "rename": "Rename",
     "delete": "Delete",
     "deleteConfirm": "Delete “{{name}}”? You can recover it from the history once it has been synchronised.",
-    "newBase": "New base"
+    "newBase": "New base",
+    "newCanvas": "New canvas"
+  },
+  "canvas": {
+    "toolbar": "Canvas tools",
+    "board": "Canvas",
+    "addCard": "Add card",
+    "addFile": "Add note or file",
+    "addLink": "Add web page",
+    "addGroup": "Add group",
+    "add": "Add",
+    "fileToAdd": "Note or file of the vault",
+    "urlToAdd": "Web address",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "resetZoom": "Reset zoom",
+    "noColor": "No colour",
+    "color": "Colour {{color}}",
+    "remove": "Remove",
+    "resize": "Resize",
+    "cardText": "Card text",
+    "groupLabel": "Group name",
+    "empty": "Double-click to add a card."
   },
   "common": {
     "cancel": "Cancel",
@@ -66,7 +88,8 @@
     "invalid_property": "That property name is empty or already used: {{value}}",
     "invalid_date": "That date does not exist: {{value}}",
     "invalid_bookmarks": "The bookmarks file could not be read or changed ({{detail}}).",
-    "invalid_settings": "The app settings could not be read or changed ({{detail}})."
+    "invalid_settings": "The app settings could not be read or changed ({{detail}}).",
+    "invalid_canvas": "The canvas could not be read or changed ({{detail}})."
   },
   "editor": {
     "edit": "Edit",
@@ -305,7 +328,8 @@
     "splitRight": "Split right",
     "splitDown": "Split down",
     "stack": "Stack tabs",
-    "unstack": "Unstack tabs"
+    "unstack": "Unstack tabs",
+    "moveToNewWindow": "Move to new window"
   },
   "search": {
     "title": "Search",

@@ -5,6 +5,7 @@ use jade_notes::application::add_bookmark::{AddBookmark, AddBookmarkRequest};
 use jade_notes::application::add_note_to_base::{AddNoteToBase, AddNoteToBaseRequest};
 use jade_notes::application::build_graph::{BuildGraph, BuildGraphRequest};
 use jade_notes::application::create_base::{CreateBase, CreateBaseRequest};
+use jade_notes::application::create_canvas::{CreateCanvas, CreateCanvasRequest};
 use jade_notes::application::create_folder::{CreateFolder, CreateFolderRequest};
 use jade_notes::application::create_note::{CreateNote, CreateNoteRequest};
 use jade_notes::application::create_vault::{CreateVault, CreateVaultRequest};
@@ -40,6 +41,7 @@ use jade_notes::application::open_dated_note::{
 use jade_notes::application::open_vault::{OpenVault, OpenVaultRequest};
 use jade_notes::application::query_base::{BaseSource, QueryBase, QueryBaseRequest};
 use jade_notes::application::read_appearance::{ReadAppearance, ReadAppearanceRequest};
+use jade_notes::application::read_canvas::{ReadCanvas, ReadCanvasRequest};
 use jade_notes::application::read_editor_settings::{
     ReadEditorSettings, ReadEditorSettingsRequest,
 };
@@ -61,6 +63,7 @@ use jade_notes::application::rename_property::{RenameProperty, RenamePropertyReq
 use jade_notes::application::resolve_files::{ResolveFiles, ResolveFilesRequest};
 use jade_notes::application::resolve_links::{ResolveLinks, ResolveLinksRequest};
 use jade_notes::application::save_attachment::{SaveAttachment, SaveAttachmentRequest};
+use jade_notes::application::save_canvas::{SaveCanvas, SaveCanvasRequest};
 use jade_notes::application::save_note::{SaveNote, SaveNoteRequest};
 use jade_notes::application::save_workspace::{SaveWorkspace, SaveWorkspaceRequest};
 use jade_notes::application::search_notes::{SearchNotes, SearchNotesRequest};
@@ -110,9 +113,9 @@ use jade_sync::infrastructure::Git2VersionControl;
 use crate::errors::{ErrorCode, ErrorView};
 use crate::view_models::{
     AppearanceView, AttachmentView, BacklinkView, BaseTableView, BookmarkView, BranchListView,
-    CommandHotkeysView, EditorSettingsView, EmbeddedBaseView, EntryView, FilesAndLinksView,
-    FollowedLinkView, GraphView, HotkeyView, InsertedTemplateView, MentionView, NewBookmarkView,
-    NotePropertiesView, OutgoingMentionView, PreferencesView, PropertySummaryView,
+    CanvasView, CommandHotkeysView, EditorSettingsView, EmbeddedBaseView, EntryView,
+    FilesAndLinksView, FollowedLinkView, GraphView, HotkeyView, InsertedTemplateView, MentionView,
+    NewBookmarkView, NotePropertiesView, OutgoingMentionView, PreferencesView, PropertySummaryView,
     PropertyValueView, PropertyView, RepositoryStatusView, ResolvedLinkView, RevisionView,
     SearchHitView, SearchOrderView, SnapshotView, SyncReportView, TagView, TemplateInsertionView,
     VaultView, ViewEditView, WorkspaceLayoutView, WorkspaceListView,
@@ -259,6 +262,37 @@ where
             name: name.to_string(),
         })?;
         Ok(path.as_str().to_string())
+    }
+
+    pub fn create_canvas(&self, folder: Option<String>, name: &str) -> Result<String, ErrorView> {
+        let _exclusive = self.exclusive()?;
+        let path = CreateCanvas::new(FsNoteRepository).execute(CreateCanvasRequest {
+            vault_root: self.vault()?,
+            folder,
+            name: name.to_string(),
+        })?;
+        Ok(path.as_str().to_string())
+    }
+
+    pub fn read_canvas(&self, path: &str) -> Result<CanvasView, ErrorView> {
+        let canvas =
+            ReadCanvas::new(FsNoteRepository, YamlDataFormat).execute(ReadCanvasRequest {
+                vault_root: self.vault()?,
+                path: path.to_string(),
+            })?;
+        Ok(CanvasView::from(canvas))
+    }
+
+    pub fn save_canvas(&self, path: &str, canvas: CanvasView) -> Result<(), ErrorView> {
+        let _exclusive = self.exclusive()?;
+        Ok(
+            SaveCanvas::new(FsNoteRepository, YamlDataFormat).execute(SaveCanvasRequest {
+                vault_root: self.vault()?,
+                path: path.to_string(),
+                nodes: canvas.nodes.into_iter().map(Into::into).collect(),
+                edges: canvas.edges.into_iter().map(Into::into).collect(),
+            })?,
+        )
     }
 
     pub fn create_folder(&self, path: &str) -> Result<String, ErrorView> {

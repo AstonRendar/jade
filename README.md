@@ -77,7 +77,7 @@ A vault without a remote is still versioned locally and can be connected to one 
 | 3 | Android | Done |
 | 4 | Properties and Bases | In progress: properties, tables, cards, lists, boards, formulas, summaries, embedded bases and view settings are done; adding notes from a base, keyboard navigation and undo are left |
 | 5 | Editor: live preview, callouts, embeds, math, diagrams, footnotes | Started: callouts, highlights and comments, pasted or dropped attachments |
-| 6 | Knowledge views: graph, canvas, tags, outline, bookmarks, search operators | Started: tags view, bookmarks |
+| 6 | Knowledge views: graph, canvas, tags, outline, bookmarks, search operators | Started: tags view, bookmarks, canvas |
 | 7 | Workflow: tabs and panes, command palette, templates, daily notes, workspaces | Started: templates, daily notes, word count |
 | 8 | Sign in with GitHub (per-repository access, expiring tokens) | Planned |
 | 9 | Windows | In progress: installers are built and tested in CI |
@@ -107,6 +107,14 @@ make dev       # run the desktop app
 | `Cmd/Ctrl+Shift+F` | Search all notes |
 | `Cmd/Ctrl+S` | Synchronise now |
 | `Cmd/Ctrl+click` on a `[[link]]` | Follow the link (creates the note if missing) |
+
+## Links into Jade
+
+Other apps can open Jade with `jade://` links, like Obsidian's `obsidian://` ones:
+
+- `jade://open?vault=Notes&file=Projects/Plan` opens the note *Plan* of the vault in the
+  folder *Notes* (one Jade has opened before); `path=/full/path/to/vault` names it by path.
+- `jade://search?vault=Notes&query=tag:%23todo` searches it.
 
 ## Development
 

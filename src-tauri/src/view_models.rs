@@ -6,15 +6,18 @@ use jade_notes::application::list_workspaces::WorkspaceList;
 use jade_notes::application::open_vault::VaultInfo;
 use jade_notes::application::query_base::QueryBaseResponse;
 use jade_notes::application::read_appearance::AppearanceSettings;
+use jade_notes::application::read_canvas::CanvasContent;
 use jade_notes::application::read_hotkeys::CommandHotkeys;
 use jade_notes::application::read_properties::NoteProperties;
 use jade_notes::application::resolve_files::ResolvedFile;
 use jade_notes::application::resolve_links::ResolvedLink;
 use jade_notes::application::save_attachment::SavedAttachment;
+use jade_notes::application::save_canvas::{CanvasEdgeRequest, CanvasNodeRequest};
 use jade_notes::application::save_workspace::WorkspacePaneRequest;
 use jade_notes::application::search_notes::SearchOrder;
 use jade_notes::application::set_hotkeys::HotkeyRequest;
 use jade_notes::domain::model::{Bookmark, Snapshot};
+use jade_notes::domain::model::{CanvasEdge, CanvasNode, CanvasNodeKind};
 use jade_notes::domain::model::{
     Cell, EntryKind, FilterSettings, SortSetting, TableColumn, TableRow, VaultEntry, ViewEdit,
     ViewSettings,
@@ -1151,6 +1154,145 @@ impl From<FilesAndLinks> for FilesAndLinksView {
             attachment_folder: files.attachment_folder().to_string(),
             excluded: files.excluded().to_vec(),
             trash: files.trash().key().to_string(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct CanvasView {
+    pub nodes: Vec<CanvasNodeView>,
+    pub edges: Vec<CanvasEdgeView>,
+}
+
+/// A card: `kind` is `text`, `file`, `link` or `group`; only the fields of its kind are set.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct CanvasNodeView {
+    pub id: String,
+    pub kind: String,
+    pub text: Option<String>,
+    pub file: Option<String>,
+    pub subpath: Option<String>,
+    pub url: Option<String>,
+    pub label: Option<String>,
+    #[ts(type = "number")]
+    pub x: i64,
+    #[ts(type = "number")]
+    pub y: i64,
+    #[ts(type = "number")]
+    pub width: i64,
+    #[ts(type = "number")]
+    pub height: i64,
+    pub color: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct CanvasEdgeView {
+    pub id: String,
+    pub from_node: String,
+    pub from_side: Option<String>,
+    pub to_node: String,
+    pub to_side: Option<String>,
+    pub label: Option<String>,
+    pub color: Option<String>,
+}
+
+impl From<CanvasContent> for CanvasView {
+    fn from(canvas: CanvasContent) -> Self {
+        Self {
+            nodes: canvas.nodes.into_iter().map(CanvasNodeView::from).collect(),
+            edges: canvas.edges.into_iter().map(CanvasEdgeView::from).collect(),
+        }
+    }
+}
+
+impl From<CanvasNode> for CanvasNodeView {
+    fn from(node: CanvasNode) -> Self {
+        let mut view = Self {
+            id: node.id,
+            kind: String::new(),
+            text: None,
+            file: None,
+            subpath: None,
+            url: None,
+            label: None,
+            x: node.x,
+            y: node.y,
+            width: node.width,
+            height: node.height,
+            color: node.color,
+        };
+        match node.kind {
+            CanvasNodeKind::Text { text } => {
+                view.kind = "text".to_string();
+                view.text = Some(text);
+            }
+            CanvasNodeKind::File { file, subpath } => {
+                view.kind = "file".to_string();
+                view.file = Some(file);
+                view.subpath = subpath;
+            }
+            CanvasNodeKind::Link { url } => {
+                view.kind = "link".to_string();
+                view.url = Some(url);
+            }
+            CanvasNodeKind::Group { label } => {
+                view.kind = "group".to_string();
+                view.label = label;
+            }
+        }
+        view
+    }
+}
+
+impl From<CanvasEdge> for CanvasEdgeView {
+    fn from(edge: CanvasEdge) -> Self {
+        Self {
+            id: edge.id,
+            from_node: edge.from_node,
+            from_side: edge.from_side,
+            to_node: edge.to_node,
+            to_side: edge.to_side,
+            label: edge.label,
+            color: edge.color,
+        }
+    }
+}
+
+impl From<CanvasNodeView> for CanvasNodeRequest {
+    fn from(view: CanvasNodeView) -> Self {
+        Self {
+            id: view.id,
+            kind: view.kind,
+            text: view.text,
+            file: view.file,
+            subpath: view.subpath,
+            url: view.url,
+            label: view.label,
+            x: view.x,
+            y: view.y,
+            width: view.width,
+            height: view.height,
+            color: view.color,
+        }
+    }
+}
+
+impl From<CanvasEdgeView> for CanvasEdgeRequest {
+    fn from(view: CanvasEdgeView) -> Self {
+        Self {
+            id: view.id,
+            from_node: view.from_node,
+            from_side: view.from_side,
+            to_node: view.to_node,
+            to_side: view.to_side,
+            label: view.label,
+            color: view.color,
         }
     }
 }
